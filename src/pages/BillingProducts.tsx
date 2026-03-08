@@ -12,7 +12,6 @@ import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon } fro
 import { useToast } from "@/hooks/use-toast";
 
 const GST_RATES = [0, 5, 12, 18, 28];
-const CATEGORIES = ["Health Care", "Personal Care", "Daily Use"];
 
 const BillingProducts = () => {
   const { user, loading } = useAuth();
