@@ -57,6 +57,11 @@ const Navbar = () => {
               {l.label}
             </a>
           ))}
+          {isAdmin && (
+            <Link to="/admin" onClick={() => setOpen(false)} className="block text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
+              <ShieldCheck className="w-4 h-4" /> Admin
+            </Link>
+          )}
           <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
             <Button size="sm" className="w-full btn-gold rounded-full mt-2">Join Now</Button>
           </a>
