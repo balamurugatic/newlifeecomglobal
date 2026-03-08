@@ -32,11 +32,20 @@ const Navbar = () => {
             </a>
           ))}
         </div>
-        <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer" className="hidden md:block">
-          <Button size="sm" className="btn-gold rounded-full">
-            Join Now
-          </Button>
-        </a>
+        <div className="hidden md:flex items-center gap-2">
+          {isAdmin && (
+            <Link to="/admin">
+              <Button size="sm" variant="ghost" className="rounded-full text-sm font-medium text-muted-foreground hover:text-primary">
+                <ShieldCheck className="w-4 h-4 mr-1" /> Admin
+              </Button>
+            </Link>
+          )}
+          <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+            <Button size="sm" className="btn-gold rounded-full">
+              Join Now
+            </Button>
+          </a>
+        </div>
         <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
           {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
