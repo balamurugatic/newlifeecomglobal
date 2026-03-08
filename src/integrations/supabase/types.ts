@@ -77,6 +77,80 @@ export type Database = {
         }
         Relationships: []
       }
+      complaints: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          notes: string | null
+          status: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          notes?: string | null
+          status?: string
+          type?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "complaints_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_care"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_care: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          issue: string | null
+          mobile: string
+          name: string
+          product: string | null
+          purchase_date: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          issue?: string | null
+          mobile: string
+          name: string
+          product?: string | null
+          purchase_date?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          issue?: string | null
+          mobile?: string
+          name?: string
+          product?: string | null
+          purchase_date?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           address: string | null
@@ -209,6 +283,60 @@ export type Database = {
         }
         Relationships: []
       }
+      follow_ups: {
+        Row: {
+          completed_date: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          follow_up_number: number
+          id: string
+          notes: string | null
+          prospect_id: string | null
+          scheduled_date: string
+          type: string
+        }
+        Insert: {
+          completed_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          follow_up_number?: number
+          id?: string
+          notes?: string | null
+          prospect_id?: string | null
+          scheduled_date: string
+          type?: string
+        }
+        Update: {
+          completed_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          follow_up_number?: number
+          id?: string
+          notes?: string | null
+          prospect_id?: string | null
+          scheduled_date?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_care"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_items: {
         Row: {
           amount: number
@@ -321,6 +449,115 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      managed_distributors: {
+        Row: {
+          city: string | null
+          coaching_notes: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          join_date: string
+          last_activity: string | null
+          mobile: string
+          name: string
+          prospect_id: string | null
+          rank: string | null
+          sponsor_name: string | null
+          starter_package: string | null
+          status: string
+          team_count: number
+        }
+        Insert: {
+          city?: string | null
+          coaching_notes?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          join_date?: string
+          last_activity?: string | null
+          mobile: string
+          name: string
+          prospect_id?: string | null
+          rank?: string | null
+          sponsor_name?: string | null
+          starter_package?: string | null
+          status?: string
+          team_count?: number
+        }
+        Update: {
+          city?: string | null
+          coaching_notes?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          join_date?: string
+          last_activity?: string | null
+          mobile?: string
+          name?: string
+          prospect_id?: string | null
+          rank?: string | null
+          sponsor_name?: string | null
+          starter_package?: string | null
+          status?: string
+          team_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "managed_distributors_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          location: string | null
+          meeting_link: string | null
+          mode: string
+          notes: string | null
+          prospect_id: string
+          scheduled_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location?: string | null
+          meeting_link?: string | null
+          mode?: string
+          notes?: string | null
+          prospect_id: string
+          scheduled_at: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location?: string | null
+          meeting_link?: string | null
+          mode?: string
+          notes?: string | null
+          prospect_id?: string
+          scheduled_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
             referencedColumns: ["id"]
           },
         ]
@@ -438,6 +675,48 @@ export type Database = {
           mobile?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      prospects: {
+        Row: {
+          city: string | null
+          converted: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          interest_level: string
+          mobile: string
+          name: string
+          notes: string | null
+          source: string
+          status: string
+        }
+        Insert: {
+          city?: string | null
+          converted?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest_level?: string
+          mobile: string
+          name: string
+          notes?: string | null
+          source?: string
+          status?: string
+        }
+        Update: {
+          city?: string | null
+          converted?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest_level?: string
+          mobile?: string
+          name?: string
+          notes?: string | null
+          source?: string
+          status?: string
         }
         Relationships: []
       }

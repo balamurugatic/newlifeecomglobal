@@ -28,6 +28,13 @@ import InvoiceList from "./pages/InvoiceList";
 import SalesReports from "./pages/SalesReports";
 import BillingEmployees from "./pages/BillingEmployees";
 import Payslips from "./pages/Payslips";
+import CrmDashboard from "./pages/CrmDashboard";
+import CrmProspects from "./pages/CrmProspects";
+import CrmMeetings from "./pages/CrmMeetings";
+import CrmFollowUps from "./pages/CrmFollowUps";
+import CrmConversions from "./pages/CrmConversions";
+import CrmDistributors from "./pages/CrmDistributors";
+import CrmCustomers from "./pages/CrmCustomers";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -64,6 +71,13 @@ const App = () => (
             <Route path="/billing/reports" element={<SalesReports />} />
             <Route path="/billing/employees" element={<BillingEmployees />} />
             <Route path="/billing/payslips" element={<Payslips />} />
+            <Route path="/crm" element={<CrmDashboard />} />
+            <Route path="/crm/prospects" element={<CrmProspects />} />
+            <Route path="/crm/meetings" element={<CrmMeetings />} />
+            <Route path="/crm/follow-ups" element={<CrmFollowUps />} />
+            <Route path="/crm/conversions" element={<CrmConversions />} />
+            <Route path="/crm/distributors" element={<CrmDistributors />} />
+            <Route path="/crm/customers" element={<CrmCustomers />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
