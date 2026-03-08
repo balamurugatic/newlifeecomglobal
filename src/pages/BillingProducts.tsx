@@ -236,6 +236,8 @@ const BillingProducts = () => {
                       <TableCell className="font-medium">{p.name}</TableCell>
                       <TableCell><span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{p.category}</span></TableCell>
                       <TableCell className="font-mono text-xs">{p.hsn_code}</TableCell>
+                      <TableCell>{p.mrp ? `₹${Number(p.mrp).toFixed(0)}` : '-'}</TableCell>
+                      <TableCell>{p.discount_price ? `₹${Number(p.discount_price).toFixed(0)}` : '-'}</TableCell>
                       <TableCell>₹{Number(p.price).toFixed(2)}</TableCell>
                       <TableCell>{p.gst_percent}%</TableCell>
                       <TableCell>{p.unit}</TableCell>
