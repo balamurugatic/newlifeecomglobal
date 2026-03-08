@@ -213,6 +213,8 @@ const BillingProducts = () => {
                     <TableHead>Name</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>HSN</TableHead>
+                    <TableHead>MRP</TableHead>
+                    <TableHead>Discount</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead>GST %</TableHead>
                     <TableHead>Unit</TableHead>
