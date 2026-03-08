@@ -181,8 +181,12 @@ const BillingProducts = () => {
                   <div><Label>HSN Code</Label><Input value={form.hsn_code} onChange={e => setForm(f => ({ ...f, hsn_code: e.target.value }))} /></div>
                   <div><Label>Unit</Label><Input value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} /></div>
                 </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div><Label>MRP (₹)</Label><Input type="number" value={form.mrp} onChange={e => setForm(f => ({ ...f, mrp: e.target.value }))} placeholder="Original price" /></div>
+                  <div><Label>Discount Price (₹)</Label><Input type="number" value={form.discount_price} onChange={e => setForm(f => ({ ...f, discount_price: e.target.value }))} placeholder="Sale price" /></div>
+                  <div><Label>Billing Price (₹) *</Label><Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} /></div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Price (₹) *</Label><Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} /></div>
                   <div>
                     <Label>GST %</Label>
                     <select className="w-full border border-input rounded-md px-3 py-2 bg-background text-foreground text-sm" value={form.gst_percent} onChange={e => setForm(f => ({ ...f, gst_percent: e.target.value }))}>
