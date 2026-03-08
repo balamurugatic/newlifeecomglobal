@@ -7,6 +7,7 @@ import logo from "@/assets/logo.png";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const { isAdmin } = useAuth();
 
   const links = [
     { href: "#about", label: "About" },
