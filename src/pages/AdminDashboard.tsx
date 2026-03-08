@@ -55,6 +55,7 @@ const AdminDashboard = () => {
     { label: "Payslips", desc: "Employee salary management", icon: ShoppingBag, href: "/billing/payslips" },
     { label: "Training Portal", desc: "Manage training content", icon: BookOpen, href: "/training/admin" },
     { label: "Certificate Generator", desc: "Generate completion certificates", icon: Award, href: "/certificate" },
+    { label: "CRM System", desc: "Prospects, meetings & follow-ups", icon: BarChart3, href: "/crm" },
     { label: "Product Catalogue", desc: "View product catalogue", icon: Package, href: "/catalogue" },
     { label: "Settings", desc: "Company settings", icon: Settings, href: "/admin/settings" },
   ];

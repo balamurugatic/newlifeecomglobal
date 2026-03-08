@@ -71,6 +71,13 @@ const App = () => (
             <Route path="/billing/reports" element={<SalesReports />} />
             <Route path="/billing/employees" element={<BillingEmployees />} />
             <Route path="/billing/payslips" element={<Payslips />} />
+            <Route path="/crm" element={<CrmDashboard />} />
+            <Route path="/crm/prospects" element={<CrmProspects />} />
+            <Route path="/crm/meetings" element={<CrmMeetings />} />
+            <Route path="/crm/follow-ups" element={<CrmFollowUps />} />
+            <Route path="/crm/conversions" element={<CrmConversions />} />
+            <Route path="/crm/distributors" element={<CrmDistributors />} />
+            <Route path="/crm/customers" element={<CrmCustomers />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
