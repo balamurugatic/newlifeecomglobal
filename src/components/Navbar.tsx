@@ -11,24 +11,25 @@ const Navbar = () => {
     { href: "#products", label: "Products" },
     { href: "#opportunity", label: "Opportunity" },
     { href: "#join", label: "Join Us" },
+    { href: "#certificates", label: "Certificates" },
     { href: "#contact", label: "Contact" },
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border/50">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border/50 shadow-sm">
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
         <a href="#" className="flex items-center gap-2">
           <img src={logo} alt="NEWLIFE GLOBAL" className="h-12 w-auto" />
         </a>
         <div className="hidden md:flex items-center gap-8 font-body text-sm font-medium">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-muted-foreground hover:text-primary transition-colors">
+            <a key={l.href} href={l.href} className="text-muted-foreground hover:text-primary transition-colors duration-300">
               {l.label}
             </a>
           ))}
         </div>
         <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer" className="hidden md:block">
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button size="sm" className="btn-gold rounded-full">
             Join Now
           </Button>
         </a>
@@ -44,7 +45,7 @@ const Navbar = () => {
             </a>
           ))}
           <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
-            <Button size="sm" className="w-full bg-primary text-primary-foreground mt-2">Join Now</Button>
+            <Button size="sm" className="w-full btn-gold rounded-full mt-2">Join Now</Button>
           </a>
         </div>
       )}
