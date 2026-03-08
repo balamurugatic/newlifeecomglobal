@@ -10,6 +10,7 @@ import Welcome from "./pages/Welcome";
 import ProductCatalogue from "./pages/ProductCatalogue";
 import CertificateGenerator from "./pages/CertificateGenerator";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminLogin from "./pages/AdminLogin";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
 import TrainingHome from "./pages/TrainingHome";
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/training" element={<TrainingHome />} />
