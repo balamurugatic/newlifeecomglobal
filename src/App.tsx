@@ -3,8 +3,16 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Install from "./pages/Install";
+import TrainingHome from "./pages/TrainingHome";
+import TrainingLogin from "./pages/TrainingLogin";
+import TrainingDashboard from "./pages/TrainingDashboard";
+import TrainingCategory from "./pages/TrainingCategory";
+import TrainingMaterials from "./pages/TrainingMaterials";
+import TrainingQuizzes from "./pages/TrainingQuizzes";
+import TrainingAdmin from "./pages/TrainingAdmin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -12,16 +20,25 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/install" element={<Install />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/install" element={<Install />} />
+            <Route path="/training" element={<TrainingHome />} />
+            <Route path="/training/login" element={<TrainingLogin />} />
+            <Route path="/training/dashboard" element={<TrainingDashboard />} />
+            <Route path="/training/category/:category" element={<TrainingCategory />} />
+            <Route path="/training/materials" element={<TrainingMaterials />} />
+            <Route path="/training/quizzes" element={<TrainingQuizzes />} />
+            <Route path="/training/admin" element={<TrainingAdmin />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
