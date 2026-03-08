@@ -624,10 +624,12 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          discount_price: number
           gst_percent: number
           hsn_code: string | null
           id: string
           image_url: string | null
+          mrp: number
           name: string
           price: number
           unit: string
@@ -637,10 +639,12 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          discount_price?: number
           gst_percent?: number
           hsn_code?: string | null
           id?: string
           image_url?: string | null
+          mrp?: number
           name: string
           price?: number
           unit?: string
@@ -650,10 +654,12 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          discount_price?: number
           gst_percent?: number
           hsn_code?: string | null
           id?: string
           image_url?: string | null
+          mrp?: number
           name?: string
           price?: number
           unit?: string
