@@ -1,5 +1,6 @@
 import { Award, Shield } from "lucide-react";
 import { useState } from "react";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import certFssai from "@/assets/cert-fssai.jpg";
 import certUdyam from "@/assets/cert-udyam.jpg";
 import certAward from "@/assets/cert-award.jpg";
@@ -18,11 +19,12 @@ const certificates = [
 
 const Certificates = () => {
   const [selected, setSelected] = useState<number | null>(null);
+  const ref = useScrollReveal();
 
   return (
-    <section id="certificates" className="section-padding bg-secondary">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
+    <section id="certificates" className="section-padding bg-secondary relative leaf-pattern" ref={ref}>
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="text-center mb-16 scroll-reveal">
           <span className="text-sm font-semibold text-primary uppercase tracking-widest">
             Trust & Credibility
           </span>
@@ -38,7 +40,8 @@ const Certificates = () => {
           {certificates.map((cert, i) => (
             <div
               key={cert.title}
-              className="glass-card overflow-hidden cursor-pointer group hover:shadow-lg transition-all duration-300"
+              className="scroll-reveal glass-card overflow-hidden cursor-pointer group hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+              style={{ transitionDelay: `${i * 80}ms` }}
               onClick={() => setSelected(i)}
             >
               <div className="aspect-[4/3] overflow-hidden bg-white">
@@ -66,7 +69,6 @@ const Certificates = () => {
           ))}
         </div>
 
-        {/* Lightbox */}
         {selected !== null && (
           <div
             className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 cursor-pointer"
