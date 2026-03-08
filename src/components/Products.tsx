@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import catalogImg from "@/assets/product-catalog.jpg";
 import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
 import prodFaceSerum from "@/assets/prod-face-serum.jpg";
-import prodAloeVera from "@/assets/prod-body-lotion.png";
+import prodAloeVera from "@/assets/prod-aloe-vera.png";
 import prodShampoo from "@/assets/prod-shampoo.jpg";
 import prodBodyLotion from "@/assets/prod-body-lotion.png";
 import prodAmritBoost from "@/assets/prod-amrit-boost.jpg";
