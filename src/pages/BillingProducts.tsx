@@ -22,7 +22,7 @@ const BillingProducts = () => {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", mrp: "", discount_price: "", unit: "PCS", category: "Health Care", description: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
