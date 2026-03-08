@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Check, ArrowLeft, Filter } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
+
+// Fallback static images mapped by product name
 import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
 import prodFaceSerum from "@/assets/prod-face-serum.jpg";
 import prodAloeVera from "@/assets/prod-aloe-vera.png";
@@ -14,24 +18,65 @@ import prodAntiPain from "@/assets/prod-anti-pain.jpg";
 import prodSpirulina from "@/assets/prod-spirulina.jpg";
 import prodTulasi from "@/assets/prod-panch-tulasi.jpg";
 
-const products = [
-  { name: "Bhringaraj Hair Oil", price: 399, benefits: ["Strengthens hair roots", "Reduces hair fall", "Promotes healthy hair"], category: "Personal Care", img: prodBhringraj },
-  { name: "Face Serum", price: 599, benefits: ["Brightens skin", "Reduces dark spots", "Hydrates skin"], category: "Personal Care", img: prodFaceSerum },
-  { name: "Aloe Vera Gel", price: 299, benefits: ["Soothes skin", "Heals irritated skin", "Fast absorbing"], category: "Personal Care", img: prodAloeVera },
-  { name: "Protein Shampoo", price: 349, benefits: ["Cleans scalp", "Reduces dandruff", "Makes hair soft"], category: "Personal Care", img: prodShampoo },
-  { name: "Body Lotion", price: 449, benefits: ["Deep moisturizing", "Soft skin all day", "All skin types"], category: "Personal Care", img: prodBodyLotion },
-  { name: "Amrit Boost Juice", price: 699, benefits: ["Boosts immunity", "Rich nutrients", "Daily wellness"], category: "Health Care", img: prodAmritBoost },
-  { name: "Protein Powder", price: 899, benefits: ["Muscle strength", "Daily nutrition", "Energy boost"], category: "Health Care", img: prodProtein },
-  { name: "Anti Pain Oil", price: 349, benefits: ["Joint pain relief", "Blood circulation", "Daily massage"], category: "Health Care", img: prodAntiPain },
-  { name: "Organic Spirulina", price: 799, benefits: ["Natural nutrients", "Immunity support", "Body detox"], category: "Health Care", img: prodSpirulina },
-  { name: "Panch Tulasi Drops", price: 249, benefits: ["Respiratory health", "Immunity booster", "Herbal drops"], category: "Health Care", img: prodTulasi },
+const fallbackImages: Record<string, string> = {
+  "Bhringaraj Hair Oil": prodBhringraj,
+  "Face Serum": prodFaceSerum,
+  "Aloe Vera Gel": prodAloeVera,
+  "Protein Shampoo": prodShampoo,
+  "Body Lotion": prodBodyLotion,
+  "Amrit Boost Juice": prodAmritBoost,
+  "Protein Powder": prodProtein,
+  "Anti Pain Oil": prodAntiPain,
+  "Organic Spirulina": prodSpirulina,
+  "Panch Tulasi Drops": prodTulasi,
+};
+
+const staticProducts = [
+  { name: "Bhringaraj Hair Oil", price: 399, mrp: 499, discount_price: 399, description: "Strengthens hair roots, Reduces hair fall, Promotes healthy hair", category: "Personal Care", image_url: null },
+  { name: "Face Serum", price: 599, mrp: 799, discount_price: 599, description: "Brightens skin, Reduces dark spots, Hydrates skin", category: "Personal Care", image_url: null },
+  { name: "Aloe Vera Gel", price: 299, mrp: 399, discount_price: 299, description: "Soothes skin, Heals irritated skin, Fast absorbing", category: "Personal Care", image_url: null },
+  { name: "Protein Shampoo", price: 349, mrp: 449, discount_price: 349, description: "Cleans scalp, Reduces dandruff, Makes hair soft", category: "Personal Care", image_url: null },
+  { name: "Body Lotion", price: 449, mrp: 549, discount_price: 449, description: "Deep moisturizing, Soft skin all day, All skin types", category: "Personal Care", image_url: null },
+  { name: "Amrit Boost Juice", price: 699, mrp: 899, discount_price: 699, description: "Boosts immunity, Rich nutrients, Daily wellness", category: "Health Care", image_url: null },
+  { name: "Protein Powder", price: 899, mrp: 1099, discount_price: 899, description: "Muscle strength, Daily nutrition, Energy boost", category: "Health Care", image_url: null },
+  { name: "Anti Pain Oil", price: 349, mrp: 449, discount_price: 349, description: "Joint pain relief, Blood circulation, Daily massage", category: "Health Care", image_url: null },
+  { name: "Organic Spirulina", price: 799, mrp: 999, discount_price: 799, description: "Natural nutrients, Immunity support, Body detox", category: "Health Care", image_url: null },
+  { name: "Panch Tulasi Drops", price: 249, mrp: 349, discount_price: 249, description: "Respiratory health, Immunity booster, Herbal drops", category: "Health Care", image_url: null },
 ];
 
 const categories = ["All", "Health Care", "Personal Care"];
 
 const ProductCatalogue = () => {
   const [active, setActive] = useState("All");
+  const [products, setProducts] = useState<any[]>(staticProducts);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
+      if (data && data.length > 0) setProducts(data);
+    };
+    load();
+  }, []);
+
   const filtered = active === "All" ? products : products.filter((p) => p.category === active);
+
+  const getImage = (p: any) => p.image_url || fallbackImages[p.name] || "/placeholder.svg";
+
+  const getBenefits = (p: any): string[] => {
+    if (p.benefits) return p.benefits;
+    if (p.description) return p.description.split(",").map((s: string) => s.trim()).filter(Boolean);
+    return [];
+  };
+
+  const getDiscountPercent = (p: any) => {
+    const mrp = Number(p.mrp);
+    const dp = Number(p.discount_price || p.price);
+    if (mrp > 0 && dp < mrp) return Math.round(((mrp - dp) / mrp) * 100);
+    return 0;
+  };
+
+  const getDisplayPrice = (p: any) => Number(p.discount_price || p.price);
+  const getMrp = (p: any) => Number(p.mrp || 0);
 
   const orderOnWhatsApp = (name: string, price: number) => {
     const msg = encodeURIComponent(`Hi! I'm interested in ordering:\n\n🛒 *${name}*\n💰 Price: ₹${price}\n\nPlease share details.`);
@@ -40,7 +85,6 @@ const ProductCatalogue = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="bg-card border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
@@ -62,41 +106,59 @@ const ProductCatalogue = () => {
           </p>
         </div>
 
-        {/* Category filter */}
         <div className="flex items-center justify-center gap-3 mb-10 flex-wrap">
           <Filter className="w-4 h-4 text-muted-foreground" />
           {categories.map((cat) => (
-            <Button key={cat} variant={active === cat ? "default" : "outline"} size="sm" onClick={() => setActive(cat)} className={active === cat ? "rounded-full" : "rounded-full"}>
+            <Button key={cat} variant={active === cat ? "default" : "outline"} size="sm" onClick={() => setActive(cat)} className="rounded-full">
               {cat}
             </Button>
           ))}
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((p) => (
-            <div key={p.name} className="glass-card overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-              <div className="aspect-square overflow-hidden bg-card flex items-center justify-center">
-                <img src={p.img} alt={p.name} className="w-full h-full object-contain p-4" loading="lazy" />
+          {filtered.map((p) => {
+            const discPct = getDiscountPercent(p);
+            const displayPrice = getDisplayPrice(p);
+            const mrp = getMrp(p);
+            const benefits = getBenefits(p);
+
+            return (
+              <div key={p.name} className="glass-card overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 relative">
+                {discPct > 0 && (
+                  <Badge className="absolute top-3 right-3 z-10 bg-destructive text-destructive-foreground text-xs font-bold">
+                    {discPct}% OFF
+                  </Badge>
+                )}
+                <div className="aspect-square overflow-hidden bg-card flex items-center justify-center">
+                  <img src={getImage(p)} alt={p.name} className="w-full h-full object-contain p-4" loading="lazy" />
+                </div>
+                <div className="p-6">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full mb-3">
+                    {p.category}
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-foreground mb-1">{p.name}</h3>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <p className="text-2xl font-bold text-primary">₹{displayPrice}</p>
+                    {mrp > 0 && mrp > displayPrice && (
+                      <p className="text-sm text-muted-foreground line-through">₹{mrp}</p>
+                    )}
+                  </div>
+                  {benefits.length > 0 && (
+                    <ul className="space-y-1.5 mb-5">
+                      {benefits.slice(0, 3).map((b) => (
+                        <li key={b} className="flex items-start gap-2 text-sm text-muted-foreground">
+                          <Check className="w-3.5 h-3.5 text-primary mt-0.5 flex-shrink-0" /> {b}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Button size="sm" onClick={() => orderOnWhatsApp(p.name, displayPrice)} className="w-full btn-gold rounded-full text-xs">
+                    <MessageCircle className="w-3 h-3 mr-1" /> Order on WhatsApp
+                  </Button>
+                </div>
               </div>
-              <div className="p-6">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full mb-3">
-                  {p.category}
-                </span>
-                <h3 className="font-display text-lg font-bold text-foreground mb-1">{p.name}</h3>
-                <p className="text-2xl font-bold text-primary mb-3">₹{p.price}</p>
-                <ul className="space-y-1.5 mb-5">
-                  {p.benefits.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <Check className="w-3.5 h-3.5 text-primary mt-0.5 flex-shrink-0" /> {b}
-                    </li>
-                  ))}
-                </ul>
-                <Button size="sm" onClick={() => orderOnWhatsApp(p.name, p.price)} className="w-full btn-gold rounded-full text-xs">
-                  <MessageCircle className="w-3 h-3 mr-1" /> Order on WhatsApp
-                </Button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
