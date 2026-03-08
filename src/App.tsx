@@ -13,6 +13,15 @@ import TrainingCategory from "./pages/TrainingCategory";
 import TrainingMaterials from "./pages/TrainingMaterials";
 import TrainingQuizzes from "./pages/TrainingQuizzes";
 import TrainingAdmin from "./pages/TrainingAdmin";
+import BillingDashboard from "./pages/BillingDashboard";
+import BillingCustomers from "./pages/BillingCustomers";
+import BillingProducts from "./pages/BillingProducts";
+import CreateInvoice from "./pages/CreateInvoice";
+import InvoiceView from "./pages/InvoiceView";
+import InvoiceList from "./pages/InvoiceList";
+import SalesReports from "./pages/SalesReports";
+import BillingEmployees from "./pages/BillingEmployees";
+import Payslips from "./pages/Payslips";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +43,15 @@ const App = () => (
             <Route path="/training/materials" element={<TrainingMaterials />} />
             <Route path="/training/quizzes" element={<TrainingQuizzes />} />
             <Route path="/training/admin" element={<TrainingAdmin />} />
+            <Route path="/billing" element={<BillingDashboard />} />
+            <Route path="/billing/customers" element={<BillingCustomers />} />
+            <Route path="/billing/products" element={<BillingProducts />} />
+            <Route path="/billing/invoice/new" element={<CreateInvoice />} />
+            <Route path="/billing/invoice/:id" element={<InvoiceView />} />
+            <Route path="/billing/invoices" element={<InvoiceList />} />
+            <Route path="/billing/reports" element={<SalesReports />} />
+            <Route path="/billing/employees" element={<BillingEmployees />} />
+            <Route path="/billing/payslips" element={<Payslips />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
