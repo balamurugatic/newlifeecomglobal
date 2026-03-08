@@ -44,7 +44,7 @@ const BillingProducts = () => {
     if (data) setProducts(data);
   };
 
-  useEffect(() => { if (user) fetchProducts(); }, [user]);
+  useEffect(() => { if (user) { fetchProducts(); fetchCategories(); } }, [user]);
 
   const uploadImage = async (file: File, productId: string): Promise<string | null> => {
     const ext = file.name.split(".").pop();
