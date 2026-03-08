@@ -249,7 +249,7 @@ const BillingProducts = () => {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {filtered.length === 0 && <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
+                  {filtered.length === 0 && <TableRow><TableCell colSpan={10} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </div>
