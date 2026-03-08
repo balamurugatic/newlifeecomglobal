@@ -28,6 +28,13 @@ import InvoiceList from "./pages/InvoiceList";
 import SalesReports from "./pages/SalesReports";
 import BillingEmployees from "./pages/BillingEmployees";
 import Payslips from "./pages/Payslips";
+import CrmDashboard from "./pages/CrmDashboard";
+import CrmProspects from "./pages/CrmProspects";
+import CrmMeetings from "./pages/CrmMeetings";
+import CrmFollowUps from "./pages/CrmFollowUps";
+import CrmConversions from "./pages/CrmConversions";
+import CrmDistributors from "./pages/CrmDistributors";
+import CrmCustomers from "./pages/CrmCustomers";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
