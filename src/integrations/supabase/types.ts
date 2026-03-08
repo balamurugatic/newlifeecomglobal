@@ -41,6 +41,304 @@ export type Database = {
         }
         Relationships: []
       }
+      customers: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          created_by: string | null
+          customer_code: string
+          email: string | null
+          gstin: string | null
+          id: string
+          mobile: string | null
+          name: string
+          pincode: string | null
+          state: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_code: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          mobile?: string | null
+          name: string
+          pincode?: string | null
+          state?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_code?: string
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          pincode?: string | null
+          state?: string
+        }
+        Relationships: []
+      }
+      employees: {
+        Row: {
+          account_number: string | null
+          bank_name: string | null
+          basic_salary: number
+          created_at: string
+          created_by: string | null
+          designation: string | null
+          email: string | null
+          employee_code: string
+          id: string
+          ifsc_code: string | null
+          mobile: string | null
+          name: string
+          pan_number: string | null
+        }
+        Insert: {
+          account_number?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code: string
+          id?: string
+          ifsc_code?: string | null
+          mobile?: string | null
+          name: string
+          pan_number?: string | null
+        }
+        Update: {
+          account_number?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code?: string
+          id?: string
+          ifsc_code?: string | null
+          mobile?: string | null
+          name?: string
+          pan_number?: string | null
+        }
+        Relationships: []
+      }
+      invoice_items: {
+        Row: {
+          amount: number
+          description: string
+          gst_percent: number
+          hsn_code: string | null
+          id: string
+          invoice_id: string
+          price: number
+          product_id: string | null
+          quantity: number
+        }
+        Insert: {
+          amount?: number
+          description: string
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          invoice_id: string
+          price?: number
+          product_id?: string | null
+          quantity?: number
+        }
+        Update: {
+          amount?: number
+          description?: string
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          invoice_id?: string
+          price?: number
+          product_id?: string | null
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          cgst: number
+          company_state: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          due_date: string | null
+          id: string
+          igst: number
+          invoice_date: string
+          invoice_number: string
+          is_igst: boolean
+          notes: string | null
+          sgst: number
+          subtotal: number
+          total: number
+          upi_id: string | null
+        }
+        Insert: {
+          cgst?: number
+          company_state?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          due_date?: string | null
+          id?: string
+          igst?: number
+          invoice_date?: string
+          invoice_number: string
+          is_igst?: boolean
+          notes?: string | null
+          sgst?: number
+          subtotal?: number
+          total?: number
+          upi_id?: string | null
+        }
+        Update: {
+          cgst?: number
+          company_state?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          due_date?: string | null
+          id?: string
+          igst?: number
+          invoice_date?: string
+          invoice_number?: string
+          is_igst?: boolean
+          notes?: string | null
+          sgst?: number
+          subtotal?: number
+          total?: number
+          upi_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payslips: {
+        Row: {
+          basic: number
+          bonus: number
+          created_at: string
+          created_by: string | null
+          deductions: number
+          employee_id: string
+          hra: number
+          id: string
+          incentives: number
+          month: number
+          net_salary: number
+          notes: string | null
+          year: number
+        }
+        Insert: {
+          basic?: number
+          bonus?: number
+          created_at?: string
+          created_by?: string | null
+          deductions?: number
+          employee_id: string
+          hra?: number
+          id?: string
+          incentives?: number
+          month: number
+          net_salary?: number
+          notes?: string | null
+          year: number
+        }
+        Update: {
+          basic?: number
+          bonus?: number
+          created_at?: string
+          created_by?: string | null
+          deductions?: number
+          employee_id?: string
+          hra?: number
+          id?: string
+          incentives?: number
+          month?: number
+          net_salary?: number
+          notes?: string | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payslips_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          gst_percent: number
+          hsn_code: string | null
+          id: string
+          name: string
+          price: number
+          unit: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          name: string
+          price?: number
+          unit?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          name?: string
+          price?: number
+          unit?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -260,6 +558,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_customer_code: { Args: never; Returns: string }
+      generate_employee_code: { Args: never; Returns: string }
+      generate_invoice_number: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
