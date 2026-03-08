@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,10 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Search, Trash2, Edit } from "lucide-react";
+import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const GST_RATES = [0, 5, 12, 18, 28];
+const CATEGORIES = ["Health Care", "Personal Care", "Daily Use"];
 
 const BillingProducts = () => {
   const { user, loading } = useAuth();
@@ -21,7 +22,11 @@ const BillingProducts = () => {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS" });
+  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { if (!loading && !user) navigate("/training/login"); }, [user, loading]);
 
@@ -32,36 +37,89 @@ const BillingProducts = () => {
 
   useEffect(() => { if (user) fetchProducts(); }, [user]);
 
+  const uploadImage = async (file: File, productId: string): Promise<string | null> => {
+    const ext = file.name.split(".").pop();
+    const path = `${productId}.${ext}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
+    if (error) { toast({ title: "Upload failed", description: error.message, variant: "destructive" }); return null; }
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    return data.publicUrl;
+  };
+
   const handleSubmit = async () => {
     if (!form.name.trim() || !form.price) { toast({ title: "Name and price required", variant: "destructive" }); return; }
-    const payload = { name: form.name, hsn_code: form.hsn_code || null, gst_percent: Number(form.gst_percent), price: Number(form.price), unit: form.unit };
+    setUploading(true);
+
+    const payload: any = {
+      name: form.name,
+      hsn_code: form.hsn_code || null,
+      gst_percent: Number(form.gst_percent),
+      price: Number(form.price),
+      unit: form.unit,
+      category: form.category,
+      description: form.description || null,
+    };
 
     if (editId) {
+      if (imageFile) {
+        const url = await uploadImage(imageFile, editId);
+        if (url) payload.image_url = url;
+      }
       const { error } = await supabase.from("products").update(payload).eq("id", editId);
-      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); setUploading(false); return; }
       toast({ title: "Product updated" });
     } else {
-      const { error } = await supabase.from("products").insert({ ...payload, created_by: user?.id });
-      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      const { data, error } = await supabase.from("products").insert({ ...payload, created_by: user?.id }).select().single();
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); setUploading(false); return; }
+      if (imageFile && data) {
+        const url = await uploadImage(imageFile, data.id);
+        if (url) await supabase.from("products").update({ image_url: url }).eq("id", data.id);
+      }
       toast({ title: "Product added" });
     }
-    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS" });
-    setEditId(null);
+
+    resetForm();
     setOpen(false);
+    setUploading(false);
     fetchProducts();
+  };
+
+  const resetForm = () => {
+    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+    setEditId(null);
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   const handleEdit = (p: any) => {
     setEditId(p.id);
-    setForm({ name: p.name, hsn_code: p.hsn_code || "", gst_percent: String(p.gst_percent), price: String(p.price), unit: p.unit });
+    setForm({
+      name: p.name,
+      hsn_code: p.hsn_code || "",
+      gst_percent: String(p.gst_percent),
+      price: String(p.price),
+      unit: p.unit,
+      category: p.category || "Health Care",
+      description: p.description || "",
+    });
+    setImagePreview(p.image_url || null);
+    setImageFile(null);
     setOpen(true);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this product?")) return;
     await supabase.from("products").delete().eq("id", id);
+    await supabase.storage.from("product-images").remove([`${id}.jpg`, `${id}.png`, `${id}.jpeg`, `${id}.webp`]);
     fetchProducts();
     toast({ title: "Product deleted" });
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const filtered = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
@@ -80,14 +138,41 @@ const BillingProducts = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search products..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
-          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditId(null); setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS" }); } }}>
+          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-primary-foreground"><Plus className="h-4 w-4 mr-2" /> Add Product</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
               <DialogHeader><DialogTitle>{editId ? "Edit" : "Add"} Product</DialogTitle></DialogHeader>
               <div className="space-y-3">
+                {/* Image upload */}
+                <div>
+                  <Label>Product Image</Label>
+                  <div
+                    className="mt-1 border-2 border-dashed border-border rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    {imagePreview ? (
+                      <img src={imagePreview} alt="Preview" className="h-32 w-32 object-contain rounded-md" />
+                    ) : (
+                      <div className="text-center text-muted-foreground">
+                        <ImageIcon className="h-8 w-8 mx-auto mb-1" />
+                        <p className="text-xs">Click to upload image</p>
+                      </div>
+                    )}
+                  </div>
+                  <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                </div>
+
                 <div><Label>Product Name *</Label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></div>
+
+                <div>
+                  <Label>Category *</Label>
+                  <select className="w-full border border-input rounded-md px-3 py-2 bg-background text-foreground text-sm" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>HSN Code</Label><Input value={form.hsn_code} onChange={e => setForm(f => ({ ...f, hsn_code: e.target.value }))} /></div>
                   <div><Label>Unit</Label><Input value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} /></div>
@@ -101,7 +186,10 @@ const BillingProducts = () => {
                     </select>
                   </div>
                 </div>
-                <Button onClick={handleSubmit} className="w-full bg-primary text-primary-foreground">{editId ? "Update" : "Add"} Product</Button>
+                <div><Label>Description</Label><Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Short product description" /></div>
+                <Button onClick={handleSubmit} className="w-full bg-primary text-primary-foreground" disabled={uploading}>
+                  {uploading ? "Saving..." : editId ? "Update Product" : "Add Product"}
+                </Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -113,13 +201,30 @@ const BillingProducts = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead><TableHead>HSN</TableHead><TableHead>Price</TableHead><TableHead>GST %</TableHead><TableHead>Unit</TableHead><TableHead className="w-20">Actions</TableHead>
+                    <TableHead className="w-16">Image</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>HSN</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead>GST %</TableHead>
+                    <TableHead>Unit</TableHead>
+                    <TableHead className="w-24">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filtered.map(p => (
                     <TableRow key={p.id}>
+                      <TableCell>
+                        {p.image_url ? (
+                          <img src={p.image_url} alt={p.name} className="h-10 w-10 rounded object-cover" />
+                        ) : (
+                          <div className="h-10 w-10 rounded bg-muted flex items-center justify-center">
+                            <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        )}
+                      </TableCell>
                       <TableCell className="font-medium">{p.name}</TableCell>
+                      <TableCell><span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{p.category}</span></TableCell>
                       <TableCell className="font-mono text-xs">{p.hsn_code}</TableCell>
                       <TableCell>₹{Number(p.price).toFixed(2)}</TableCell>
                       <TableCell>{p.gst_percent}%</TableCell>
@@ -132,7 +237,7 @@ const BillingProducts = () => {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
+                  {filtered.length === 0 && <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </div>

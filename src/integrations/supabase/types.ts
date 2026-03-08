@@ -620,31 +620,40 @@ export type Database = {
       }
       products: {
         Row: {
+          category: string
           created_at: string
           created_by: string | null
+          description: string | null
           gst_percent: number
           hsn_code: string | null
           id: string
+          image_url: string | null
           name: string
           price: number
           unit: string
         }
         Insert: {
+          category?: string
           created_at?: string
           created_by?: string | null
+          description?: string | null
           gst_percent?: number
           hsn_code?: string | null
           id?: string
+          image_url?: string | null
           name: string
           price?: number
           unit?: string
         }
         Update: {
+          category?: string
           created_at?: string
           created_by?: string | null
+          description?: string | null
           gst_percent?: number
           hsn_code?: string | null
           id?: string
+          image_url?: string | null
           name?: string
           price?: number
           unit?: string
