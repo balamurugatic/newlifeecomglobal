@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon, Tag, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const GST_RATES = [0, 5, 12, 18, 28];
