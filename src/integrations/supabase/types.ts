@@ -41,6 +41,42 @@ export type Database = {
         }
         Relationships: []
       }
+      company_settings: {
+        Row: {
+          admin_number: string
+          catalogue_link: string | null
+          company_name: string
+          id: string
+          logo_url: string | null
+          training_link: string | null
+          updated_at: string
+          upi_id: string | null
+          whatsapp_number: string
+        }
+        Insert: {
+          admin_number?: string
+          catalogue_link?: string | null
+          company_name?: string
+          id?: string
+          logo_url?: string | null
+          training_link?: string | null
+          updated_at?: string
+          upi_id?: string | null
+          whatsapp_number?: string
+        }
+        Update: {
+          admin_number?: string
+          catalogue_link?: string | null
+          company_name?: string
+          id?: string
+          logo_url?: string | null
+          training_link?: string | null
+          updated_at?: string
+          upi_id?: string | null
+          whatsapp_number?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           address: string | null
@@ -83,6 +119,45 @@ export type Database = {
           name?: string
           pincode?: string | null
           state?: string
+        }
+        Relationships: []
+      }
+      distributor_leads: {
+        Row: {
+          city: string | null
+          created_at: string
+          full_name: string
+          id: string
+          interested_products: string | null
+          mobile: string
+          notes: string | null
+          state: string
+          status: string
+          whatsapp_number: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          full_name: string
+          id?: string
+          interested_products?: string | null
+          mobile: string
+          notes?: string | null
+          state?: string
+          status?: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          interested_products?: string | null
+          mobile?: string
+          notes?: string | null
+          state?: string
+          status?: string
+          whatsapp_number?: string | null
         }
         Relationships: []
       }

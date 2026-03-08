@@ -6,6 +6,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Install from "./pages/Install";
+import Welcome from "./pages/Welcome";
+import ProductCatalogue from "./pages/ProductCatalogue";
+import CertificateGenerator from "./pages/CertificateGenerator";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminLeads from "./pages/AdminLeads";
+import AdminSettings from "./pages/AdminSettings";
 import TrainingHome from "./pages/TrainingHome";
 import TrainingLogin from "./pages/TrainingLogin";
 import TrainingDashboard from "./pages/TrainingDashboard";
@@ -36,6 +42,12 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/install" element={<Install />} />
+            <Route path="/welcome" element={<Welcome />} />
+            <Route path="/catalogue" element={<ProductCatalogue />} />
+            <Route path="/certificate" element={<CertificateGenerator />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/leads" element={<AdminLeads />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
             <Route path="/training/dashboard" element={<TrainingDashboard />} />

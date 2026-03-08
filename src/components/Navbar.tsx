@@ -9,8 +9,9 @@ const Navbar = () => {
   const links = [
     { href: "#about", label: "About" },
     { href: "#products", label: "Products" },
+    { href: "/catalogue", label: "Catalogue" },
     { href: "#opportunity", label: "Opportunity" },
-    { href: "#join", label: "Join Us" },
+    { href: "#distributor-join", label: "Join Us" },
     { href: "#certificates", label: "Certificates" },
     { href: "#contact", label: "Contact" },
   ];

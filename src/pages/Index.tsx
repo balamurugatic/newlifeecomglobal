@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Products from "@/components/Products";
 import Opportunity from "@/components/Opportunity";
-import JoinForm from "@/components/JoinForm";
+import DistributorJoinForm from "@/components/DistributorJoinForm";
 import Testimonials from "@/components/Testimonials";
 import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
@@ -16,7 +16,7 @@ const Index = () => (
     <About />
     <Products />
     <Opportunity />
-    <JoinForm />
+    <DistributorJoinForm />
     <Testimonials />
     <Certificates />
     <Contact />
