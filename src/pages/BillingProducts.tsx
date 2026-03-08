@@ -8,11 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Plus, Search, Trash2, Edit, Upload, Image as ImageIcon, Tag, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const GST_RATES = [0, 5, 12, 18, 28];
-const CATEGORIES = ["Health Care", "Personal Care", "Daily Use"];
 
 const BillingProducts = () => {
   const { user, loading } = useAuth();
@@ -27,15 +26,25 @@ const BillingProducts = () => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [catOpen, setCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [editCatId, setEditCatId] = useState<string | null>(null);
+  const [editCatName, setEditCatName] = useState("");
 
   useEffect(() => { if (!loading && !user) navigate("/training/login"); }, [user, loading]);
+
+  const fetchCategories = async () => {
+    const { data } = await supabase.from("product_categories").select("*").order("sort_order");
+    if (data) setCategories(data);
+  };
 
   const fetchProducts = async () => {
     const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
     if (data) setProducts(data);
   };
 
-  useEffect(() => { if (user) fetchProducts(); }, [user]);
+  useEffect(() => { if (user) { fetchProducts(); fetchCategories(); } }, [user]);
 
   const uploadImage = async (file: File, productId: string): Promise<string | null> => {
     const ext = file.name.split(".").pop();
@@ -136,7 +145,60 @@ const BillingProducts = () => {
           <h1 className="text-xl font-bold font-[var(--font-display)]">Products</h1>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-4">
+       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-4">
+        {/* Category Management */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold flex items-center gap-2"><Tag className="h-4 w-4" /> Categories</h2>
+              <Dialog open={catOpen} onOpenChange={(v) => { setCatOpen(v); if (!v) { setNewCatName(""); setEditCatId(null); setEditCatName(""); } }}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline"><Plus className="h-3 w-3 mr-1" /> Add</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader><DialogTitle>{editCatId ? "Edit" : "Add"} Category</DialogTitle></DialogHeader>
+                  <div className="space-y-3">
+                    <div><Label>Category Name *</Label><Input value={editCatId ? editCatName : newCatName} onChange={e => editCatId ? setEditCatName(e.target.value) : setNewCatName(e.target.value)} /></div>
+                    <Button className="w-full" onClick={async () => {
+                      if (editCatId) {
+                        if (!editCatName.trim()) return;
+                        const oldCat = categories.find(c => c.id === editCatId);
+                        const { error } = await supabase.from("product_categories").update({ name: editCatName.trim() }).eq("id", editCatId);
+                        if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+                        // Update products with old category name
+                        if (oldCat) await supabase.from("products").update({ category: editCatName.trim() }).eq("category", oldCat.name);
+                        toast({ title: "Category updated" });
+                      } else {
+                        if (!newCatName.trim()) return;
+                        const { error } = await supabase.from("product_categories").insert({ name: newCatName.trim(), sort_order: categories.length });
+                        if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+                        toast({ title: "Category added" });
+                      }
+                      setCatOpen(false); setNewCatName(""); setEditCatId(null); setEditCatName("");
+                      fetchCategories(); fetchProducts();
+                    }}>{editCatId ? "Update" : "Add"} Category</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {categories.map(c => (
+                <div key={c.id} className="flex items-center gap-1 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">
+                  {c.name}
+                  <button onClick={() => { setEditCatId(c.id); setEditCatName(c.name); setCatOpen(true); }} className="ml-1 hover:text-primary/70"><Edit className="h-3 w-3" /></button>
+                  <button onClick={async () => {
+                    if (!confirm(`Delete category "${c.name}"?`)) return;
+                    await supabase.from("product_categories").delete().eq("id", c.id);
+                    fetchCategories();
+                    toast({ title: "Category deleted" });
+                  }} className="hover:text-destructive"><X className="h-3 w-3" /></button>
+                </div>
+              ))}
+              {categories.length === 0 && <p className="text-xs text-muted-foreground">No categories yet</p>}
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -173,7 +235,7 @@ const BillingProducts = () => {
                 <div>
                   <Label>Category *</Label>
                   <select className="w-full border border-input rounded-md px-3 py-2 bg-background text-foreground text-sm" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
-                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                   </select>
                 </div>
 

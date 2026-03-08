@@ -44,16 +44,19 @@ const staticProducts = [
   { name: "Panch Tulasi Drops", price: 249, mrp: 349, discount_price: 249, description: "Respiratory health, Immunity booster, Herbal drops", category: "Health Care", image_url: null },
 ];
 
-const categories = ["All", "Health Care", "Personal Care", "Daily Use"];
-
 const ProductCatalogue = () => {
   const [active, setActive] = useState("All");
   const [products, setProducts] = useState<any[]>(staticProducts);
+  const [categories, setCategories] = useState<string[]>(["All", "Health Care", "Personal Care", "Daily Use"]);
 
   useEffect(() => {
     const load = async () => {
-      const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
-      if (data && data.length > 0) setProducts(data);
+      const [prodRes, catRes] = await Promise.all([
+        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("product_categories").select("*").order("sort_order"),
+      ]);
+      if (prodRes.data && prodRes.data.length > 0) setProducts(prodRes.data);
+      if (catRes.data && catRes.data.length > 0) setCategories(["All", ...catRes.data.map((c: any) => c.name)]);
     };
     load();
   }, []);
