@@ -1,12 +1,10 @@
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 const Footer = () => (
   <footer className="bg-foreground text-primary-foreground py-12 px-6">
     <div className="max-w-7xl mx-auto text-center">
-      <span className="font-display text-2xl font-bold block mb-2">
-        NEW<span className="text-accent">LIFE</span> GLOBAL
-      </span>
-      <p className="text-primary-foreground/50 text-sm mb-1">E-COMMERCE PVT LTD</p>
+      <img src={logo} alt="NEWLIFE GLOBAL" className="h-16 w-auto mx-auto mb-4" />
       <p className="text-accent/80 text-sm font-medium mb-6">Your Growth Is Our Mission</p>
       <div className="flex items-center justify-center gap-4 mb-8">
         {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (

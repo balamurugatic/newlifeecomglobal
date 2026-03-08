@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -15,10 +16,9 @@ const Navbar = () => {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border/50">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="#" className="font-display text-xl font-bold text-primary tracking-tight">
-          NEW<span className="text-accent">LIFE</span>
-          <span className="block text-[10px] font-body font-normal text-muted-foreground tracking-wide -mt-1">GLOBAL E-COMMERCE</span>
+      <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <a href="#" className="flex items-center gap-2">
+          <img src={logo} alt="NEWLIFE GLOBAL" className="h-12 w-auto" />
         </a>
         <div className="hidden md:flex items-center gap-8 font-body text-sm font-medium">
           {links.map((l) => (
