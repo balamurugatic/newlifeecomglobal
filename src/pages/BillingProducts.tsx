@@ -100,6 +100,8 @@ const BillingProducts = () => {
       hsn_code: p.hsn_code || "",
       gst_percent: String(p.gst_percent),
       price: String(p.price),
+      mrp: String(p.mrp || ""),
+      discount_price: String(p.discount_price || ""),
       unit: p.unit,
       category: p.category || "Health Care",
       description: p.description || "",
