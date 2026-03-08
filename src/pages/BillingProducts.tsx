@@ -26,8 +26,18 @@ const BillingProducts = () => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [catOpen, setCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [editCatId, setEditCatId] = useState<string | null>(null);
+  const [editCatName, setEditCatName] = useState("");
 
   useEffect(() => { if (!loading && !user) navigate("/training/login"); }, [user, loading]);
+
+  const fetchCategories = async () => {
+    const { data } = await supabase.from("product_categories").select("*").order("sort_order");
+    if (data) setCategories(data);
+  };
 
   const fetchProducts = async () => {
     const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
