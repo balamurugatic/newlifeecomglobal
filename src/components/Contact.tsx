@@ -19,7 +19,9 @@ const Contact = () => {
             <User className="w-10 h-10 text-primary" />
           </div>
           <h3 className="font-display text-2xl font-bold text-foreground mb-1">JFM.B.BALAMURUGAN</h3>
-          <p className="text-accent font-semibold text-sm mb-6">Founder & Managing Director</p>
+          <p className="text-accent font-semibold text-sm mb-2">Founder & Managing Director</p>
+          <p className="text-muted-foreground text-xs mb-1">No.2/104, North Street, Othakadai Main Road, North Ariyavoor, Trichy - 620009</p>
+          <p className="text-primary font-semibold text-xs mb-6">DPIIT Registered Startup</p>
           <div className="flex items-center justify-center gap-2 text-muted-foreground mb-6">
             <Phone className="w-4 h-4 text-primary" />
             <span className="font-medium">9087843077</span>
