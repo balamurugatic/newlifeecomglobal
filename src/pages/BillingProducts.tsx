@@ -55,6 +55,8 @@ const BillingProducts = () => {
       hsn_code: form.hsn_code || null,
       gst_percent: Number(form.gst_percent),
       price: Number(form.price),
+      mrp: Number(form.mrp) || 0,
+      discount_price: Number(form.discount_price) || 0,
       unit: form.unit,
       category: form.category,
       description: form.description || null,
