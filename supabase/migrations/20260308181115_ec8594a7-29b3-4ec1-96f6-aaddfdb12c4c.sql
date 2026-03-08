@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can view products" ON public.products FOR SELECT USING (true);

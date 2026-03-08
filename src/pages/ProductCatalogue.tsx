@@ -44,7 +44,7 @@ const staticProducts = [
   { name: "Panch Tulasi Drops", price: 249, mrp: 349, discount_price: 249, description: "Respiratory health, Immunity booster, Herbal drops", category: "Health Care", image_url: null },
 ];
 
-const categories = ["All", "Health Care", "Personal Care"];
+const categories = ["All", "Health Care", "Personal Care", "Daily Use"];
 
 const ProductCatalogue = () => {
   const [active, setActive] = useState("All");
