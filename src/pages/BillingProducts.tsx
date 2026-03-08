@@ -22,7 +22,7 @@ const BillingProducts = () => {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+  const [form, setForm] = useState({ name: "", hsn_code: "", gst_percent: "18", price: "", mrp: "", discount_price: "", unit: "PCS", category: "Health Care", description: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -55,6 +55,8 @@ const BillingProducts = () => {
       hsn_code: form.hsn_code || null,
       gst_percent: Number(form.gst_percent),
       price: Number(form.price),
+      mrp: Number(form.mrp) || 0,
+      discount_price: Number(form.discount_price) || 0,
       unit: form.unit,
       category: form.category,
       description: form.description || null,
@@ -85,7 +87,7 @@ const BillingProducts = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", mrp: "", discount_price: "", unit: "PCS", category: "Health Care", description: "" });
     setEditId(null);
     setImageFile(null);
     setImagePreview(null);
@@ -98,6 +100,8 @@ const BillingProducts = () => {
       hsn_code: p.hsn_code || "",
       gst_percent: String(p.gst_percent),
       price: String(p.price),
+      mrp: String(p.mrp || ""),
+      discount_price: String(p.discount_price || ""),
       unit: p.unit,
       category: p.category || "Health Care",
       description: p.description || "",
@@ -177,8 +181,12 @@ const BillingProducts = () => {
                   <div><Label>HSN Code</Label><Input value={form.hsn_code} onChange={e => setForm(f => ({ ...f, hsn_code: e.target.value }))} /></div>
                   <div><Label>Unit</Label><Input value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} /></div>
                 </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div><Label>MRP (₹)</Label><Input type="number" value={form.mrp} onChange={e => setForm(f => ({ ...f, mrp: e.target.value }))} placeholder="Original price" /></div>
+                  <div><Label>Discount Price (₹)</Label><Input type="number" value={form.discount_price} onChange={e => setForm(f => ({ ...f, discount_price: e.target.value }))} placeholder="Sale price" /></div>
+                  <div><Label>Billing Price (₹) *</Label><Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} /></div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Price (₹) *</Label><Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} /></div>
                   <div>
                     <Label>GST %</Label>
                     <select className="w-full border border-input rounded-md px-3 py-2 bg-background text-foreground text-sm" value={form.gst_percent} onChange={e => setForm(f => ({ ...f, gst_percent: e.target.value }))}>
@@ -205,6 +213,8 @@ const BillingProducts = () => {
                     <TableHead>Name</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>HSN</TableHead>
+                    <TableHead>MRP</TableHead>
+                    <TableHead>Discount</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead>GST %</TableHead>
                     <TableHead>Unit</TableHead>
@@ -226,6 +236,8 @@ const BillingProducts = () => {
                       <TableCell className="font-medium">{p.name}</TableCell>
                       <TableCell><span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{p.category}</span></TableCell>
                       <TableCell className="font-mono text-xs">{p.hsn_code}</TableCell>
+                      <TableCell>{p.mrp ? `₹${Number(p.mrp).toFixed(0)}` : '-'}</TableCell>
+                      <TableCell>{p.discount_price ? `₹${Number(p.discount_price).toFixed(0)}` : '-'}</TableCell>
                       <TableCell>₹{Number(p.price).toFixed(2)}</TableCell>
                       <TableCell>{p.gst_percent}%</TableCell>
                       <TableCell>{p.unit}</TableCell>
@@ -237,7 +249,7 @@ const BillingProducts = () => {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {filtered.length === 0 && <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
+                  {filtered.length === 0 && <TableRow><TableCell colSpan={10} className="text-center text-muted-foreground py-8">No products found</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </div>
