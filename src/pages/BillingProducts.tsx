@@ -87,7 +87,7 @@ const BillingProducts = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", unit: "PCS", category: "Health Care", description: "" });
+    setForm({ name: "", hsn_code: "", gst_percent: "18", price: "", mrp: "", discount_price: "", unit: "PCS", category: "Health Care", description: "" });
     setEditId(null);
     setImageFile(null);
     setImagePreview(null);
