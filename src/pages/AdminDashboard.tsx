@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, UserPlus, Package, FileText, Receipt, Settings, Award, BookOpen, ArrowLeft, LogOut, ShoppingBag, ClipboardList } from "lucide-react";
+import { Users, UserPlus, Package, FileText, Receipt, Settings, Award, BookOpen, ArrowLeft, LogOut, ShoppingBag, ClipboardList, BarChart3 } from "lucide-react";
 
 const AdminDashboard = () => {
   const { user, isAdmin, loading, signOut } = useAuth();
