@@ -36,6 +36,11 @@ import CrmFollowUps from "./pages/CrmFollowUps";
 import CrmConversions from "./pages/CrmConversions";
 import CrmDistributors from "./pages/CrmDistributors";
 import CrmCustomers from "./pages/CrmCustomers";
+import AdminHomeCMS from "./pages/AdminHomeCMS";
+import AdminPageEditor from "./pages/AdminPageEditor";
+import AdminGallery from "./pages/AdminGallery";
+import AdminTestimonials from "./pages/AdminTestimonials";
+import AdminMedia from "./pages/AdminMedia";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -57,6 +62,11 @@ const App = () => (
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/cms/home" element={<AdminHomeCMS />} />
+            <Route path="/admin/cms/pages" element={<AdminPageEditor />} />
+            <Route path="/admin/cms/gallery" element={<AdminGallery />} />
+            <Route path="/admin/cms/testimonials" element={<AdminTestimonials />} />
+            <Route path="/admin/cms/media" element={<AdminMedia />} />
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
             <Route path="/training/dashboard" element={<TrainingDashboard />} />

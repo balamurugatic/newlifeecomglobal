@@ -1,0 +1,124 @@
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
+import {
+  LayoutDashboard, Home, FileText, Image, Video, Package,
+  FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
+
+const navItems = [
+  { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
+  { label: "Home Page", icon: Home, href: "/admin/cms/home" },
+  { label: "Pages", icon: FileText, href: "/admin/cms/pages" },
+  { label: "Training Gallery", icon: Image, href: "/admin/cms/gallery" },
+  { label: "Testimonials", icon: Video, href: "/admin/cms/testimonials" },
+  { label: "Products", icon: Package, href: "/billing/products" },
+  { label: "Media Library", icon: FolderOpen, href: "/admin/cms/media" },
+  { label: "Settings", icon: Settings, href: "/admin/settings" },
+];
+
+const AdminLayout = ({ children }: { children: React.ReactNode }) => {
+  const { user, isAdmin, loading, signOut } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && (!user || !isAdmin)) navigate("/admin/login");
+  }, [user, isAdmin, loading]);
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center"><p>Loading...</p></div>;
+  if (!user || !isAdmin) return null;
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Sidebar */}
+      <aside className="w-64 bg-card border-r border-border flex flex-col fixed h-full z-40 hidden md:flex">
+        <div className="p-4 border-b border-border">
+          <Link to="/" className="flex items-center gap-2">
+            <img src={logo} alt="NEWLIFE" className="h-10" />
+            <div>
+              <p className="font-display font-bold text-sm text-foreground">NEWLIFE CMS</p>
+              <p className="text-[10px] text-muted-foreground">Content Management</p>
+            </div>
+          </Link>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {navItems.map((item) => {
+            const active = location.pathname === item.href || 
+              (item.href !== "/admin" && location.pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                )}
+              >
+                <item.icon className="w-4 h-4 flex-shrink-0" />
+                <span>{item.label}</span>
+                {active && <ChevronRight className="w-3 h-3 ml-auto" />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-border space-y-1">
+          <Link
+            to="/"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
+          >
+            <ArrowLeft className="w-4 h-4" /> View Website
+          </Link>
+          <button
+            onClick={() => { signOut(); navigate("/"); }}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 w-full"
+          >
+            <LogOut className="w-4 h-4" /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile header */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-card border-b border-border">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link to="/" className="flex items-center gap-2">
+            <img src={logo} alt="NEWLIFE" className="h-8" />
+            <span className="font-display font-bold text-sm">CMS</span>
+          </Link>
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {navItems.slice(0, 5).map((item) => {
+              const active = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className={cn(
+                    "p-2 rounded-lg",
+                    active ? "bg-primary/10 text-primary" : "text-muted-foreground"
+                  )}
+                >
+                  <item.icon className="w-4 h-4" />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <main className="flex-1 md:ml-64 min-h-screen">
+        <div className="pt-16 md:pt-0">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default AdminLayout;

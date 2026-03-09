@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, UserPlus, Package, FileText, Receipt, Settings, Award, BookOpen, ArrowLeft, LogOut, ShoppingBag, ClipboardList, BarChart3 } from "lucide-react";
+import AdminLayout from "@/components/admin/AdminLayout";
+import { Users, UserPlus, Package, FileText, Receipt, Settings, Award, BookOpen, ShoppingBag, ClipboardList, BarChart3, Home, Image, Video, FolderOpen } from "lucide-react";
 
 const AdminDashboard = () => {
   const { user, isAdmin, loading, signOut } = useAuth();
@@ -49,31 +50,23 @@ const AdminDashboard = () => {
   ];
 
   const modules = [
+    { label: "Home Page CMS", desc: "Edit hero, toggle sections", icon: Home, href: "/admin/cms/home" },
+    { label: "Page Editor", desc: "Edit About, Contact & more", icon: FileText, href: "/admin/cms/pages" },
+    { label: "Training Gallery", desc: "Manage gallery images", icon: Image, href: "/admin/cms/gallery" },
+    { label: "Testimonial Videos", desc: "Manage video testimonials", icon: Video, href: "/admin/cms/testimonials" },
     { label: "Leads Management", desc: "View & export distributor leads", icon: ClipboardList, href: "/admin/leads" },
     { label: "GST Billing", desc: "Invoicing & customer management", icon: Receipt, href: "/billing" },
     { label: "Sales Reports", desc: "Daily & monthly reports", icon: FileText, href: "/billing/reports" },
     { label: "Payslips", desc: "Employee salary management", icon: ShoppingBag, href: "/billing/payslips" },
     { label: "Training Portal", desc: "Manage training content", icon: BookOpen, href: "/training/admin" },
-    { label: "Certificate Generator", desc: "Generate completion certificates", icon: Award, href: "/certificate" },
     { label: "CRM System", desc: "Prospects, meetings & follow-ups", icon: BarChart3, href: "/crm" },
-    { label: "Product Catalogue", desc: "View product catalogue", icon: Package, href: "/catalogue" },
+    { label: "Media Library", desc: "Upload & manage files", icon: FolderOpen, href: "/admin/cms/media" },
+    { label: "Products", desc: "Manage product catalogue", icon: Package, href: "/billing/products" },
     { label: "Settings", desc: "Company settings", icon: Settings, href: "/admin/settings" },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-card border-b border-border sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /></Button></Link>
-            <h1 className="font-display text-lg font-bold text-foreground">Admin Dashboard</h1>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => { signOut(); navigate("/"); }}>
-            <LogOut className="w-4 h-4 mr-1" /> Logout
-          </Button>
-        </div>
-      </header>
-
+    <AdminLayout>
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -116,7 +109,7 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 };
 
