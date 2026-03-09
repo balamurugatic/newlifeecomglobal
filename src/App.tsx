@@ -36,6 +36,11 @@ import CrmFollowUps from "./pages/CrmFollowUps";
 import CrmConversions from "./pages/CrmConversions";
 import CrmDistributors from "./pages/CrmDistributors";
 import CrmCustomers from "./pages/CrmCustomers";
+import AdminHomeCMS from "./pages/AdminHomeCMS";
+import AdminPageEditor from "./pages/AdminPageEditor";
+import AdminGallery from "./pages/AdminGallery";
+import AdminTestimonials from "./pages/AdminTestimonials";
+import AdminMedia from "./pages/AdminMedia";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
