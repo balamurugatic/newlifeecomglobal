@@ -127,7 +127,7 @@ const LeadLanding = () => {
             Start Your <span className="text-accent">Digital Income</span> Opportunity with NEWLIFE
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
-            Learn, Earn and Grow with India's fast growing wellness business.<br />
+            Join our digital entrepreneurs community.<br />
             <span className="font-semibold text-primary-foreground">No experience needed. Simple system. Daily support.</span>
           </p>
           <div className="flex flex-col items-center gap-3">
