@@ -337,6 +337,36 @@ export type Database = {
           },
         ]
       }
+      gallery_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          image_url: string
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url: string
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       invoice_items: {
         Row: {
           amount: number
@@ -847,6 +877,75 @@ export type Database = {
           created_by?: string | null
           id?: string
           title?: string
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          content: Json
+          id: string
+          page: string
+          section: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          content?: Json
+          id?: string
+          page: string
+          section: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          content?: Json
+          id?: string
+          page?: string
+          section?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      testimonial_videos: {
+        Row: {
+          city: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          review_text: string | null
+          sort_order: number
+          thumbnail_url: string | null
+          video_type: string
+          video_url: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          review_text?: string | null
+          sort_order?: number
+          thumbnail_url?: string | null
+          video_type?: string
+          video_url?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          review_text?: string | null
+          sort_order?: number
+          thumbnail_url?: string | null
+          video_type?: string
+          video_url?: string | null
         }
         Relationships: []
       }
