@@ -62,6 +62,11 @@ const App = () => (
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/cms/home" element={<AdminHomeCMS />} />
+            <Route path="/admin/cms/pages" element={<AdminPageEditor />} />
+            <Route path="/admin/cms/gallery" element={<AdminGallery />} />
+            <Route path="/admin/cms/testimonials" element={<AdminTestimonials />} />
+            <Route path="/admin/cms/media" element={<AdminMedia />} />
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
             <Route path="/training/dashboard" element={<TrainingDashboard />} />
