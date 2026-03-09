@@ -202,9 +202,11 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          interest: string | null
           interested_products: string | null
           mobile: string
           notes: string | null
+          source: string | null
           state: string
           status: string
           whatsapp_number: string | null
@@ -214,9 +216,11 @@ export type Database = {
           created_at?: string
           full_name: string
           id?: string
+          interest?: string | null
           interested_products?: string | null
           mobile: string
           notes?: string | null
+          source?: string | null
           state?: string
           status?: string
           whatsapp_number?: string | null
@@ -226,9 +230,11 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          interest?: string | null
           interested_products?: string | null
           mobile?: string
           notes?: string | null
+          source?: string | null
           state?: string
           status?: string
           whatsapp_number?: string | null
