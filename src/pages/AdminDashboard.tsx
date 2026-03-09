@@ -50,14 +50,18 @@ const AdminDashboard = () => {
   ];
 
   const modules = [
+    { label: "Home Page CMS", desc: "Edit hero, toggle sections", icon: Home, href: "/admin/cms/home" },
+    { label: "Page Editor", desc: "Edit About, Contact & more", icon: FileText, href: "/admin/cms/pages" },
+    { label: "Training Gallery", desc: "Manage gallery images", icon: Image, href: "/admin/cms/gallery" },
+    { label: "Testimonial Videos", desc: "Manage video testimonials", icon: Video, href: "/admin/cms/testimonials" },
     { label: "Leads Management", desc: "View & export distributor leads", icon: ClipboardList, href: "/admin/leads" },
     { label: "GST Billing", desc: "Invoicing & customer management", icon: Receipt, href: "/billing" },
     { label: "Sales Reports", desc: "Daily & monthly reports", icon: FileText, href: "/billing/reports" },
     { label: "Payslips", desc: "Employee salary management", icon: ShoppingBag, href: "/billing/payslips" },
     { label: "Training Portal", desc: "Manage training content", icon: BookOpen, href: "/training/admin" },
-    { label: "Certificate Generator", desc: "Generate completion certificates", icon: Award, href: "/certificate" },
     { label: "CRM System", desc: "Prospects, meetings & follow-ups", icon: BarChart3, href: "/crm" },
-    { label: "Product Catalogue", desc: "View product catalogue", icon: Package, href: "/catalogue" },
+    { label: "Media Library", desc: "Upload & manage files", icon: FolderOpen, href: "/admin/cms/media" },
+    { label: "Products", desc: "Manage product catalogue", icon: Package, href: "/billing/products" },
     { label: "Settings", desc: "Company settings", icon: Settings, href: "/admin/settings" },
   ];
 
