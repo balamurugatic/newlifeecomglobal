@@ -41,6 +41,7 @@ import AdminPageEditor from "./pages/AdminPageEditor";
 import AdminGallery from "./pages/AdminGallery";
 import AdminTestimonials from "./pages/AdminTestimonials";
 import AdminMedia from "./pages/AdminMedia";
+import LeadLanding from "./pages/LeadLanding";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
