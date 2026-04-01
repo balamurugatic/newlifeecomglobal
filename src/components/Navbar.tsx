@@ -40,11 +40,11 @@ const Navbar = () => {
               </Button>
             </Link>
           )}
-          <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+          <Link to="/login">
             <Button size="sm" className="btn-gold rounded-full">
               Join Now
             </Button>
-          </a>
+          </Link>
         </div>
         <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
           {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
