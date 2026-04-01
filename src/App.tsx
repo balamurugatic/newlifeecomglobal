@@ -11,6 +11,7 @@ import ProductCatalogue from "./pages/ProductCatalogue";
 import CertificateGenerator from "./pages/CertificateGenerator";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
+import AuthPage from "./pages/AuthPage";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
 import TrainingHome from "./pages/TrainingHome";
