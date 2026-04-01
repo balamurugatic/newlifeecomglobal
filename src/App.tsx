@@ -60,6 +60,7 @@ const App = () => (
             <Route path="/welcome" element={<Welcome />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/certificate" element={<CertificateGenerator />} />
+            <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />

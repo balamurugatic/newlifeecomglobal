@@ -62,9 +62,9 @@ const Navbar = () => {
               <ShieldCheck className="w-4 h-4" /> Admin
             </Link>
           )}
-          <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+          <Link to="/login" onClick={() => setOpen(false)}>
             <Button size="sm" className="w-full btn-gold rounded-full mt-2">Join Now</Button>
-          </a>
+          </Link>
         </div>
       )}
     </nav>
