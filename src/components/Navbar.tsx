@@ -40,11 +40,11 @@ const Navbar = () => {
               </Button>
             </Link>
           )}
-          <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+          <Link to="/login">
             <Button size="sm" className="btn-gold rounded-full">
               Join Now
             </Button>
-          </a>
+          </Link>
         </div>
         <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
           {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -62,9 +62,9 @@ const Navbar = () => {
               <ShieldCheck className="w-4 h-4" /> Admin
             </Link>
           )}
-          <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+          <Link to="/login" onClick={() => setOpen(false)}>
             <Button size="sm" className="w-full btn-gold rounded-full mt-2">Join Now</Button>
-          </a>
+          </Link>
         </div>
       )}
     </nav>
