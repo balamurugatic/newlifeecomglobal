@@ -1,21 +1,90 @@
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Facebook, Instagram, Twitter, Youtube, Phone, MapPin, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
 
 const Footer = () => (
-  <footer className="bg-[hsl(145,55%,15%)] text-white py-12 px-6">
-    <div className="max-w-7xl mx-auto text-center">
-      <img src={logo} alt="NEWLIFE GLOBAL" className="h-16 w-auto mx-auto mb-4" />
-      <p className="text-accent/90 text-sm font-medium mb-2">Your Growth Is Our Mission</p>
-      <p className="text-white/60 text-xs mb-1">No.2/104, North Street, Othakadai Main Road, North Ariyavoor, Trichy - 620009</p>
-      <p className="text-accent/80 text-xs font-semibold mb-6">DPIIT Registered Startup</p>
-      <div className="flex items-center justify-center gap-4 mb-8">
-        {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-          <a key={i} href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors duration-300">
-            <Icon className="w-5 h-5 text-white/70" />
-          </a>
-        ))}
+  <footer className="bg-[hsl(145,55%,12%)] text-white">
+    {/* Contact Strip */}
+    <div className="bg-primary/90 py-6 px-6">
+      <div className="max-w-7xl mx-auto grid sm:grid-cols-3 gap-6 text-center sm:text-left">
+        <div className="flex items-center gap-3 justify-center sm:justify-start">
+          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+            <Phone className="w-5 h-5 text-accent" />
+          </div>
+          <div>
+            <p className="text-xs text-white/60">Phone</p>
+            <a href="tel:+914332358793" className="text-sm font-semibold hover:text-accent transition-colors">914332358793</a>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 justify-center">
+          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+            <MapPin className="w-5 h-5 text-accent" />
+          </div>
+          <div>
+            <p className="text-xs text-white/60">Address</p>
+            <p className="text-xs font-medium">NO 2/104, Othakadai Main Road, North Ariyavoor, Trichy - 620009</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 justify-center sm:justify-end">
+          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+            <Mail className="w-5 h-5 text-accent" />
+          </div>
+          <div>
+            <p className="text-xs text-white/60">Email</p>
+            <a href="mailto:contactus@newlifeecom.com" className="text-sm font-semibold hover:text-accent transition-colors">contactus@newlifeecom.com</a>
+          </div>
+        </div>
       </div>
-      <p className="text-white/40 text-xs">
+    </div>
+
+    {/* Main Footer */}
+    <div className="max-w-7xl mx-auto px-6 py-12 grid md:grid-cols-3 gap-10">
+      {/* Brand */}
+      <div>
+        <img src={logo} alt="NEWLIFE GLOBAL" className="h-16 w-auto mb-4" />
+        <p className="text-accent/90 text-sm font-medium mb-2">Your Growth Is Our Mission</p>
+        <p className="text-white/50 text-xs leading-relaxed">
+          NEWLIFE Global E-Commerce is a digital commerce platform offering health and personal care products.
+          DPIIT Registered Startup.
+        </p>
+      </div>
+
+      {/* Quick Links */}
+      <div>
+        <h3 className="font-display font-bold text-base mb-4">Quick Links</h3>
+        <div className="space-y-2">
+          {[
+            { label: "Home", href: "/" },
+            { label: "About Us", href: "/#about" },
+            { label: "Products", href: "/catalogue" },
+            { label: "Contact Us", href: "/#contact" },
+            { label: "Sign In", href: "/login" },
+            { label: "Sign Up", href: "/login?tab=signup" },
+          ].map(link => (
+            <Link key={link.label} to={link.href} className="block text-sm text-white/60 hover:text-accent transition-colors">
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Newsletter / Social */}
+      <div>
+        <h3 className="font-display font-bold text-base mb-4">Follow Us</h3>
+        <p className="text-white/50 text-xs mb-4">Stay connected with us on social media.</p>
+        <div className="flex items-center gap-3">
+          {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
+            <a key={i} href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-accent/20 hover:text-accent transition-all duration-300">
+              <Icon className="w-5 h-5 text-white/70" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Bottom Bar */}
+    <div className="border-t border-white/10 py-4 px-6">
+      <p className="text-center text-white/40 text-xs">
         © 2026 NEWLIFE GLOBAL E-COMMERCE PVT LTD. All rights reserved.
       </p>
     </div>
