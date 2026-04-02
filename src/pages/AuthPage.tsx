@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,7 +10,8 @@ import { LogIn, UserPlus, Mail, Lock, User, Phone, ArrowLeft, Eye, EyeOff } from
 import logo from "@/assets/logo.png";
 
 const AuthPage = () => {
-  const [tab, setTab] = useState<"login" | "signup">("login");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<"login" | "signup">((searchParams.get("tab") as "signup") || "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
