@@ -43,6 +43,13 @@ import AdminGallery from "./pages/AdminGallery";
 import AdminTestimonials from "./pages/AdminTestimonials";
 import AdminMedia from "./pages/AdminMedia";
 import LeadLanding from "./pages/LeadLanding";
+import UserDashboard from "./pages/UserDashboard";
+import UserProfile from "./pages/UserProfile";
+import UserShop from "./pages/UserShop";
+import UserOrders from "./pages/UserOrders";
+import UserReferrals from "./pages/UserReferrals";
+import UserWallet from "./pages/UserWallet";
+import UserSupport from "./pages/UserSupport";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -62,6 +69,15 @@ const App = () => (
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />
+            {/* User Dashboard */}
+            <Route path="/dashboard" element={<UserDashboard />} />
+            <Route path="/dashboard/profile" element={<UserProfile />} />
+            <Route path="/dashboard/shop" element={<UserShop />} />
+            <Route path="/dashboard/orders" element={<UserOrders />} />
+            <Route path="/dashboard/referrals" element={<UserReferrals />} />
+            <Route path="/dashboard/wallet" element={<UserWallet />} />
+            <Route path="/dashboard/support" element={<UserSupport />} />
+            {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
@@ -71,6 +87,7 @@ const App = () => (
             <Route path="/admin/cms/gallery" element={<AdminGallery />} />
             <Route path="/admin/cms/testimonials" element={<AdminTestimonials />} />
             <Route path="/admin/cms/media" element={<AdminMedia />} />
+            {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
             <Route path="/training/dashboard" element={<TrainingDashboard />} />
@@ -78,6 +95,7 @@ const App = () => (
             <Route path="/training/materials" element={<TrainingMaterials />} />
             <Route path="/training/quizzes" element={<TrainingQuizzes />} />
             <Route path="/training/admin" element={<TrainingAdmin />} />
+            {/* Billing */}
             <Route path="/billing" element={<BillingDashboard />} />
             <Route path="/billing/customers" element={<BillingCustomers />} />
             <Route path="/billing/products" element={<BillingProducts />} />
@@ -87,6 +105,7 @@ const App = () => (
             <Route path="/billing/reports" element={<SalesReports />} />
             <Route path="/billing/employees" element={<BillingEmployees />} />
             <Route path="/billing/payslips" element={<Payslips />} />
+            {/* CRM */}
             <Route path="/crm" element={<CrmDashboard />} />
             <Route path="/crm/prospects" element={<CrmProspects />} />
             <Route path="/crm/meetings" element={<CrmMeetings />} />
