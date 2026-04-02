@@ -1,38 +1,60 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ShieldCheck } from "lucide-react";
+import { Menu, X, ShieldCheck, LogIn, UserPlus, User, LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import logo from "@/assets/logo.png";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const { isAdmin } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const links = [
-    { href: "#about", label: "About" },
-    { href: "#products", label: "Products" },
-    { href: "/catalogue", label: "Catalogue" },
-    { href: "#opportunity", label: "Opportunity" },
-    { href: "#distributor-join", label: "Join Us" },
-    { href: "#certificates", label: "Certificates" },
-    { href: "#contact", label: "Contact" },
+    { href: "/", label: "HOME", isRoute: true },
+    { href: "#about", label: "ABOUT US", isRoute: false },
+    { href: "/catalogue", label: "PRODUCTS", isRoute: true },
+    { href: "#testimonial-videos", label: "VIDEOS", isRoute: false },
+    { href: "#contact", label: "CONTACT US", isRoute: false },
   ];
 
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-b border-border/50 shadow-sm">
+    <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border/50 shadow-sm">
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-        <a href="#" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="NEWLIFE GLOBAL" className="h-12 w-auto" />
-        </a>
-        <div className="hidden md:flex items-center gap-8 font-body text-sm font-medium">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-muted-foreground hover:text-primary transition-colors duration-300">
-              {l.label}
-            </a>
-          ))}
+        </Link>
+
+        {/* Desktop nav */}
+        <div className="hidden lg:flex items-center gap-1">
+          {links.map((l) =>
+            l.isRoute ? (
+              <Link
+                key={l.label}
+                to={l.href}
+                className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+              >
+                {l.label}
+              </Link>
+            ) : (
+              <a
+                key={l.label}
+                href={l.href}
+                className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+              >
+                {l.label}
+              </a>
+            )
+          )}
         </div>
-        <div className="hidden md:flex items-center gap-2">
+
+        {/* Desktop actions */}
+        <div className="hidden lg:flex items-center gap-2">
           {isAdmin && (
             <Link to="/admin">
               <Button size="sm" variant="ghost" className="rounded-full text-sm font-medium text-muted-foreground hover:text-primary">
@@ -40,31 +62,95 @@ const Navbar = () => {
               </Button>
             </Link>
           )}
-          <Link to="/login">
-            <Button size="sm" className="btn-gold rounded-full">
-              Join Now
-            </Button>
-          </Link>
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Link to="/dashboard">
+                <Button size="sm" variant="outline" className="rounded-full text-sm font-medium border-primary/30 text-primary hover:bg-primary/5">
+                  <User className="w-4 h-4 mr-1" /> Dashboard
+                </Button>
+              </Link>
+              <Button size="sm" variant="ghost" onClick={handleLogout} className="rounded-full text-sm text-muted-foreground hover:text-destructive">
+                <LogOut className="w-4 h-4" />
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button size="sm" variant="outline" className="rounded-full text-sm font-medium border-primary/30 text-primary hover:bg-primary/5">
+                  <LogIn className="w-4 h-4 mr-1" /> Sign In
+                </Button>
+              </Link>
+              <Link to="/login?tab=signup">
+                <Button size="sm" className="btn-gold rounded-full text-sm font-medium">
+                  <UserPlus className="w-4 h-4 mr-1" /> Sign Up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
-        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+
+        {/* Mobile toggle */}
+        <button className="lg:hidden text-foreground" onClick={() => setOpen(!open)}>
           {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
+
+      {/* Mobile menu */}
       {open && (
-        <div className="md:hidden bg-card border-t border-border px-6 py-4 space-y-3">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block text-sm font-medium text-muted-foreground hover:text-primary">
-              {l.label}
-            </a>
-          ))}
-          {isAdmin && (
-            <Link to="/admin" onClick={() => setOpen(false)} className="block text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4" /> Admin
-            </Link>
+        <div className="lg:hidden bg-card border-t border-border px-6 py-4 space-y-2 animate-in slide-in-from-top-2">
+          {links.map((l) =>
+            l.isRoute ? (
+              <Link
+                key={l.label}
+                to={l.href}
+                onClick={() => setOpen(false)}
+                className="block py-2.5 px-3 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg"
+              >
+                {l.label}
+              </Link>
+            ) : (
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="block py-2.5 px-3 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg"
+              >
+                {l.label}
+              </a>
+            )
           )}
-          <Link to="/login" onClick={() => setOpen(false)}>
-            <Button size="sm" className="w-full btn-gold rounded-full mt-2">Join Now</Button>
-          </Link>
+          <div className="border-t border-border pt-3 space-y-2">
+            {isAdmin && (
+              <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 px-3 text-sm font-medium text-muted-foreground hover:text-primary">
+                <ShieldCheck className="w-4 h-4" /> Admin Panel
+              </Link>
+            )}
+            {user ? (
+              <>
+                <Link to="/dashboard" onClick={() => setOpen(false)}>
+                  <Button size="sm" variant="outline" className="w-full rounded-lg text-sm font-medium border-primary/30 text-primary">
+                    <User className="w-4 h-4 mr-1" /> My Dashboard
+                  </Button>
+                </Link>
+                <Button size="sm" variant="ghost" onClick={() => { handleLogout(); setOpen(false); }} className="w-full rounded-lg text-sm text-muted-foreground hover:text-destructive">
+                  <LogOut className="w-4 h-4 mr-1" /> Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setOpen(false)}>
+                  <Button size="sm" variant="outline" className="w-full rounded-lg text-sm font-medium border-primary/30 text-primary">
+                    <LogIn className="w-4 h-4 mr-1" /> Sign In
+                  </Button>
+                </Link>
+                <Link to="/login?tab=signup" onClick={() => setOpen(false)}>
+                  <Button size="sm" className="w-full btn-gold rounded-lg text-sm font-medium">
+                    <UserPlus className="w-4 h-4 mr-1" /> Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       )}
     </nav>
