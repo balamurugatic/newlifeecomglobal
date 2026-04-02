@@ -47,6 +47,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <TopBar />
       <Navbar />
       <Hero />
       {isVisible("about") && <About />}
