@@ -53,6 +53,8 @@ import UserProfile from "./pages/UserProfile";
 import UserShop from "./pages/UserShop";
 import UserOrders from "./pages/UserOrders";
 import UserReferrals from "./pages/UserReferrals";
+import UserNetwork from "./pages/UserNetwork";
+import UserIncome from "./pages/UserIncome";
 import UserWallet from "./pages/UserWallet";
 import UserSupport from "./pages/UserSupport";
 import NotFound from "./pages/NotFound";
