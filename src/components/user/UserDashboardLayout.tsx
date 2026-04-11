@@ -3,7 +3,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, User, ShoppingBag, Users, Wallet,
-  HeadphonesIcon, LogOut, ArrowLeft, ChevronRight, Menu, X
+  HeadphonesIcon, LogOut, ArrowLeft, ChevronRight, Menu, X,
+  Network, IndianRupee
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -13,8 +14,10 @@ const navItems = [
   { label: "My Profile", icon: User, href: "/dashboard/profile" },
   { label: "Shop Products", icon: ShoppingBag, href: "/dashboard/shop" },
   { label: "My Orders", icon: ShoppingBag, href: "/dashboard/orders" },
+  { label: "My Network", icon: Network, href: "/dashboard/network" },
   { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
-  { label: "Earnings & Wallet", icon: Wallet, href: "/dashboard/wallet" },
+  { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
+  { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
   { label: "Support", icon: HeadphonesIcon, href: "/dashboard/support" },
 ];
 

@@ -3,19 +3,25 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
-  FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight
+  FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
+  Users, Network, Wallet, ShoppingBag, Sliders
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
+  { label: "Users", icon: Users, href: "/admin/users" },
+  { label: "MLM Network", icon: Network, href: "/admin/mlm/tree" },
+  { label: "MLM Settings", icon: Sliders, href: "/admin/mlm/settings" },
+  { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
+  { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
   { label: "Home Page", icon: Home, href: "/admin/cms/home" },
   { label: "Pages", icon: FileText, href: "/admin/cms/pages" },
-  { label: "Training Gallery", icon: Image, href: "/admin/cms/gallery" },
-  { label: "Testimonials", icon: Video, href: "/admin/cms/testimonials" },
   { label: "Products", icon: Package, href: "/billing/products" },
-  { label: "Media Library", icon: FolderOpen, href: "/admin/cms/media" },
+  { label: "Gallery", icon: Image, href: "/admin/cms/gallery" },
+  { label: "Testimonials", icon: Video, href: "/admin/cms/testimonials" },
+  { label: "Media", icon: FolderOpen, href: "/admin/cms/media" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
