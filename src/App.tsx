@@ -14,6 +14,11 @@ import AdminLogin from "./pages/AdminLogin";
 import AuthPage from "./pages/AuthPage";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
+import AdminUsers from "./pages/AdminUsers";
+import AdminMLMTree from "./pages/AdminMLMTree";
+import AdminMLMSettings from "./pages/AdminMLMSettings";
+import AdminPayouts from "./pages/AdminPayouts";
+import AdminOrders from "./pages/AdminOrders";
 import TrainingHome from "./pages/TrainingHome";
 import TrainingLogin from "./pages/TrainingLogin";
 import TrainingDashboard from "./pages/TrainingDashboard";
@@ -48,6 +53,8 @@ import UserProfile from "./pages/UserProfile";
 import UserShop from "./pages/UserShop";
 import UserOrders from "./pages/UserOrders";
 import UserReferrals from "./pages/UserReferrals";
+import UserNetwork from "./pages/UserNetwork";
+import UserIncome from "./pages/UserIncome";
 import UserWallet from "./pages/UserWallet";
 import UserSupport from "./pages/UserSupport";
 import NotFound from "./pages/NotFound";
@@ -75,6 +82,8 @@ const App = () => (
             <Route path="/dashboard/shop" element={<UserShop />} />
             <Route path="/dashboard/orders" element={<UserOrders />} />
             <Route path="/dashboard/referrals" element={<UserReferrals />} />
+            <Route path="/dashboard/network" element={<UserNetwork />} />
+            <Route path="/dashboard/income" element={<UserIncome />} />
             <Route path="/dashboard/wallet" element={<UserWallet />} />
             <Route path="/dashboard/support" element={<UserSupport />} />
             {/* Admin */}
@@ -82,6 +91,11 @@ const App = () => (
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/mlm/tree" element={<AdminMLMTree />} />
+            <Route path="/admin/mlm/settings" element={<AdminMLMSettings />} />
+            <Route path="/admin/orders" element={<AdminOrders />} />
+            <Route path="/admin/payouts" element={<AdminPayouts />} />
             <Route path="/admin/cms/home" element={<AdminHomeCMS />} />
             <Route path="/admin/cms/pages" element={<AdminPageEditor />} />
             <Route path="/admin/cms/gallery" element={<AdminGallery />} />

@@ -1,0 +1,157 @@
+import AdminLayout from "@/components/admin/AdminLayout";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { Wallet, CheckCircle, XCircle, Clock, IndianRupee } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+
+type WithdrawalRequest = {
+  id: string;
+  user_id: string;
+  amount: number;
+  bank_name: string | null;
+  account_number: string | null;
+  ifsc_code: string | null;
+  upi_id: string | null;
+  status: string;
+  admin_notes: string | null;
+  created_at: string;
+  processed_at: string | null;
+};
+
+const statusColors: Record<string, string> = {
+  pending: "secondary",
+  approved: "default",
+  rejected: "destructive",
+  paid: "default",
+};
+
+const AdminPayouts = () => {
+  const [requests, setRequests] = useState<WithdrawalRequest[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const fetchData = async () => {
+    setLoading(true);
+    const [{ data: w }, { data: p }] = await Promise.all([
+      supabase.from("withdrawal_requests").select("*").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("user_id, full_name"),
+    ]);
+    setRequests(w || []);
+    const map: Record<string, string> = {};
+    (p || []).forEach(pr => { map[pr.user_id] = pr.full_name; });
+    setProfiles(map);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchData(); }, []);
+
+  const updateStatus = async (id: string, status: string) => {
+    const adminNotes = notes[id] || "";
+    const { error } = await supabase
+      .from("withdrawal_requests")
+      .update({
+        status,
+        admin_notes: adminNotes,
+        processed_at: new Date().toISOString(),
+        processed_by: user?.id,
+      })
+      .eq("id", id);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: `Request ${status}` });
+      fetchData();
+    }
+  };
+
+  const pendingTotal = requests.filter(r => r.status === "pending").reduce((s, r) => s + Number(r.amount), 0);
+  const paidTotal = requests.filter(r => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
+
+  return (
+    <AdminLayout>
+      <div className="p-6 space-y-6">
+        <h1 className="font-display text-2xl font-bold text-foreground flex items-center gap-2">
+          <Wallet className="w-6 h-6" /> Payout Management
+        </h1>
+
+        <div className="grid sm:grid-cols-4 gap-4">
+          {[
+            { label: "Total Requests", value: requests.length, icon: Clock },
+            { label: "Pending", value: requests.filter(r => r.status === "pending").length, icon: Clock },
+            { label: "Pending Amount", value: `₹${pendingTotal}`, icon: IndianRupee },
+            { label: "Total Paid", value: `₹${paidTotal}`, icon: CheckCircle },
+          ].map(s => (
+            <Card key={s.label}>
+              <CardContent className="p-4 text-center">
+                <s.icon className="w-5 h-5 mx-auto mb-1 text-primary" />
+                <p className="text-xl font-bold text-foreground">{s.value}</p>
+                <p className="text-[10px] text-muted-foreground">{s.label}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {loading ? (
+          <p className="text-center py-8 text-muted-foreground">Loading...</p>
+        ) : requests.length === 0 ? (
+          <Card><CardContent className="p-8 text-center text-muted-foreground">No withdrawal requests yet</CardContent></Card>
+        ) : (
+          <div className="space-y-3">
+            {requests.map(req => (
+              <Card key={req.id}>
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                      <p className="font-semibold text-foreground">{profiles[req.user_id] || "Unknown"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(req.created_at).toLocaleDateString()} •{" "}
+                        {req.bank_name ? `${req.bank_name} - ${req.account_number}` : req.upi_id ? `UPI: ${req.upi_id}` : "No bank details"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xl font-bold text-primary">₹{req.amount}</p>
+                      <Badge variant={statusColors[req.status] as any}>{req.status}</Badge>
+                    </div>
+                  </div>
+
+                  {req.status === "pending" && (
+                    <div className="flex items-center gap-2">
+                      <Textarea
+                        placeholder="Admin notes..."
+                        value={notes[req.id] || ""}
+                        onChange={e => setNotes({ ...notes, [req.id]: e.target.value })}
+                        className="text-xs h-16"
+                      />
+                      <div className="flex flex-col gap-1">
+                        <Button size="sm" onClick={() => updateStatus(req.id, "approved")} className="text-xs">
+                          <CheckCircle className="w-3 h-3 mr-1" /> Approve
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => updateStatus(req.id, "paid")} className="text-xs">
+                          <IndianRupee className="w-3 h-3 mr-1" /> Paid
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => updateStatus(req.id, "rejected")} className="text-xs">
+                          <XCircle className="w-3 h-3 mr-1" /> Reject
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default AdminPayouts;
