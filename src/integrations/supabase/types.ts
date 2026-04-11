@@ -598,6 +598,132 @@ export type Database = {
           },
         ]
       }
+      mlm_income: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          from_order_id: string | null
+          from_user_id: string | null
+          id: string
+          status: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          from_order_id?: string | null
+          from_user_id?: string | null
+          id?: string
+          status?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          from_order_id?: string | null
+          from_user_id?: string | null
+          id?: string
+          status?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mlm_members: {
+        Row: {
+          created_at: string
+          id: string
+          join_package: string | null
+          left_bv: number
+          placement_parent_id: string | null
+          position: string | null
+          rank: string
+          right_bv: number
+          sponsor_id: string | null
+          status: string
+          total_left_bv: number
+          total_right_bv: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          join_package?: string | null
+          left_bv?: number
+          placement_parent_id?: string | null
+          position?: string | null
+          rank?: string
+          right_bv?: number
+          sponsor_id?: string | null
+          status?: string
+          total_left_bv?: number
+          total_right_bv?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          join_package?: string | null
+          left_bv?: number
+          placement_parent_id?: string | null
+          position?: string | null
+          rank?: string
+          right_bv?: number
+          sponsor_id?: string | null
+          status?: string
+          total_left_bv?: number
+          total_right_bv?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mlm_members_placement_parent_id_fkey"
+            columns: ["placement_parent_id"]
+            isOneToOne: false
+            referencedRelation: "mlm_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mlm_members_sponsor_id_fkey"
+            columns: ["sponsor_id"]
+            isOneToOne: false
+            referencedRelation: "mlm_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mlm_settings: {
+        Row: {
+          description: string | null
+          id: string
+          setting_key: string
+          setting_value: string
+          updated_at: string
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          setting_key: string
+          setting_value: string
+          updated_at?: string
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          setting_key?: string
+          setting_value?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payslips: {
         Row: {
           basic: number
@@ -1030,6 +1156,120 @@ export type Database = {
         }
         Relationships: []
       }
+      user_order_items: {
+        Row: {
+          amount: number
+          bv: number
+          id: string
+          order_id: string
+          price: number
+          product_id: string | null
+          product_name: string
+          quantity: number
+        }
+        Insert: {
+          amount?: number
+          bv?: number
+          id?: string
+          order_id: string
+          price?: number
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+        }
+        Update: {
+          amount?: number
+          bv?: number
+          id?: string
+          order_id?: string
+          price?: number
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "user_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_orders: {
+        Row: {
+          created_at: string
+          gst_amount: number
+          id: string
+          notes: string | null
+          order_number: string
+          payment_method: string | null
+          payment_status: string
+          shipping_address: string | null
+          shipping_charge: number
+          shipping_city: string | null
+          shipping_mobile: string | null
+          shipping_name: string | null
+          shipping_pincode: string | null
+          shipping_state: string | null
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          gst_amount?: number
+          id?: string
+          notes?: string | null
+          order_number: string
+          payment_method?: string | null
+          payment_status?: string
+          shipping_address?: string | null
+          shipping_charge?: number
+          shipping_city?: string | null
+          shipping_mobile?: string | null
+          shipping_name?: string | null
+          shipping_pincode?: string | null
+          shipping_state?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gst_amount?: number
+          id?: string
+          notes?: string | null
+          order_number?: string
+          payment_method?: string | null
+          payment_status?: string
+          shipping_address?: string | null
+          shipping_charge?: number
+          shipping_city?: string | null
+          shipping_mobile?: string | null
+          shipping_name?: string | null
+          shipping_pincode?: string | null
+          shipping_state?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -1048,6 +1288,78 @@ export type Database = {
         }
         Relationships: []
       }
+      wallets: {
+        Row: {
+          balance: number
+          id: string
+          total_earned: number
+          total_withdrawn: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          id?: string
+          total_earned?: number
+          total_withdrawn?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          id?: string
+          total_earned?: number
+          total_withdrawn?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      withdrawal_requests: {
+        Row: {
+          account_number: string | null
+          admin_notes: string | null
+          amount: number
+          bank_name: string | null
+          created_at: string
+          id: string
+          ifsc_code: string | null
+          processed_at: string | null
+          processed_by: string | null
+          status: string
+          upi_id: string | null
+          user_id: string
+        }
+        Insert: {
+          account_number?: string | null
+          admin_notes?: string | null
+          amount: number
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          ifsc_code?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          upi_id?: string | null
+          user_id: string
+        }
+        Update: {
+          account_number?: string | null
+          admin_notes?: string | null
+          amount?: number
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          ifsc_code?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          upi_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1056,6 +1368,7 @@ export type Database = {
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
+      generate_order_number: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
