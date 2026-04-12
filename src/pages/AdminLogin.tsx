@@ -54,6 +54,11 @@ const AdminLogin = () => {
           <Button type="submit" className="w-full btn-gold" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </Button>
+          <div className="text-right">
+            <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+              Forgot password?
+            </Link>
+          </div>
         </form>
 
         <div className="text-center">
