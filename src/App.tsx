@@ -12,6 +12,8 @@ import CertificateGenerator from "./pages/CertificateGenerator";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import AuthPage from "./pages/AuthPage";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
 import AdminUsers from "./pages/AdminUsers";
@@ -76,6 +78,8 @@ const App = () => (
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
