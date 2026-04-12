@@ -16,6 +16,7 @@ const Navbar = () => {
     { href: "/catalogue", label: "PRODUCTS", isRoute: true },
     { href: "#testimonial-videos", label: "VIDEOS", isRoute: false },
     { href: "#contact", label: "CONTACT US", isRoute: false },
+    { href: "/admin/login", label: "ADMIN", isRoute: true },
   ];
 
   const handleLogout = async () => {
