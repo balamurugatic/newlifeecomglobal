@@ -78,6 +78,8 @@ const App = () => (
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
