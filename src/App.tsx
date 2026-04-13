@@ -53,6 +53,10 @@ import AdminServiceCenters from "./pages/AdminServiceCenters";
 import AdminEpins from "./pages/AdminEpins";
 import AdminEpinTransfer from "./pages/AdminEpinTransfer";
 import AdminEpinLogs from "./pages/AdminEpinLogs";
+import ServiceCenterLogin from "./pages/ServiceCenterLogin";
+import ServiceCenterDashboard from "./pages/ServiceCenterDashboard";
+import ServiceCenterEpins from "./pages/ServiceCenterEpins";
+import ServiceCenterHistory from "./pages/ServiceCenterHistory";
 import LeadLanding from "./pages/LeadLanding";
 import UserDashboard from "./pages/UserDashboard";
 import UserProfile from "./pages/UserProfile";
@@ -113,6 +117,11 @@ const App = () => (
             <Route path="/admin/epins" element={<AdminEpins />} />
             <Route path="/admin/epins/transfer" element={<AdminEpinTransfer />} />
             <Route path="/admin/epins/logs" element={<AdminEpinLogs />} />
+            {/* Service Center */}
+            <Route path="/service-center/login" element={<ServiceCenterLogin />} />
+            <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
+            <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
+            <Route path="/service-center/history" element={<ServiceCenterHistory />} />
             {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
