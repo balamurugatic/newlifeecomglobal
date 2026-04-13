@@ -123,6 +123,17 @@ const AdminServiceCenters = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                {!editing && (
+                  <>
+                    <div className="border-t pt-4">
+                      <p className="text-sm font-medium text-muted-foreground mb-3">Login Account (optional)</p>
+                      <div className="space-y-3">
+                        <div><Label>Login Email</Label><Input type="email" value={form.login_email} onChange={e => setForm(f => ({ ...f, login_email: e.target.value }))} placeholder="center@example.com" /></div>
+                        <div><Label>Login Password</Label><Input type="password" value={form.login_password} onChange={e => setForm(f => ({ ...f, login_password: e.target.value }))} placeholder="Min 6 characters" /></div>
+                      </div>
+                    </div>
+                  </>
+                )}
                 <Button className="w-full" onClick={handleSave}>{editing ? "Update" : "Create"} Service Center</Button>
               </div>
             </DialogContent>
