@@ -30,7 +30,7 @@ const AdminServiceCenters = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ServiceCenter | null>(null);
-  const [form, setForm] = useState({ name: "", contact_number: "", address: "", email: "", status: "active" });
+  const [form, setForm] = useState({ name: "", contact_number: "", address: "", email: "", status: "active", login_email: "", login_password: "" });
 
   const fetchCenters = async () => {
     const { data } = await supabase.from("service_centers").select("*").order("created_at", { ascending: false });
@@ -41,7 +41,7 @@ const AdminServiceCenters = () => {
   useEffect(() => { fetchCenters(); }, []);
 
   const resetForm = () => {
-    setForm({ name: "", contact_number: "", address: "", email: "", status: "active" });
+    setForm({ name: "", contact_number: "", address: "", email: "", status: "active", login_email: "", login_password: "" });
     setEditing(null);
   };
 
@@ -55,13 +55,24 @@ const AdminServiceCenters = () => {
       if (error) { toast({ title: "Error updating", description: error.message, variant: "destructive" }); return; }
       toast({ title: "Service Center updated" });
     } else {
+      let userId: string | undefined;
+      // Create login account if email/password provided
+      if (form.login_email && form.login_password) {
+        const { data: authData, error: authErr } = await supabase.auth.signUp({
+          email: form.login_email, password: form.login_password,
+          options: { data: { full_name: form.name } },
+        });
+        if (authErr) { toast({ title: "Error creating login", description: authErr.message, variant: "destructive" }); return; }
+        userId = authData.user?.id;
+      }
       const { data: code } = await supabase.rpc("generate_center_code");
       const { error } = await supabase.from("service_centers").insert({
         center_code: code || `SC-${Date.now()}`,
         name: form.name, contact_number: form.contact_number, address: form.address, email: form.email, status: form.status,
+        ...(userId ? { user_id: userId } : {}),
       });
       if (error) { toast({ title: "Error creating", description: error.message, variant: "destructive" }); return; }
-      toast({ title: "Service Center created" });
+      toast({ title: "Service Center created", description: userId ? "Login account created" : undefined });
     }
     setDialogOpen(false);
     resetForm();
@@ -70,7 +81,7 @@ const AdminServiceCenters = () => {
 
   const handleEdit = (c: ServiceCenter) => {
     setEditing(c);
-    setForm({ name: c.name, contact_number: c.contact_number || "", address: c.address || "", email: c.email || "", status: c.status });
+    setForm({ name: c.name, contact_number: c.contact_number || "", address: c.address || "", email: c.email || "", status: c.status, login_email: "", login_password: "" });
     setDialogOpen(true);
   };
 
@@ -112,6 +123,17 @@ const AdminServiceCenters = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                {!editing && (
+                  <>
+                    <div className="border-t pt-4">
+                      <p className="text-sm font-medium text-muted-foreground mb-3">Login Account (optional)</p>
+                      <div className="space-y-3">
+                        <div><Label>Login Email</Label><Input type="email" value={form.login_email} onChange={e => setForm(f => ({ ...f, login_email: e.target.value }))} placeholder="center@example.com" /></div>
+                        <div><Label>Login Password</Label><Input type="password" value={form.login_password} onChange={e => setForm(f => ({ ...f, login_password: e.target.value }))} placeholder="Min 6 characters" /></div>
+                      </div>
+                    </div>
+                  </>
+                )}
                 <Button className="w-full" onClick={handleSave}>{editing ? "Update" : "Create"} Service Center</Button>
               </div>
             </DialogContent>
