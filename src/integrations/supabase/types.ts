@@ -289,6 +289,141 @@ export type Database = {
         }
         Relationships: []
       }
+      epin_transaction_log: {
+        Row: {
+          action: string
+          created_at: string
+          epin_id: string | null
+          from_entity: string | null
+          id: string
+          notes: string | null
+          performed_by: string | null
+          to_entity: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          epin_id?: string | null
+          from_entity?: string | null
+          id?: string
+          notes?: string | null
+          performed_by?: string | null
+          to_entity?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          epin_id?: string | null
+          from_entity?: string | null
+          id?: string
+          notes?: string | null
+          performed_by?: string | null
+          to_entity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epin_transaction_log_epin_id_fkey"
+            columns: ["epin_id"]
+            isOneToOne: false
+            referencedRelation: "epins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      epin_transfers: {
+        Row: {
+          created_at: string
+          epin_count: number
+          id: string
+          notes: string | null
+          package_type: string | null
+          to_center_id: string
+          transferred_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          epin_count?: number
+          id?: string
+          notes?: string | null
+          package_type?: string | null
+          to_center_id: string
+          transferred_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          epin_count?: number
+          id?: string
+          notes?: string | null
+          package_type?: string | null
+          to_center_id?: string
+          transferred_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epin_transfers_to_center_id_fkey"
+            columns: ["to_center_id"]
+            isOneToOne: false
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      epins: {
+        Row: {
+          assigned_to_center: string | null
+          batch_id: string | null
+          created_at: string
+          generated_by: string | null
+          id: string
+          locked: boolean
+          package_amount: number
+          package_type: string
+          pin_code: string
+          status: string
+          transferred_at: string | null
+          used_at: string | null
+          used_by_user: string | null
+        }
+        Insert: {
+          assigned_to_center?: string | null
+          batch_id?: string | null
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          locked?: boolean
+          package_amount?: number
+          package_type: string
+          pin_code: string
+          status?: string
+          transferred_at?: string | null
+          used_at?: string | null
+          used_by_user?: string | null
+        }
+        Update: {
+          assigned_to_center?: string | null
+          batch_id?: string | null
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          locked?: boolean
+          package_amount?: number
+          package_type?: string
+          pin_code?: string
+          status?: string
+          transferred_at?: string | null
+          used_at?: string | null
+          used_by_user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epins_assigned_to_center_fkey"
+            columns: ["assigned_to_center"]
+            isOneToOne: false
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follow_ups: {
         Row: {
           completed_date: string | null
@@ -1012,6 +1147,45 @@ export type Database = {
         }
         Relationships: []
       }
+      service_centers: {
+        Row: {
+          address: string | null
+          center_code: string
+          contact_number: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          center_code: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          center_code?: string
+          contact_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_content: {
         Row: {
           content: Json
@@ -1365,6 +1539,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
