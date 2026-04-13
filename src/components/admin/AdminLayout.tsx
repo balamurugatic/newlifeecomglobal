@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
-  Users, Network, Wallet, ShoppingBag, Sliders
+  Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
+  Building2, Send, History
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -16,6 +17,10 @@ const navItems = [
   { label: "MLM Settings", icon: Sliders, href: "/admin/mlm/settings" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
+  { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },
+  { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
+  { label: "E-PIN Transfer", icon: Send, href: "/admin/epins/transfer" },
+  { label: "E-PIN Logs", icon: History, href: "/admin/epins/logs" },
   { label: "Home Page", icon: Home, href: "/admin/cms/home" },
   { label: "Pages", icon: FileText, href: "/admin/cms/pages" },
   { label: "Products", icon: Package, href: "/billing/products" },
