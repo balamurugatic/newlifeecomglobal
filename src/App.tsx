@@ -49,6 +49,10 @@ import AdminPageEditor from "./pages/AdminPageEditor";
 import AdminGallery from "./pages/AdminGallery";
 import AdminTestimonials from "./pages/AdminTestimonials";
 import AdminMedia from "./pages/AdminMedia";
+import AdminServiceCenters from "./pages/AdminServiceCenters";
+import AdminEpins from "./pages/AdminEpins";
+import AdminEpinTransfer from "./pages/AdminEpinTransfer";
+import AdminEpinLogs from "./pages/AdminEpinLogs";
 import LeadLanding from "./pages/LeadLanding";
 import UserDashboard from "./pages/UserDashboard";
 import UserProfile from "./pages/UserProfile";
@@ -105,6 +109,10 @@ const App = () => (
             <Route path="/admin/cms/gallery" element={<AdminGallery />} />
             <Route path="/admin/cms/testimonials" element={<AdminTestimonials />} />
             <Route path="/admin/cms/media" element={<AdminMedia />} />
+            <Route path="/admin/service-centers" element={<AdminServiceCenters />} />
+            <Route path="/admin/epins" element={<AdminEpins />} />
+            <Route path="/admin/epins/transfer" element={<AdminEpinTransfer />} />
+            <Route path="/admin/epins/logs" element={<AdminEpinLogs />} />
             {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
