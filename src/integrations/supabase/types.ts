@@ -771,9 +771,13 @@ export type Database = {
       }
       mlm_members: {
         Row: {
+          carry_forward_left_bv: number
+          carry_forward_right_bv: number
           created_at: string
+          daily_income: number
           id: string
           join_package: string | null
+          last_income_date: string | null
           left_bv: number
           placement_parent_id: string | null
           position: string | null
@@ -781,15 +785,21 @@ export type Database = {
           right_bv: number
           sponsor_id: string | null
           status: string
+          today_pairs: number
           total_left_bv: number
+          total_pairs: number
           total_right_bv: number
           updated_at: string
           user_id: string
         }
         Insert: {
+          carry_forward_left_bv?: number
+          carry_forward_right_bv?: number
           created_at?: string
+          daily_income?: number
           id?: string
           join_package?: string | null
+          last_income_date?: string | null
           left_bv?: number
           placement_parent_id?: string | null
           position?: string | null
@@ -797,15 +807,21 @@ export type Database = {
           right_bv?: number
           sponsor_id?: string | null
           status?: string
+          today_pairs?: number
           total_left_bv?: number
+          total_pairs?: number
           total_right_bv?: number
           updated_at?: string
           user_id: string
         }
         Update: {
+          carry_forward_left_bv?: number
+          carry_forward_right_bv?: number
           created_at?: string
+          daily_income?: number
           id?: string
           join_package?: string | null
+          last_income_date?: string | null
           left_bv?: number
           placement_parent_id?: string | null
           position?: string | null
@@ -813,7 +829,9 @@ export type Database = {
           right_bv?: number
           sponsor_id?: string | null
           status?: string
+          today_pairs?: number
           total_left_bv?: number
+          total_pairs?: number
           total_right_bv?: number
           updated_at?: string
           user_id?: string
@@ -1542,6 +1560,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_bv_to_tree: {
+        Args: { p_bv: number; p_member_id: string }
+        Returns: undefined
+      }
+      auto_place_member: {
+        Args: { p_package: string; p_sponsor_id: string; p_user_id: string }
+        Returns: string
+      }
       generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
@@ -1554,6 +1580,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user" | "staff"
