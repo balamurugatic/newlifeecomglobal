@@ -51,6 +51,10 @@ const AdminMLMSettings = () => {
     min_withdrawal: "Minimum Withdrawal (₹)",
     tds_percent: "TDS Deduction (%)",
     admin_charge_percent: "Admin/Service Charge (%)",
+    bv_4999: "BV for ₹4999 Starter Package",
+    bv_9999: "BV for ₹9999 Gold Package",
+    match_income: "Income per Binary Pair Match (₹)",
+    daily_cap: "Daily Binary Income Cap (₹)",
   };
 
   return (
