@@ -140,7 +140,7 @@ const AuthPage = () => {
     }
 
     setLoading(true);
-    const { data: signupData, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
