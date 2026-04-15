@@ -5,12 +5,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Network, User, ChevronDown, ChevronRight } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Search, Network, User, ChevronDown, ChevronRight, UserPlus, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 type MLMNode = {
   id: string;
   user_id: string;
+  member_code: string | null;
   sponsor_id: string | null;
   placement_parent_id: string | null;
   position: string | null;
@@ -37,22 +40,33 @@ const AdminMLMTree = () => {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState<MLMNode | null>(null);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const [{ data: m }, { data: p }] = await Promise.all([
-        supabase.from("mlm_members").select("*").order("created_at"),
-        supabase.from("profiles").select("user_id, full_name, mobile"),
-      ]);
-      setMembers((m || []) as MLMNode[]);
-      const profileMap: Record<string, { full_name: string; mobile: string | null }> = {};
-      (p || []).forEach(pr => { profileMap[pr.user_id] = pr; });
-      setProfiles(profileMap);
-      setLoading(false);
-    };
-    fetchData();
-  }, []);
+  // Create test user form
+  const [newName, setNewName] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newMobile, setNewMobile] = useState("");
+  const [newSponsorCode, setNewSponsorCode] = useState("");
+  const [newPosition, setNewPosition] = useState<"left" | "right">("left");
+  const [newPackage, setNewPackage] = useState<"4999" | "9999">("4999");
+  const [creating, setCreating] = useState(false);
+  const [sponsorPreview, setSponsorPreview] = useState<{ name: string; code: string; id: string } | null>(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    const [{ data: m }, { data: p }] = await Promise.all([
+      supabase.from("mlm_members").select("*").order("created_at"),
+      supabase.from("profiles").select("user_id, full_name, mobile"),
+    ]);
+    setMembers((m || []) as MLMNode[]);
+    const profileMap: Record<string, { full_name: string; mobile: string | null }> = {};
+    (p || []).forEach(pr => { profileMap[pr.user_id] = pr; });
+    setProfiles(profileMap);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchData(); }, []);
 
   const toggleExpand = (id: string) => {
     const next = new Set(expanded);
@@ -78,9 +92,88 @@ const AdminMLMTree = () => {
   const filtered = search
     ? members.filter(m => {
         const name = profiles[m.user_id]?.full_name || "";
-        return name.toLowerCase().includes(search.toLowerCase());
+        const code = m.member_code || "";
+        return name.toLowerCase().includes(search.toLowerCase()) || code.toLowerCase().includes(search.toLowerCase());
       })
     : roots;
+
+  // Lookup sponsor for test user creation
+  const lookupSponsorForCreate = async () => {
+    if (!newSponsorCode.trim()) return;
+    const { data } = await supabase
+      .from("mlm_members")
+      .select("id, user_id, member_code")
+      .eq("member_code", newSponsorCode.trim().toUpperCase())
+      .eq("status", "active")
+      .maybeSingle();
+    if (data) {
+      const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", data.user_id).maybeSingle();
+      setSponsorPreview({ name: prof?.full_name || "Member", code: data.member_code || "", id: data.id });
+    } else {
+      setSponsorPreview(null);
+      toast({ title: "Sponsor not found", description: `No active member with code ${newSponsorCode}`, variant: "destructive" });
+    }
+  };
+
+  // Create test user via admin
+  const handleCreateTestUser = async () => {
+    if (!newName || !newEmail || !sponsorPreview) {
+      toast({ title: "Missing fields", description: "Fill all required fields and verify sponsor.", variant: "destructive" });
+      return;
+    }
+    setCreating(true);
+    try {
+      // Create auth user with auto-confirm
+      const { data: authData, error: authErr } = await supabase.auth.signUp({
+        email: newEmail,
+        password: "Test@1234",
+        options: {
+          data: {
+            full_name: newName,
+            mobile: newMobile,
+            sponsor_id: sponsorPreview.id,
+            preferred_position: newPosition,
+          },
+        },
+      });
+
+      if (authErr) throw authErr;
+      if (!authData.user) throw new Error("User creation failed");
+
+      // Place in binary tree
+      const { data: memberId, error: placeErr } = await supabase.rpc("auto_place_member", {
+        p_sponsor_id: sponsorPreview.id,
+        p_user_id: authData.user.id,
+        p_package: newPackage,
+        p_preferred_position: newPosition,
+      });
+
+      if (placeErr) throw placeErr;
+
+      // Get assigned member code
+      const { data: newMember } = await supabase
+        .from("mlm_members")
+        .select("member_code")
+        .eq("id", memberId)
+        .maybeSingle();
+
+      toast({
+        title: "🎉 ID Created Successfully!",
+        description: `${newName} (${newMember?.member_code || ""}) placed ${newPosition.toUpperCase()} under ${sponsorPreview.code}. Password: Test@1234`,
+      });
+
+      setShowCreateDialog(false);
+      setNewName("");
+      setNewEmail("");
+      setNewMobile("");
+      setNewSponsorCode("");
+      setSponsorPreview(null);
+      fetchData();
+    } catch (err: any) {
+      toast({ title: "Creation failed", description: err.message, variant: "destructive" });
+    }
+    setCreating(false);
+  };
 
   const renderNode = (node: MLMNode, depth: number = 0) => {
     const profile = profiles[node.user_id];
@@ -107,9 +200,11 @@ const AdminMLMTree = () => {
             <User className={`w-4 h-4 ${isBalanced ? "text-green-600" : "text-red-600"}`} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{profile?.full_name || "Unknown"}</p>
+            <p className="text-sm font-semibold text-foreground truncate">
+              {profile?.full_name || "Unknown"} <span className="text-primary font-mono text-xs">({node.member_code || "—"})</span>
+            </p>
             <p className="text-[10px] text-muted-foreground">
-              {node.position || "root"} • L:{team.left} R:{team.right}
+              {node.position || "ROOT"} • L:{team.left} R:{team.right}
               {!isBalanced && <span className="text-red-500 ml-1">⚠ weak {weakLeg}</span>}
             </p>
           </div>
@@ -144,11 +239,16 @@ const AdminMLMTree = () => {
             <h1 className="font-display text-2xl font-bold text-foreground flex items-center gap-2">
               <Network className="w-6 h-6" /> MLM Binary Tree
             </h1>
-            <p className="text-sm text-muted-foreground">{members.length} total members</p>
+            <p className="text-sm text-muted-foreground">{members.length} total members • Root: NL1000</p>
           </div>
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-            <Input placeholder="Search member..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 w-64" />
+          <div className="flex gap-2">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+              <Input placeholder="Search by name or ID..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 w-64" />
+            </div>
+            <Button onClick={() => setShowCreateDialog(true)} className="gap-1.5">
+              <UserPlus className="w-4 h-4" /> Create Test User
+            </Button>
           </div>
         </div>
 
@@ -199,14 +299,18 @@ const AdminMLMTree = () => {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>
-                {selectedNode && profiles[selectedNode.user_id]?.full_name || "Member"} — Full Stats
+                {selectedNode && profiles[selectedNode.user_id]?.full_name || "Member"} — {selectedNode?.member_code || ""}
               </DialogTitle>
             </DialogHeader>
             {selectedNode && (
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="p-3 bg-muted/50 rounded-lg">
+                  <p className="text-muted-foreground text-[10px]">Member Code</p>
+                  <p className="font-bold text-primary">{selectedNode.member_code || "—"}</p>
+                </div>
+                <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Position</p>
-                  <p className="font-bold">{selectedNode.position || "Root"}</p>
+                  <p className="font-bold">{selectedNode.position || "ROOT"}</p>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Status</p>
@@ -218,7 +322,7 @@ const AdminMLMTree = () => {
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Package</p>
-                  <p className="font-bold">{selectedNode.join_package || "—"}</p>
+                  <p className="font-bold">₹{selectedNode.join_package || "—"}</p>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Left BV (Active + CF)</p>
@@ -227,14 +331,6 @@ const AdminMLMTree = () => {
                 <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Right BV (Active + CF)</p>
                   <p className="font-bold">₹{Number(selectedNode.total_right_bv) + Number(selectedNode.carry_forward_right_bv)}</p>
-                </div>
-                <div className="p-3 bg-muted/50 rounded-lg">
-                  <p className="text-muted-foreground text-[10px]">Carry Forward Left</p>
-                  <p className="font-bold">₹{selectedNode.carry_forward_left_bv}</p>
-                </div>
-                <div className="p-3 bg-muted/50 rounded-lg">
-                  <p className="text-muted-foreground text-[10px]">Carry Forward Right</p>
-                  <p className="font-bold">₹{selectedNode.carry_forward_right_bv}</p>
                 </div>
                 <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Total Pairs</p>
@@ -252,12 +348,94 @@ const AdminMLMTree = () => {
                   <p className="text-muted-foreground text-[10px]">Joined</p>
                   <p className="font-bold">{new Date(selectedNode.created_at).toLocaleDateString()}</p>
                 </div>
-                <div className="p-3 bg-muted/50 rounded-lg col-span-2">
+                <div className="p-3 bg-muted/50 rounded-lg">
                   <p className="text-muted-foreground text-[10px]">Mobile</p>
                   <p className="font-bold">{profiles[selectedNode.user_id]?.mobile || "—"}</p>
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Create Test User Dialog */}
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5" /> Create Test User
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Full Name *</Label>
+                <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Test User Name" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Email *</Label>
+                <Input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="test@example.com" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Mobile</Label>
+                <Input value={newMobile} onChange={e => setNewMobile(e.target.value)} placeholder="+91 9876543210" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Sponsor ID *</Label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input value={newSponsorCode} onChange={e => { setNewSponsorCode(e.target.value); setSponsorPreview(null); }} placeholder="NL1000" className="pl-10" />
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={lookupSponsorForCreate} className="h-10 px-3">
+                    <Search className="w-4 h-4" />
+                  </Button>
+                </div>
+                {sponsorPreview && (
+                  <p className="text-xs text-green-600 font-medium">✅ {sponsorPreview.name} ({sponsorPreview.code})</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Position</Label>
+                <div className="flex gap-2">
+                  {(["left", "right"] as const).map(pos => (
+                    <button
+                      key={pos}
+                      type="button"
+                      onClick={() => setNewPosition(pos)}
+                      className={`flex-1 py-2 rounded-lg text-xs font-semibold border-2 transition-all ${
+                        newPosition === pos
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border bg-secondary/50 text-muted-foreground"
+                      }`}
+                    >
+                      {pos === "left" ? "⬅️ Left" : "➡️ Right"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Package</Label>
+                <div className="flex gap-2">
+                  {([{ v: "4999", l: "Starter ₹4999" }, { v: "9999", l: "Gold ₹9999" }] as const).map(pkg => (
+                    <button
+                      key={pkg.v}
+                      type="button"
+                      onClick={() => setNewPackage(pkg.v as "4999" | "9999")}
+                      className={`flex-1 py-2 rounded-lg text-xs font-semibold border-2 transition-all ${
+                        newPackage === pkg.v
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border bg-secondary/50 text-muted-foreground"
+                      }`}
+                    >
+                      {pkg.l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Button onClick={handleCreateTestUser} className="w-full" disabled={creating || !sponsorPreview}>
+                {creating ? "Creating..." : "Create & Place in Tree"}
+              </Button>
+              <p className="text-[10px] text-muted-foreground text-center">Default password: Test@1234</p>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
