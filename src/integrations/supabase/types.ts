@@ -779,6 +779,7 @@ export type Database = {
           join_package: string | null
           last_income_date: string | null
           left_bv: number
+          member_code: string | null
           placement_parent_id: string | null
           position: string | null
           rank: string
@@ -801,6 +802,7 @@ export type Database = {
           join_package?: string | null
           last_income_date?: string | null
           left_bv?: number
+          member_code?: string | null
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
@@ -823,6 +825,7 @@ export type Database = {
           join_package?: string | null
           last_income_date?: string | null
           left_bv?: number
+          member_code?: string | null
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
