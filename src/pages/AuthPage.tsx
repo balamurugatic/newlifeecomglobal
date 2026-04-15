@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,8 +6,19 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { LogIn, UserPlus, Mail, Lock, User, Phone, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { LogIn, UserPlus, Mail, Lock, User, Phone, ArrowLeft, Eye, EyeOff, Users, ChevronDown, ChevronUp, Search } from "lucide-react";
 import logo from "@/assets/logo.png";
+
+interface TreePreview {
+  sponsor_id: string;
+  sponsor_user_id: string;
+  left_available: boolean;
+  right_available: boolean;
+  left_child: { name: string; package: string; status: string } | null;
+  right_child: { name: string; package: string; status: string } | null;
+  left_count: number;
+  right_count: number;
+}
 
 const AuthPage = () => {
   const [searchParams] = useSearchParams();
@@ -18,9 +29,72 @@ const AuthPage = () => {
   const [mobile, setMobile] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // MLM fields
+  const [sponsorId, setSponsorId] = useState("");
+  const [sponsorName, setSponsorName] = useState("");
+  const [sponsorMemberId, setSponsorMemberId] = useState("");
+  const [sponsorLoading, setSponsorLoading] = useState(false);
+  const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
+  const [position, setPosition] = useState<"left" | "right" | "auto">("auto");
+  const [treePreview, setTreePreview] = useState<TreePreview | null>(null);
+  const [showTree, setShowTree] = useState(false);
+
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Lookup sponsor by user_id or profile name
+  const lookupSponsor = async () => {
+    if (!sponsorId.trim()) {
+      setSponsorValid(null);
+      setSponsorName("");
+      setTreePreview(null);
+      return;
+    }
+    setSponsorLoading(true);
+    try {
+      // Try finding mlm_member by user_id
+      const { data: member } = await supabase
+        .from("mlm_members")
+        .select("id, user_id, status")
+        .eq("user_id", sponsorId.trim())
+        .eq("status", "active")
+        .maybeSingle();
+
+      if (!member) {
+        setSponsorValid(false);
+        setSponsorName("");
+        setSponsorMemberId("");
+        setTreePreview(null);
+        setSponsorLoading(false);
+        return;
+      }
+
+      // Get sponsor name
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", member.user_id)
+        .maybeSingle();
+
+      setSponsorValid(true);
+      setSponsorName(profile?.full_name || "Sponsor");
+      setSponsorMemberId(member.id);
+
+      // Get tree preview
+      const { data: preview } = await supabase.rpc("get_sponsor_tree_preview", {
+        p_sponsor_member_id: member.id,
+      });
+      if (preview) {
+        setTreePreview(preview as unknown as TreePreview);
+        setShowTree(true);
+      }
+    } catch {
+      setSponsorValid(false);
+    }
+    setSponsorLoading(false);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,23 +114,59 @@ const AuthPage = () => {
       toast({ title: "Weak password", description: "Password must be at least 6 characters.", variant: "destructive" });
       return;
     }
+    if (!sponsorId.trim()) {
+      toast({ title: "Sponsor ID required", description: "Please enter a valid Sponsor ID.", variant: "destructive" });
+      return;
+    }
+    if (!sponsorValid) {
+      toast({ title: "Invalid Sponsor", description: "Please verify your Sponsor ID first.", variant: "destructive" });
+      return;
+    }
+
+    // Validate position availability for manual placement
+    if (position !== "auto" && treePreview) {
+      if (position === "left" && !treePreview.left_available) {
+        toast({
+          title: "Left position already filled",
+          description: "Direct left position is taken. The system will use spillover to place you in the left leg.",
+        });
+      }
+      if (position === "right" && !treePreview.right_available) {
+        toast({
+          title: "Right position already filled",
+          description: "Direct right position is taken. The system will use spillover to place you in the right leg.",
+        });
+      }
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: fullName, mobile },
+        data: {
+          full_name: fullName,
+          mobile,
+          sponsor_id: sponsorMemberId,
+          preferred_position: position === "auto" ? null : position,
+        },
         emailRedirectTo: window.location.origin,
       },
     });
     setLoading(false);
+
     if (error) {
       toast({ title: "Signup failed", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Account created!", description: "Please check your email to verify your account before signing in." });
-      setTab("login");
-      setPassword("");
+      return;
     }
+
+    const placedPosition = position === "auto" ? "AUTO" : position.toUpperCase();
+    toast({
+      title: "Account created!",
+      description: `ID created successfully in ${placedPosition} position. Please check your email to verify your account.`,
+    });
+    setTab("login");
+    setPassword("");
   };
 
   return (
@@ -106,30 +216,14 @@ const AuthPage = () => {
                   <Label htmlFor="login-email" className="text-sm font-medium">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="login-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      placeholder="you@example.com"
-                      className="pl-10"
-                    />
+                    <Input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" className="pl-10" />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="login-password" className="text-sm font-medium">Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="login-password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      placeholder="••••••••"
-                      className="pl-10 pr-10"
-                    />
+                    <Input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="pl-10 pr-10" />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -144,72 +238,175 @@ const AuthPage = () => {
               </form>
             ) : (
               <form onSubmit={handleSignup} className="space-y-4">
+                {/* Basic Info */}
                 <div className="space-y-2">
-                  <Label htmlFor="signup-name" className="text-sm font-medium">Full Name</Label>
+                  <Label className="text-sm font-medium">Full Name *</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="signup-name"
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                      placeholder="Your full name"
-                      className="pl-10"
-                      maxLength={100}
-                    />
+                    <Input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="Your full name" className="pl-10" maxLength={100} />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-mobile" className="text-sm font-medium">Mobile Number</Label>
+                  <Label className="text-sm font-medium">Mobile Number</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="signup-mobile"
-                      type="tel"
-                      value={mobile}
-                      onChange={(e) => setMobile(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="pl-10"
-                      maxLength={15}
-                    />
+                    <Input type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="+91 98765 43210" className="pl-10" maxLength={15} />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email" className="text-sm font-medium">Email</Label>
+                  <Label className="text-sm font-medium">Email *</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      placeholder="you@example.com"
-                      className="pl-10"
-                      maxLength={255}
-                    />
+                    <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" className="pl-10" maxLength={255} />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password" className="text-sm font-medium">Password</Label>
+                  <Label className="text-sm font-medium">Password *</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="signup-password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      placeholder="Min 6 characters"
-                      className="pl-10 pr-10"
-                      minLength={6}
-                    />
+                    <Input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Min 6 characters" className="pl-10 pr-10" minLength={6} />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
+
+                {/* Sponsor ID */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Sponsor ID *</Label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        type="text"
+                        value={sponsorId}
+                        onChange={(e) => {
+                          setSponsorId(e.target.value);
+                          setSponsorValid(null);
+                          setTreePreview(null);
+                        }}
+                        required
+                        placeholder="Enter Sponsor User ID"
+                        className="pl-10"
+                      />
+                    </div>
+                    <Button type="button" variant="outline" size="sm" onClick={lookupSponsor} disabled={sponsorLoading || !sponsorId.trim()} className="h-10 px-3">
+                      <Search className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  {sponsorValid === true && (
+                    <p className="text-xs text-green-600 font-medium flex items-center gap-1">
+                      ✅ Sponsor: {sponsorName}
+                    </p>
+                  )}
+                  {sponsorValid === false && (
+                    <p className="text-xs text-destructive font-medium">❌ Invalid Sponsor ID. Please check and try again.</p>
+                  )}
+                </div>
+
+                {/* Tree Preview */}
+                {treePreview && sponsorValid && (
+                  <div className="border border-border rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowTree(!showTree)}
+                      className="w-full flex items-center justify-between px-4 py-2.5 bg-secondary/50 text-sm font-medium text-foreground"
+                    >
+                      <span>📊 Sponsor Tree Preview</span>
+                      {showTree ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+                    {showTree && (
+                      <div className="p-4 space-y-3">
+                        {/* Mini tree visualization */}
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 text-xs font-semibold text-primary">
+                            {sponsorName}
+                          </div>
+                          <div className="w-px h-4 bg-border" />
+                          <div className="flex gap-6 w-full">
+                            {/* Left */}
+                            <div className="flex-1 text-center">
+                              <div
+                                onClick={() => position !== "auto" && setPosition("left")}
+                                className={`rounded-lg p-2.5 border-2 cursor-pointer transition-all ${
+                                  treePreview.left_available
+                                    ? position === "left"
+                                      ? "border-primary bg-primary/10 ring-2 ring-primary/30"
+                                      : "border-green-500/50 bg-green-50 dark:bg-green-950/20 hover:border-green-500"
+                                    : "border-red-500/50 bg-red-50 dark:bg-red-950/20"
+                                }`}
+                              >
+                                <p className="text-[10px] font-bold uppercase text-muted-foreground mb-1">LEFT</p>
+                                {treePreview.left_available ? (
+                                  <p className="text-xs text-green-600 font-medium">🟢 Available</p>
+                                ) : (
+                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.left_child?.name}</p>
+                                )}
+                              </div>
+                              <p className="text-[10px] text-muted-foreground mt-1">Team: {treePreview.left_count}</p>
+                            </div>
+                            {/* Right */}
+                            <div className="flex-1 text-center">
+                              <div
+                                onClick={() => position !== "auto" && setPosition("right")}
+                                className={`rounded-lg p-2.5 border-2 cursor-pointer transition-all ${
+                                  treePreview.right_available
+                                    ? position === "right"
+                                      ? "border-primary bg-primary/10 ring-2 ring-primary/30"
+                                      : "border-green-500/50 bg-green-50 dark:bg-green-950/20 hover:border-green-500"
+                                    : "border-red-500/50 bg-red-50 dark:bg-red-950/20"
+                                }`}
+                              >
+                                <p className="text-[10px] font-bold uppercase text-muted-foreground mb-1">RIGHT</p>
+                                {treePreview.right_available ? (
+                                  <p className="text-xs text-green-600 font-medium">🟢 Available</p>
+                                ) : (
+                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.right_child?.name}</p>
+                                )}
+                              </div>
+                              <p className="text-[10px] text-muted-foreground mt-1">Team: {treePreview.right_count}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Placement Mode Toggle */}
+                {sponsorValid && (
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Placement Mode</Label>
+                    <div className="flex gap-2">
+                      {(["auto", "left", "right"] as const).map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setPosition(opt)}
+                          className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition-all ${
+                            position === opt
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border bg-secondary/50 text-muted-foreground hover:border-primary/50"
+                          }`}
+                        >
+                          {opt === "auto" ? "🤖 Auto" : opt === "left" ? "⬅️ Left" : "➡️ Right"}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      {position === "auto"
+                        ? "System will place you in the best available position."
+                        : position === "left"
+                        ? treePreview?.left_available
+                          ? "You will be placed directly on the LEFT of your sponsor."
+                          : "Left position is taken. Spillover will place you deeper in the left leg."
+                        : treePreview?.right_available
+                        ? "You will be placed directly on the RIGHT of your sponsor."
+                        : "Right position is taken. Spillover will place you deeper in the right leg."}
+                    </p>
+                  </div>
+                )}
+
                 <Button type="submit" className="w-full btn-gold rounded-xl h-11 text-sm font-semibold" disabled={loading}>
                   {loading ? "Creating account..." : "Sign Up"}
                 </Button>
