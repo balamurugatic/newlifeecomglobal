@@ -12,10 +12,11 @@ import logo from "@/assets/logo.png";
 interface TreePreview {
   sponsor_id: string;
   sponsor_user_id: string;
+  sponsor_member_code: string;
   left_available: boolean;
   right_available: boolean;
-  left_child: { name: string; package: string; status: string } | null;
-  right_child: { name: string; package: string; status: string } | null;
+  left_child: { name: string; package: string; status: string; member_code: string } | null;
+  right_child: { name: string; package: string; status: string; member_code: string } | null;
   left_count: number;
   right_count: number;
 }
@@ -33,6 +34,7 @@ const AuthPage = () => {
   // MLM fields
   const [sponsorId, setSponsorId] = useState("");
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorMemberCode, setSponsorMemberCode] = useState("");
   const [sponsorMemberId, setSponsorMemberId] = useState("");
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
@@ -44,7 +46,7 @@ const AuthPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  // Lookup sponsor by user_id or profile name
+  // Lookup sponsor by member_code (NL1000, NL1001...) or user_id
   const lookupSponsor = async () => {
     if (!sponsorId.trim()) {
       setSponsorValid(null);
@@ -54,18 +56,35 @@ const AuthPage = () => {
     }
     setSponsorLoading(true);
     try {
-      // Try finding mlm_member by user_id
-      const { data: member } = await supabase
+      const trimmed = sponsorId.trim().toUpperCase();
+      
+      // Try finding by member_code first (e.g. NL1000)
+      let member: any = null;
+      const { data: byCode } = await supabase
         .from("mlm_members")
-        .select("id, user_id, status")
-        .eq("user_id", sponsorId.trim())
+        .select("id, user_id, status, member_code")
+        .eq("member_code", trimmed)
         .eq("status", "active")
         .maybeSingle();
+      
+      if (byCode) {
+        member = byCode;
+      } else {
+        // Fallback: try by user_id
+        const { data: byUserId } = await supabase
+          .from("mlm_members")
+          .select("id, user_id, status, member_code")
+          .eq("user_id", sponsorId.trim())
+          .eq("status", "active")
+          .maybeSingle();
+        member = byUserId;
+      }
 
       if (!member) {
         setSponsorValid(false);
         setSponsorName("");
         setSponsorMemberId("");
+        setSponsorMemberCode("");
         setTreePreview(null);
         setSponsorLoading(false);
         return;
@@ -81,6 +100,7 @@ const AuthPage = () => {
       setSponsorValid(true);
       setSponsorName(profile?.full_name || "Sponsor");
       setSponsorMemberId(member.id);
+      setSponsorMemberCode(member.member_code || "");
 
       // Get tree preview
       const { data: preview } = await supabase.rpc("get_sponsor_tree_preview", {
@@ -115,7 +135,7 @@ const AuthPage = () => {
       return;
     }
     if (!sponsorId.trim()) {
-      toast({ title: "Sponsor ID required", description: "Please enter a valid Sponsor ID.", variant: "destructive" });
+      toast({ title: "Sponsor ID required", description: "Please enter a valid Sponsor ID (e.g. NL1000).", variant: "destructive" });
       return;
     }
     if (!sponsorValid) {
@@ -123,7 +143,6 @@ const AuthPage = () => {
       return;
     }
 
-    // Validate position availability for manual placement
     if (position !== "auto" && treePreview) {
       if (position === "left" && !treePreview.left_available) {
         toast({
@@ -162,8 +181,8 @@ const AuthPage = () => {
 
     const placedPosition = position === "auto" ? "AUTO" : position.toUpperCase();
     toast({
-      title: "Account created!",
-      description: `ID created successfully in ${placedPosition} position. Please check your email to verify your account.`,
+      title: "🎉 ID Created Successfully!",
+      description: `Created under Sponsor ${sponsorMemberCode || sponsorId}. Position: ${placedPosition}. Please check your email to verify.`,
     });
     setTab("login");
     setPassword("");
@@ -238,7 +257,6 @@ const AuthPage = () => {
               </form>
             ) : (
               <form onSubmit={handleSignup} className="space-y-4">
-                {/* Basic Info */}
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">Full Name *</Label>
                   <div className="relative">
@@ -273,7 +291,7 @@ const AuthPage = () => {
 
                 {/* Sponsor ID */}
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Sponsor ID *</Label>
+                  <Label className="text-sm font-medium">Sponsor ID * <span className="text-muted-foreground font-normal">(e.g. NL1000)</span></Label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -286,7 +304,7 @@ const AuthPage = () => {
                           setTreePreview(null);
                         }}
                         required
-                        placeholder="Enter Sponsor User ID"
+                        placeholder="Enter Sponsor ID (NL1000)"
                         className="pl-10"
                       />
                     </div>
@@ -296,7 +314,7 @@ const AuthPage = () => {
                   </div>
                   {sponsorValid === true && (
                     <p className="text-xs text-green-600 font-medium flex items-center gap-1">
-                      ✅ Sponsor: {sponsorName}
+                      ✅ Sponsor: {sponsorName} ({sponsorMemberCode})
                     </p>
                   )}
                   {sponsorValid === false && (
@@ -317,10 +335,9 @@ const AuthPage = () => {
                     </button>
                     {showTree && (
                       <div className="p-4 space-y-3">
-                        {/* Mini tree visualization */}
                         <div className="flex flex-col items-center gap-2">
                           <div className="bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 text-xs font-semibold text-primary">
-                            {sponsorName}
+                            {sponsorName} ({sponsorMemberCode})
                           </div>
                           <div className="w-px h-4 bg-border" />
                           <div className="flex gap-6 w-full">
@@ -340,7 +357,7 @@ const AuthPage = () => {
                                 {treePreview.left_available ? (
                                   <p className="text-xs text-green-600 font-medium">🟢 Available</p>
                                 ) : (
-                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.left_child?.name}</p>
+                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.left_child?.name} ({treePreview.left_child?.member_code})</p>
                                 )}
                               </div>
                               <p className="text-[10px] text-muted-foreground mt-1">Team: {treePreview.left_count}</p>
@@ -361,7 +378,7 @@ const AuthPage = () => {
                                 {treePreview.right_available ? (
                                   <p className="text-xs text-green-600 font-medium">🟢 Available</p>
                                 ) : (
-                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.right_child?.name}</p>
+                                  <p className="text-xs text-red-600 font-medium">🔴 {treePreview.right_child?.name} ({treePreview.right_child?.member_code})</p>
                                 )}
                               </div>
                               <p className="text-[10px] text-muted-foreground mt-1">Team: {treePreview.right_count}</p>
