@@ -1564,15 +1564,33 @@ export type Database = {
         Args: { p_bv: number; p_member_id: string }
         Returns: undefined
       }
-      auto_place_member: {
-        Args: { p_package: string; p_sponsor_id: string; p_user_id: string }
-        Returns: string
+      auto_place_member:
+        | {
+            Args: { p_package: string; p_sponsor_id: string; p_user_id: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_package: string
+              p_preferred_position?: string
+              p_sponsor_id: string
+              p_user_id: string
+            }
+            Returns: string
+          }
+      check_position_available: {
+        Args: { p_position: string; p_sponsor_member_id: string }
+        Returns: boolean
       }
       generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
       generate_order_number: { Args: never; Returns: string }
+      get_sponsor_tree_preview: {
+        Args: { p_sponsor_member_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
