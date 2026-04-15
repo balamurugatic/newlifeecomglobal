@@ -771,6 +771,7 @@ export type Database = {
       }
       mlm_members: {
         Row: {
+          admin_notes: string | null
           carry_forward_left_bv: number
           carry_forward_right_bv: number
           created_at: string
@@ -780,9 +781,12 @@ export type Database = {
           last_income_date: string | null
           left_bv: number
           member_code: string | null
+          payment_method: string | null
+          payment_screenshot_url: string | null
           placement_parent_id: string | null
           position: string | null
           rank: string
+          registration_status: string
           right_bv: number
           sponsor_id: string | null
           status: string
@@ -794,6 +798,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          admin_notes?: string | null
           carry_forward_left_bv?: number
           carry_forward_right_bv?: number
           created_at?: string
@@ -803,9 +808,12 @@ export type Database = {
           last_income_date?: string | null
           left_bv?: number
           member_code?: string | null
+          payment_method?: string | null
+          payment_screenshot_url?: string | null
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
+          registration_status?: string
           right_bv?: number
           sponsor_id?: string | null
           status?: string
@@ -817,6 +825,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          admin_notes?: string | null
           carry_forward_left_bv?: number
           carry_forward_right_bv?: number
           created_at?: string
@@ -826,9 +835,12 @@ export type Database = {
           last_income_date?: string | null
           left_bv?: number
           member_code?: string | null
+          payment_method?: string | null
+          payment_screenshot_url?: string | null
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
+          registration_status?: string
           right_bv?: number
           sponsor_id?: string | null
           status?: string
