@@ -3,38 +3,76 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import { useToast } from "@/hooks/use-toast";
-import { User, Phone, Mail, Save } from "lucide-react";
+import { User, Phone, Mail, Save, Lock, Upload } from "lucide-react";
 
 const UserProfile = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [profile, setProfile] = useState({ full_name: "", mobile: "" });
+  const [profile, setProfile] = useState({
+    full_name: "", mobile: "", date_of_birth: "", address: "", photo_url: "",
+  });
   const [loading, setLoading] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [pwd, setPwd] = useState({ new: "", confirm: "" });
+  const [pwdSaving, setPwdSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("*").eq("user_id", user.id).single().then(({ data }) => {
-      if (data) setProfile({ full_name: data.full_name || "", mobile: data.mobile || "" });
+      if (data) setProfile({
+        full_name: data.full_name || "",
+        mobile: data.mobile || "",
+        date_of_birth: (data as any).date_of_birth || "",
+        address: (data as any).address || "",
+        photo_url: (data as any).photo_url || "",
+      });
     });
   }, [user]);
 
   const handleSave = async () => {
     if (!user) return;
     setLoading(true);
-    const { error } = await supabase.from("profiles").update({
-      full_name: profile.full_name,
-      mobile: profile.mobile,
-    }).eq("user_id", user.id);
-    setLoading(false);
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Profile updated!", description: "Your changes have been saved." });
+    let photo_url = profile.photo_url;
+    try {
+      if (photoFile) {
+        const ext = photoFile.name.split(".").pop();
+        const path = `${user.id}/profile-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("kyc-documents").upload(path, photoFile, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: signed } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 60 * 60 * 24 * 365);
+        photo_url = signed?.signedUrl || path;
+      }
+      const { error } = await supabase.from("profiles").update({
+        full_name: profile.full_name,
+        mobile: profile.mobile,
+        date_of_birth: profile.date_of_birth || null,
+        address: profile.address || null,
+        photo_url,
+      } as any).eq("user_id", user.id);
+      if (error) throw error;
+      setProfile(p => ({ ...p, photo_url }));
+      setPhotoFile(null);
+      toast({ title: "Profile updated!" });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handlePassword = async () => {
+    if (pwd.new.length < 6) return toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+    if (pwd.new !== pwd.confirm) return toast({ title: "Passwords do not match", variant: "destructive" });
+    setPwdSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: pwd.new });
+    setPwdSaving(false);
+    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    else { toast({ title: "Password updated!" }); setPwd({ new: "", confirm: "" }); }
   };
 
   return (
@@ -49,31 +87,44 @@ const UserProfile = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-full bg-primary/10 overflow-hidden flex items-center justify-center flex-shrink-0">
+                {profile.photo_url ? (
+                  <img src={profile.photo_url} alt="profile" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-8 h-8 text-primary" />
+                )}
+              </div>
+              <div className="flex-1">
+                <Label className="text-xs">Profile Photo</Label>
+                <Input type="file" accept="image/*" onChange={e => setPhotoFile(e.target.files?.[0] || null)} className="text-xs" />
+                {photoFile && <p className="text-[10px] text-primary mt-1">New: {photoFile.name}</p>}
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label>Full Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  value={profile.full_name}
-                  onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))}
-                  placeholder="Your full name"
-                  className="pl-10"
-                  maxLength={100}
-                />
+                <Input value={profile.full_name} onChange={(e) => setProfile(p => ({ ...p, full_name: e.target.value }))} className="pl-10" maxLength={100} />
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Mobile Number</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input value={profile.mobile} onChange={(e) => setProfile(p => ({ ...p, mobile: e.target.value }))} className="pl-10" maxLength={15} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Date of Birth</Label>
+                <Input type="date" value={profile.date_of_birth} onChange={e => setProfile(p => ({ ...p, date_of_birth: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Mobile Number</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  value={profile.mobile}
-                  onChange={(e) => setProfile(p => ({ ...p, mobile: e.target.value }))}
-                  placeholder="+91 98765 43210"
-                  className="pl-10"
-                  maxLength={15}
-                />
-              </div>
+              <Label>Address</Label>
+              <Textarea value={profile.address} onChange={e => setProfile(p => ({ ...p, address: e.target.value }))} maxLength={500} rows={2} />
             </div>
             <div className="space-y-2">
               <Label>Email</Label>
@@ -81,10 +132,32 @@ const UserProfile = () => {
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input value={user?.email || ""} disabled className="pl-10 bg-muted/50" />
               </div>
-              <p className="text-xs text-muted-foreground">Email cannot be changed.</p>
             </div>
             <Button onClick={handleSave} disabled={loading} className="btn-gold rounded-xl">
               <Save className="w-4 h-4 mr-2" /> {loading ? "Saving..." : "Save Changes"}
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Lock className="w-5 h-5 text-primary" /> Change Password
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>New Password</Label>
+                <Input type="password" value={pwd.new} onChange={e => setPwd({ ...pwd, new: e.target.value })} placeholder="Min 6 characters" />
+              </div>
+              <div className="space-y-2">
+                <Label>Confirm Password</Label>
+                <Input type="password" value={pwd.confirm} onChange={e => setPwd({ ...pwd, confirm: e.target.value })} />
+              </div>
+            </div>
+            <Button onClick={handlePassword} disabled={pwdSaving || !pwd.new} variant="outline" className="rounded-xl">
+              {pwdSaving ? "Updating..." : "Update Password"}
             </Button>
           </CardContent>
         </Card>
