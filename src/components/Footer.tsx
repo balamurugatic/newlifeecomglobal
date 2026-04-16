@@ -13,7 +13,7 @@ const Footer = () => (
           </div>
           <div>
             <p className="text-xs text-white/60">Phone</p>
-            <a href="tel:+914332358793" className="text-sm font-semibold hover:text-accent transition-colors">914332358793</a>
+            <a href="tel:+91043130890446" className="text-sm font-semibold hover:text-accent transition-colors">0431-30890446</a>
           </div>
         </div>
         <div className="flex items-center gap-3 justify-center">

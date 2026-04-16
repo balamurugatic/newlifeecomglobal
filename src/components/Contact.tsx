@@ -24,7 +24,7 @@ const Contact = () => {
           <p className="text-primary font-semibold text-xs mb-6">DPIIT Registered Startup</p>
           <div className="flex items-center justify-center gap-2 text-muted-foreground mb-6">
             <Phone className="w-4 h-4 text-primary" />
-            <span className="font-medium">9087843077</span>
+            <span className="font-medium">0431-30890446</span>
           </div>
           <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
             <Button size="lg" className="btn-gold rounded-full text-base px-8 py-6 font-semibold">
