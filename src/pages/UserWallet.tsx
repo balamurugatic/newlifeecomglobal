@@ -1,5 +1,6 @@
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Wallet, ArrowUpRight, IndianRupee, Clock } from "lucide-react";
+import { Wallet, ArrowUpRight, IndianRupee, Clock, Lock, AlertCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 type WalletData = {
@@ -36,20 +37,28 @@ const UserWallet = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({ amount: "", bank_name: "", account_number: "", ifsc_code: "", upi_id: "" });
   const [submitting, setSubmitting] = useState(false);
+  const [kycStatus, setKycStatus] = useState<string>("not_submitted");
+  const [bankStatus, setBankStatus] = useState<string>("not_submitted");
 
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [{ data: w }, { data: wd }] = await Promise.all([
+    const [{ data: w }, { data: wd }, { data: k }, { data: b }] = await Promise.all([
       supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", user.id).single(),
       supabase.from("withdrawal_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("user_kyc").select("status").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_bank_details").select("status").eq("user_id", user.id).maybeSingle(),
     ]);
     if (w) setWallet(w);
     setWithdrawals(wd || []);
+    if (k) setKycStatus(k.status);
+    if (b) setBankStatus(b.status);
     setLoading(false);
   };
 
   useEffect(() => { fetchData(); }, [user]);
+
+  const canWithdraw = kycStatus === "approved" && bankStatus === "approved";
 
   const handleWithdraw = async () => {
     const amount = parseFloat(form.amount);
@@ -88,8 +97,10 @@ const UserWallet = () => {
           </h1>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="btn-gold rounded-full">
-                <ArrowUpRight className="w-4 h-4 mr-1" /> Withdraw
+              <Button className="btn-gold rounded-full" disabled={!canWithdraw}>
+                {!canWithdraw && <Lock className="w-4 h-4 mr-1" />}
+                {canWithdraw && <ArrowUpRight className="w-4 h-4 mr-1" />}
+                Withdraw
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -119,6 +130,26 @@ const UserWallet = () => {
             </DialogContent>
           </Dialog>
         </div>
+
+        {!canWithdraw && (
+          <Card className="border-yellow-500/30 bg-yellow-500/5">
+            <CardContent className="p-4 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 text-sm">
+                <p className="font-semibold text-yellow-700 dark:text-yellow-400">Withdrawals Locked</p>
+                <p className="text-xs text-muted-foreground mt-1">Complete the following before requesting a withdrawal:</p>
+                <ul className="text-xs mt-2 space-y-1">
+                  {kycStatus !== "approved" && (
+                    <li>• KYC: <Link to="/dashboard/kyc" className="underline text-primary">Complete KYC</Link> (status: {kycStatus.replace("_", " ")})</li>
+                  )}
+                  {bankStatus !== "approved" && (
+                    <li>• Bank: <Link to="/dashboard/bank" className="underline text-primary">Add Bank Details</Link> (status: {bankStatus.replace("_", " ")})</li>
+                  )}
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid sm:grid-cols-3 gap-4">
           <Card className="bg-primary/5 border-primary/20">
