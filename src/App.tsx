@@ -67,6 +67,11 @@ import UserNetwork from "./pages/UserNetwork";
 import UserIncome from "./pages/UserIncome";
 import UserWallet from "./pages/UserWallet";
 import UserSupport from "./pages/UserSupport";
+import UserKYC from "./pages/UserKYC";
+import UserBank from "./pages/UserBank";
+import UserIDCard from "./pages/UserIDCard";
+import AdminKYC from "./pages/AdminKYC";
+import AdminBankApprovals from "./pages/AdminBankApprovals";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -98,12 +103,17 @@ const App = () => (
             <Route path="/dashboard/income" element={<UserIncome />} />
             <Route path="/dashboard/wallet" element={<UserWallet />} />
             <Route path="/dashboard/support" element={<UserSupport />} />
+            <Route path="/dashboard/kyc" element={<UserKYC />} />
+            <Route path="/dashboard/bank" element={<UserBank />} />
+            <Route path="/dashboard/id-card" element={<UserIDCard />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/kyc" element={<AdminKYC />} />
+            <Route path="/admin/bank-approvals" element={<AdminBankApprovals />} />
             <Route path="/admin/mlm/tree" element={<AdminMLMTree />} />
             <Route path="/admin/mlm/settings" element={<AdminMLMSettings />} />
             <Route path="/admin/orders" element={<AdminOrders />} />

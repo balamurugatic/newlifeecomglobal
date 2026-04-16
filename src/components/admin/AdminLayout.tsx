@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
   Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
-  Building2, Send, History
+  Building2, Send, History, ShieldCheck, Landmark
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -13,6 +13,8 @@ import logo from "@/assets/logo.png";
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
   { label: "Users", icon: Users, href: "/admin/users" },
+  { label: "KYC Approvals", icon: ShieldCheck, href: "/admin/kyc" },
+  { label: "Bank Approvals", icon: Landmark, href: "/admin/bank-approvals" },
   { label: "MLM Network", icon: Network, href: "/admin/mlm/tree" },
   { label: "MLM Settings", icon: Sliders, href: "/admin/mlm/settings" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },

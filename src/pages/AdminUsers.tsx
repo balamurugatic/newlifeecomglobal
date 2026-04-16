@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Users, Shield, UserCheck, UserX } from "lucide-react";
+import { Search, Users, Shield, UserCheck, UserX, Power } from "lucide-react";
 
 type UserProfile = {
   id: string;
@@ -24,24 +24,28 @@ type UserRole = {
 const AdminUsers = () => {
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [roles, setRoles] = useState<UserRole[]>([]);
+  const [members, setMembers] = useState<{ user_id: string; status: string; member_code: string | null }[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   const fetchData = async () => {
     setLoading(true);
-    const [{ data: p }, { data: r }] = await Promise.all([
+    const [{ data: p }, { data: r }, { data: m }] = await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("*"),
+      supabase.from("mlm_members").select("user_id, status, member_code"),
     ]);
     setProfiles(p || []);
     setRoles(r || []);
+    setMembers(m || []);
     setLoading(false);
   };
 
   useEffect(() => { fetchData(); }, []);
 
   const getUserRoles = (userId: string) => roles.filter(r => r.user_id === userId).map(r => r.role);
+  const getMember = (userId: string) => members.find(m => m.user_id === userId);
 
   const toggleRole = async (userId: string, role: string) => {
     const existing = roles.find(r => r.user_id === userId && r.role === role);
@@ -53,6 +57,13 @@ const AdminUsers = () => {
       toast({ title: `Added ${role} role` });
     }
     fetchData();
+  };
+
+  const toggleAccountStatus = async (userId: string, currentStatus: string) => {
+    const newStatus = currentStatus === "active" ? "inactive" : "active";
+    const { error } = await supabase.from("mlm_members").update({ status: newStatus }).eq("user_id", userId);
+    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    else { toast({ title: `Account ${newStatus === "active" ? "activated" : "deactivated"}` }); fetchData(); }
   };
 
   const filtered = profiles.filter(p =>
@@ -87,6 +98,7 @@ const AdminUsers = () => {
           <div className="grid gap-3">
             {filtered.map(profile => {
               const userRoles = getUserRoles(profile.user_id);
+              const member = getMember(profile.user_id);
               return (
                 <Card key={profile.id}>
                   <CardContent className="p-4 flex items-center justify-between flex-wrap gap-3">
@@ -98,7 +110,9 @@ const AdminUsers = () => {
                       </div>
                       <div>
                         <p className="font-semibold text-foreground text-sm">{profile.full_name || "No Name"}</p>
-                        <p className="text-xs text-muted-foreground">{profile.mobile || "No mobile"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {profile.mobile || "No mobile"} {member?.member_code && `· ${member.member_code}`}
+                        </p>
                         <p className="text-[10px] text-muted-foreground">
                           Joined: {new Date(profile.created_at).toLocaleDateString()}
                         </p>
@@ -110,6 +124,22 @@ const AdminUsers = () => {
                           {r}
                         </Badge>
                       ))}
+                      {member && (
+                        <Badge variant={member.status === "active" ? "default" : "secondary"}>
+                          {member.status}
+                        </Badge>
+                      )}
+                      {member && (
+                        <Button
+                          size="sm"
+                          variant={member.status === "active" ? "destructive" : "default"}
+                          onClick={() => toggleAccountStatus(profile.user_id, member.status)}
+                          className="text-xs h-7"
+                        >
+                          <Power className="w-3 h-3 mr-1" />
+                          {member.status === "active" ? "Deactivate" : "Activate"}
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant={userRoles.includes("admin") ? "destructive" : "outline"}
