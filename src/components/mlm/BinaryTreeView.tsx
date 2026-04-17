@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import {
   User, Plus, ZoomIn, ZoomOut, RotateCcw, Download, FileImage, FileText,
-  Search, ChevronDown, ChevronUp, Calendar, Wallet, Package as PackageIcon,
+  Search, Calendar, Wallet, Package as PackageIcon,
   Network as NetworkIcon, ShieldOff, ShieldCheck, MapPin
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
