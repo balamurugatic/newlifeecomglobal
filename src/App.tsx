@@ -75,6 +75,8 @@ import AdminBankApprovals from "./pages/AdminBankApprovals";
 import AdminTraining from "./pages/AdminTraining";
 import UserTraining from "./pages/UserTraining";
 import UserTrainingCategory from "./pages/UserTrainingCategory";
+import UserDocuments from "./pages/UserDocuments";
+import AdminDocuments from "./pages/AdminDocuments";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -111,6 +113,7 @@ const App = () => (
             <Route path="/dashboard/id-card" element={<UserIDCard />} />
             <Route path="/dashboard/training" element={<UserTraining />} />
             <Route path="/dashboard/training/:category" element={<UserTrainingCategory />} />
+            <Route path="/dashboard/documents" element={<UserDocuments />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
@@ -133,6 +136,7 @@ const App = () => (
             <Route path="/admin/epins/transfer" element={<AdminEpinTransfer />} />
             <Route path="/admin/epins/logs" element={<AdminEpinLogs />} />
             <Route path="/admin/training" element={<AdminTraining />} />
+            <Route path="/admin/documents" element={<AdminDocuments />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
