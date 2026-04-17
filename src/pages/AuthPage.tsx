@@ -113,6 +113,13 @@ const AuthPage = () => {
         await supabase.storage.from("payment-proofs").upload(filePath, paymentFile);
       }
 
+      // 3. Auto-generate welcome letter (fire-and-forget)
+      if (signupData.user) {
+        supabase.functions.invoke("generate-user-document", {
+          body: { user_id: signupData.user.id, document_type: "welcome_letter" },
+        }).catch((e) => console.warn("welcome letter queued:", e));
+      }
+
       setSignupSuccess(true);
     } catch (err: any) {
       toast({ title: "Signup failed", description: err.message, variant: "destructive" });
