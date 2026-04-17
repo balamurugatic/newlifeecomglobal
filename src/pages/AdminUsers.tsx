@@ -61,9 +61,20 @@ const AdminUsers = () => {
 
   const toggleAccountStatus = async (userId: string, currentStatus: string) => {
     const newStatus = currentStatus === "active" ? "inactive" : "active";
-    const { error } = await supabase.from("mlm_members").update({ status: newStatus }).eq("user_id", userId);
+    const { error } = await supabase.from("mlm_members").update({
+      status: newStatus,
+      registration_status: newStatus === "active" ? "approved" : "pending",
+    }).eq("user_id", userId);
     if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
-    else { toast({ title: `Account ${newStatus === "active" ? "activated" : "deactivated"}` }); fetchData(); }
+    else {
+      if (newStatus === "active") {
+        supabase.functions.invoke("generate-user-document", {
+          body: { user_id: userId, document_type: "gst_invoice" },
+        }).catch((e) => console.warn("invoice queued:", e));
+      }
+      toast({ title: `Account ${newStatus === "active" ? "activated & invoice generated" : "deactivated"}` });
+      fetchData();
+    }
   };
 
   const filtered = profiles.filter(p =>

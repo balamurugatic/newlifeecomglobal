@@ -1,0 +1,225 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const { user_id, document_type, package_name, amount } = await req.json();
+    if (!user_id || !document_type) {
+      return json({ error: "user_id and document_type required" }, 400);
+    }
+    if (!["welcome_letter", "gst_invoice"].includes(document_type)) {
+      return json({ error: "invalid document_type" }, 400);
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    // Fetch context
+    const [{ data: profile }, { data: member }, { data: settings }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("user_id", user_id).maybeSingle(),
+      supabase.from("mlm_members").select("*").eq("user_id", user_id).maybeSingle(),
+      supabase.from("company_settings").select("*").limit(1).maybeSingle(),
+    ]);
+
+    if (!profile) return json({ error: "profile not found" }, 404);
+
+    const company = settings || {
+      company_name: "NEWLIFE GLOBAL E-COMMERCE PVT LTD",
+      gstin: "33ALCN1841Q1Z1",
+      company_address: "Tamil Nadu, India",
+      whatsapp_number: "919087843077",
+      welcome_template: "Welcome aboard!",
+    };
+
+    // Build PDF
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([595, 842]);
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const green = rgb(0.1, 0.36, 0.21);
+    const gold = rgb(0.83, 0.69, 0.22);
+    const dark = rgb(0.13, 0.13, 0.13);
+    const gray = rgb(0.45, 0.45, 0.45);
+
+    const drawText = (t: string, x: number, y: number, size = 11, f = font, c = dark) =>
+      page.drawText(t, { x, y, size, font: f, color: c });
+
+    // Header band
+    page.drawRectangle({ x: 0, y: 780, width: 595, height: 62, color: green });
+    drawText(company.company_name, 30, 810, 16, bold, rgb(1, 1, 1));
+    drawText(`GSTIN: ${company.gstin || "33ALCN1841Q1Z1"}`, 30, 792, 9, font, rgb(0.9, 0.9, 0.9));
+    drawText(`WhatsApp: +${company.whatsapp_number}`, 400, 792, 9, font, rgb(0.9, 0.9, 0.9));
+    page.drawRectangle({ x: 0, y: 776, width: 595, height: 4, color: gold });
+
+    let docNumber = "";
+    let metadata: Record<string, any> = {};
+
+    if (document_type === "welcome_letter") {
+      docNumber = `WL-${Date.now().toString().slice(-8)}`;
+
+      drawText("WELCOME LETTER", 30, 740, 22, bold, green);
+      drawText(`Date: ${new Date().toLocaleDateString("en-IN")}`, 30, 718, 10, font, gray);
+      drawText(`Doc #: ${docNumber}`, 450, 718, 10, font, gray);
+
+      drawText(`Dear ${profile.full_name},`, 30, 680, 13, bold, dark);
+
+      const msg = company.welcome_template ||
+        "Welcome to NEWLIFE GLOBAL! Your journey begins today.";
+      const lines = wrapText(msg, 75);
+      let y = 650;
+      for (const line of lines) {
+        drawText(line, 30, y, 11, font, dark);
+        y -= 18;
+      }
+
+      // Member details box
+      y -= 20;
+      page.drawRectangle({ x: 30, y: y - 90, width: 535, height: 90, borderColor: green, borderWidth: 1, color: rgb(0.96, 0.99, 0.96) });
+      drawText("Your Account Details", 45, y - 20, 12, bold, green);
+      drawText(`Name:`, 45, y - 42, 10, bold);
+      drawText(profile.full_name, 130, y - 42, 10);
+      drawText(`Member ID:`, 45, y - 60, 10, bold);
+      drawText(member?.member_code || "Pending", 130, y - 60, 10);
+      drawText(`Mobile:`, 45, y - 78, 10, bold);
+      drawText(profile.mobile || "—", 130, y - 78, 10);
+      drawText(`Package:`, 320, y - 60, 10, bold);
+      drawText(member?.join_package || "Pending", 400, y - 60, 10);
+
+      // Slogan
+      drawText('"Your Growth Is Our Mission"', 30, 200, 16, bold, gold);
+      drawText("Together we build a brighter, healthier future.", 30, 178, 11, font, gray);
+
+      drawText("With warm regards,", 30, 130, 11, font, dark);
+      drawText("NEWLIFE GLOBAL Team", 30, 112, 12, bold, green);
+
+      metadata = { member_code: member?.member_code, package: member?.join_package };
+    } else {
+      // GST Invoice
+      docNumber = `INV-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
+      const pkg = package_name || member?.join_package || "Standard";
+      const amt = Number(amount || (pkg === "Gold" || pkg === "9999" ? 9999 : 4999));
+      const taxableAmount = +(amt / 1.18).toFixed(2);
+      const gst = +(amt - taxableAmount).toFixed(2);
+      const cgst = +(gst / 2).toFixed(2);
+      const sgst = +(gst / 2).toFixed(2);
+
+      drawText("TAX INVOICE", 30, 740, 22, bold, green);
+      drawText(`Invoice #: ${docNumber}`, 30, 718, 10, font, gray);
+      drawText(`Date: ${new Date().toLocaleDateString("en-IN")}`, 400, 718, 10, font, gray);
+
+      // Bill to
+      page.drawRectangle({ x: 30, y: 620, width: 260, height: 80, borderColor: gray, borderWidth: 0.5 });
+      drawText("BILL TO", 40, 685, 9, bold, gray);
+      drawText(profile.full_name, 40, 668, 11, bold);
+      drawText(`Member ID: ${member?.member_code || "—"}`, 40, 652, 10);
+      drawText(`Mobile: ${profile.mobile || "—"}`, 40, 638, 10);
+
+      page.drawRectangle({ x: 305, y: 620, width: 260, height: 80, borderColor: gray, borderWidth: 0.5 });
+      drawText("FROM", 315, 685, 9, bold, gray);
+      drawText(company.company_name, 315, 668, 10, bold);
+      drawText(`GSTIN: ${company.gstin}`, 315, 652, 9);
+      const addrLines = wrapText(company.company_address || "", 38);
+      drawText(addrLines[0] || "", 315, 638, 8, font, gray);
+
+      // Item table
+      const tableY = 580;
+      page.drawRectangle({ x: 30, y: tableY - 20, width: 535, height: 24, color: green });
+      drawText("Description", 40, tableY - 12, 10, bold, rgb(1, 1, 1));
+      drawText("HSN", 300, tableY - 12, 10, bold, rgb(1, 1, 1));
+      drawText("Qty", 360, tableY - 12, 10, bold, rgb(1, 1, 1));
+      drawText("Rate", 410, tableY - 12, 10, bold, rgb(1, 1, 1));
+      drawText("Amount", 500, tableY - 12, 10, bold, rgb(1, 1, 1));
+
+      drawText(`${pkg} Package - Joining Kit`, 40, tableY - 42, 10);
+      drawText("9971", 300, tableY - 42, 10);
+      drawText("1", 360, tableY - 42, 10);
+      drawText(`Rs.${taxableAmount.toFixed(2)}`, 410, tableY - 42, 10);
+      drawText(`Rs.${taxableAmount.toFixed(2)}`, 500, tableY - 42, 10);
+
+      // Totals
+      let ty = tableY - 90;
+      const drawRow = (label: string, val: string, bold_ = false) => {
+        drawText(label, 380, ty, 10, bold_ ? bold : font);
+        drawText(val, 500, ty, 10, bold_ ? bold : font);
+        ty -= 18;
+      };
+      drawRow("Subtotal:", `Rs.${taxableAmount.toFixed(2)}`);
+      drawRow("CGST (9%):", `Rs.${cgst.toFixed(2)}`);
+      drawRow("SGST (9%):", `Rs.${sgst.toFixed(2)}`);
+      page.drawLine({ start: { x: 380, y: ty + 8 }, end: { x: 565, y: ty + 8 }, color: dark, thickness: 1 });
+      drawRow("TOTAL:", `Rs.${amt.toFixed(2)}`, true);
+
+      drawText("Thank you for your business!", 30, 100, 11, bold, green);
+      drawText("This is a computer-generated invoice.", 30, 80, 9, font, gray);
+
+      metadata = { amount: amt, package: pkg, gst, taxable: taxableAmount };
+    }
+
+    // Footer
+    page.drawRectangle({ x: 0, y: 0, width: 595, height: 30, color: green });
+    drawText(`${company.company_name} • GSTIN: ${company.gstin}`, 30, 11, 8, font, rgb(1, 1, 1));
+
+    const pdfBytes = await pdfDoc.save();
+    const filePath = `${user_id}/${document_type}-${docNumber}.pdf`;
+
+    const { error: upErr } = await supabase.storage
+      .from("user-documents")
+      .upload(filePath, pdfBytes, { contentType: "application/pdf", upsert: true });
+    if (upErr) throw upErr;
+
+    const { data: signed } = await supabase.storage
+      .from("user-documents")
+      .createSignedUrl(filePath, 60 * 60 * 24 * 365);
+
+    const { data: doc, error: dbErr } = await supabase
+      .from("user_documents")
+      .insert({
+        user_id,
+        document_type,
+        document_number: docNumber,
+        file_path: filePath,
+        file_url: signed?.signedUrl,
+        metadata,
+      })
+      .select()
+      .single();
+    if (dbErr) throw dbErr;
+
+    return json({ success: true, document: doc });
+  } catch (e: any) {
+    console.error("generate-user-document error:", e);
+    return json({ error: e.message || String(e) }, 500);
+  }
+});
+
+function json(body: any, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function wrapText(text: string, maxChars: number): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    if ((line + " " + w).trim().length > maxChars) {
+      lines.push(line.trim());
+      line = w;
+    } else {
+      line = (line + " " + w).trim();
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
