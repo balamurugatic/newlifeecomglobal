@@ -45,34 +45,46 @@ export type Database = {
         Row: {
           admin_number: string
           catalogue_link: string | null
+          company_address: string | null
           company_name: string
+          gstin: string | null
           id: string
+          invoice_gst_percent: number | null
           logo_url: string | null
           training_link: string | null
           updated_at: string
           upi_id: string | null
+          welcome_template: string | null
           whatsapp_number: string
         }
         Insert: {
           admin_number?: string
           catalogue_link?: string | null
+          company_address?: string | null
           company_name?: string
+          gstin?: string | null
           id?: string
+          invoice_gst_percent?: number | null
           logo_url?: string | null
           training_link?: string | null
           updated_at?: string
           upi_id?: string | null
+          welcome_template?: string | null
           whatsapp_number?: string
         }
         Update: {
           admin_number?: string
           catalogue_link?: string | null
+          company_address?: string | null
           company_name?: string
+          gstin?: string | null
           id?: string
+          invoice_gst_percent?: number | null
           logo_url?: string | null
           training_link?: string | null
           updated_at?: string
           upi_id?: string | null
+          welcome_template?: string | null
           whatsapp_number?: string
         }
         Relationships: []
@@ -1422,6 +1434,39 @@ export type Database = {
           submitted_at?: string
           updated_at?: string
           upi_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_documents: {
+        Row: {
+          created_at: string
+          document_number: string | null
+          document_type: string
+          file_path: string
+          file_url: string | null
+          id: string
+          metadata: Json | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_number?: string | null
+          document_type: string
+          file_path: string
+          file_url?: string | null
+          id?: string
+          metadata?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_number?: string | null
+          document_type?: string
+          file_path?: string
+          file_url?: string | null
+          id?: string
+          metadata?: Json | null
           user_id?: string
         }
         Relationships: []
