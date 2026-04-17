@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
   Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
-  Building2, Send, History, ShieldCheck, Landmark
+  Building2, Send, History, ShieldCheck, Landmark, GraduationCap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -23,6 +23,7 @@ const navItems = [
   { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
   { label: "E-PIN Transfer", icon: Send, href: "/admin/epins/transfer" },
   { label: "E-PIN Logs", icon: History, href: "/admin/epins/logs" },
+  { label: "Training", icon: GraduationCap, href: "/admin/training" },
   { label: "Home Page", icon: Home, href: "/admin/cms/home" },
   { label: "Pages", icon: FileText, href: "/admin/cms/pages" },
   { label: "Products", icon: Package, href: "/billing/products" },
