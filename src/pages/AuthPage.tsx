@@ -44,13 +44,17 @@ const AuthPage = () => {
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
 
-  // Sponsor
-  const [sponsorId, setSponsorId] = useState("");
+  // Sponsor (pre-fill from ?ref=NL1000&pos=left when coming from "Add Member" slot)
+  const refParam = searchParams.get("ref") || "";
+  const posParam = searchParams.get("pos");
+  const [sponsorId, setSponsorId] = useState(refParam);
   const [sponsorName, setSponsorName] = useState("");
   const [sponsorMemberCode, setSponsorMemberCode] = useState("");
   const [sponsorMemberId, setSponsorMemberId] = useState("");
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
-  const [position, setPosition] = useState<"left" | "right" | "auto">("auto");
+  const [position, setPosition] = useState<"left" | "right" | "auto">(
+    posParam === "left" || posParam === "right" ? posParam : "auto"
+  );
   const [treePreview, setTreePreview] = useState<TreePreview | null>(null);
 
   // Package
