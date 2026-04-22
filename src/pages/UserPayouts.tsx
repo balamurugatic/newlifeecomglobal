@@ -5,7 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Wallet, Calendar, Download, IndianRupee, Clock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink } from "lucide-react";
 
 type Payout = {
   id: string; amount: number; status: string; week_tag: string;
@@ -31,6 +32,9 @@ const UserPayouts = () => {
   const [balance, setBalance] = useState(0);
   const [minAmount, setMinAmount] = useState(1000);
   const [loading, setLoading] = useState(true);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewPayout, setPreviewPayout] = useState<Payout | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -49,6 +53,21 @@ const UserPayouts = () => {
 
   const eligible = balance >= minAmount;
   const next = nextSunday();
+
+  const openPreview = async (p: Payout) => {
+    if (!p.receipt_path) return;
+    setPreviewPayout(p);
+    setPreviewUrl(null);
+    setPreviewLoading(true);
+    const { data } = await supabase.storage.from("payout-receipts").createSignedUrl(p.receipt_path, 300);
+    setPreviewUrl(data?.signedUrl ?? null);
+    setPreviewLoading(false);
+  };
+
+  const closePreview = () => {
+    setPreviewUrl(null);
+    setPreviewPayout(null);
+  };
 
   const downloadReceipt = async (path: string) => {
     const { data } = await supabase.storage.from("payout-receipts").createSignedUrl(path, 60);
@@ -108,9 +127,14 @@ const UserPayouts = () => {
                       {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
                     </div>
                     {p.receipt_path && (
-                      <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
-                        <Download className="w-3 h-3 mr-1" /> Receipt
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="outline" onClick={() => openPreview(p)}>
+                          <Eye className="w-3 h-3 mr-1" /> Preview
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
+                          <Download className="w-3 h-3 mr-1" /> Download
+                        </Button>
+                      </div>
                     )}
                   </div>
                 ))}
@@ -118,6 +142,44 @@ const UserPayouts = () => {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!previewPayout} onOpenChange={(o) => !o && closePreview()}>
+        <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0">
+          <DialogHeader className="px-6 py-4 border-b border-border">
+            <DialogTitle className="flex items-center justify-between gap-4">
+              <span className="flex items-center gap-2">
+                <Eye className="w-4 h-4" /> Payout Receipt
+                {previewPayout && (
+                  <span className="text-sm font-normal text-muted-foreground">
+                    ₹{Number(previewPayout.amount).toLocaleString("en-IN")} • Week {previewPayout.week_tag}
+                  </span>
+                )}
+              </span>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 bg-muted/30 overflow-hidden">
+            {previewLoading ? (
+              <div className="h-full flex items-center justify-center text-muted-foreground">Loading receipt...</div>
+            ) : previewUrl ? (
+              <iframe src={previewUrl} className="w-full h-full border-0" title="Payout Receipt" />
+            ) : (
+              <div className="h-full flex items-center justify-center text-muted-foreground">Receipt unavailable</div>
+            )}
+          </div>
+          <DialogFooter className="px-6 py-3 border-t border-border">
+            {previewUrl && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => window.open(previewUrl, "_blank")}>
+                  <ExternalLink className="w-3 h-3 mr-1" /> Open in new tab
+                </Button>
+                <Button size="sm" onClick={() => previewPayout?.receipt_path && downloadReceipt(previewPayout.receipt_path)}>
+                  <Download className="w-3 h-3 mr-1" /> Download
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </UserDashboardLayout>
   );
 };
