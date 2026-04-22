@@ -77,6 +77,8 @@ import UserTraining from "./pages/UserTraining";
 import UserTrainingCategory from "./pages/UserTrainingCategory";
 import UserDocuments from "./pages/UserDocuments";
 import AdminDocuments from "./pages/AdminDocuments";
+import UserPayouts from "./pages/UserPayouts";
+import AdminPayoutManagement from "./pages/AdminPayoutManagement";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
