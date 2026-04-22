@@ -77,6 +77,8 @@ import UserTraining from "./pages/UserTraining";
 import UserTrainingCategory from "./pages/UserTrainingCategory";
 import UserDocuments from "./pages/UserDocuments";
 import AdminDocuments from "./pages/AdminDocuments";
+import UserPayouts from "./pages/UserPayouts";
+import AdminPayoutManagement from "./pages/AdminPayoutManagement";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -114,6 +116,7 @@ const App = () => (
             <Route path="/dashboard/training" element={<UserTraining />} />
             <Route path="/dashboard/training/:category" element={<UserTrainingCategory />} />
             <Route path="/dashboard/documents" element={<UserDocuments />} />
+            <Route path="/dashboard/payouts" element={<UserPayouts />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
@@ -126,6 +129,7 @@ const App = () => (
             <Route path="/admin/mlm/settings" element={<AdminMLMSettings />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
             <Route path="/admin/payouts" element={<AdminPayouts />} />
+            <Route path="/admin/payout-management" element={<AdminPayoutManagement />} />
             <Route path="/admin/cms/home" element={<AdminHomeCMS />} />
             <Route path="/admin/cms/pages" element={<AdminPageEditor />} />
             <Route path="/admin/cms/gallery" element={<AdminGallery />} />
