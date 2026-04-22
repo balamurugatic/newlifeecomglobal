@@ -21,6 +21,7 @@ const navItems = [
   { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
   { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
   { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
+  { label: "Payout History", icon: IndianRupee, href: "/dashboard/payouts" },
   { label: "Training", icon: GraduationCap, href: "/dashboard/training" },
   { label: "My Documents", icon: FileText, href: "/dashboard/documents" },
   { label: "Support", icon: HeadphonesIcon, href: "/dashboard/support" },

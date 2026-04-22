@@ -19,6 +19,7 @@ const navItems = [
   { label: "MLM Settings", icon: Sliders, href: "/admin/mlm/settings" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
+  { label: "Payout Requests", icon: Wallet, href: "/admin/payout-management" },
   { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },
   { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
   { label: "E-PIN Transfer", icon: Send, href: "/admin/epins/transfer" },
