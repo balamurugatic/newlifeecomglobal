@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Service role inserts payout receipts" ON storage.objects;
