@@ -490,6 +490,36 @@ export type Database = {
           },
         ]
       }
+      fraud_flags: {
+        Row: {
+          flagged_at: string
+          flagged_by: string | null
+          id: string
+          is_blocked: boolean
+          notes: string | null
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          flagged_at?: string
+          flagged_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          notes?: string | null
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          flagged_at?: string
+          flagged_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          notes?: string | null
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       gallery_items: {
         Row: {
           created_at: string
@@ -901,6 +931,170 @@ export type Database = {
           setting_key?: string
           setting_value?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      payout_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          from_status: string | null
+          id: string
+          payout_request_id: string
+          performed_by: string | null
+          to_status: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          from_status?: string | null
+          id?: string
+          payout_request_id: string
+          performed_by?: string | null
+          to_status?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          from_status?: string | null
+          id?: string
+          payout_request_id?: string
+          performed_by?: string | null
+          to_status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payout_logs_payout_request_id_fkey"
+            columns: ["payout_request_id"]
+            isOneToOne: false
+            referencedRelation: "payout_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payout_requests: {
+        Row: {
+          account_holder_name: string | null
+          account_number: string | null
+          admin_notes: string | null
+          amount: number
+          bank_name: string | null
+          created_at: string
+          failure_reason: string | null
+          id: string
+          ifsc_code: string | null
+          is_auto: boolean
+          paid_at: string | null
+          payout_count_at_creation: number
+          processed_at: string | null
+          razorpay_fund_account_id: string | null
+          razorpay_payout_id: string | null
+          receipt_path: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          transaction_id: string | null
+          updated_at: string
+          upi_id: string | null
+          user_id: string
+          week_tag: string
+        }
+        Insert: {
+          account_holder_name?: string | null
+          account_number?: string | null
+          admin_notes?: string | null
+          amount: number
+          bank_name?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          ifsc_code?: string | null
+          is_auto?: boolean
+          paid_at?: string | null
+          payout_count_at_creation?: number
+          processed_at?: string | null
+          razorpay_fund_account_id?: string | null
+          razorpay_payout_id?: string | null
+          receipt_path?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          upi_id?: string | null
+          user_id: string
+          week_tag: string
+        }
+        Update: {
+          account_holder_name?: string | null
+          account_number?: string | null
+          admin_notes?: string | null
+          amount?: number
+          bank_name?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          ifsc_code?: string | null
+          is_auto?: boolean
+          paid_at?: string | null
+          payout_count_at_creation?: number
+          processed_at?: string | null
+          razorpay_fund_account_id?: string | null
+          razorpay_payout_id?: string | null
+          receipt_path?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          upi_id?: string | null
+          user_id?: string
+          week_tag?: string
+        }
+        Relationships: []
+      }
+      payout_settings: {
+        Row: {
+          auto_payout_enabled: boolean
+          id: string
+          manual_review_threshold: number
+          min_payout_amount: number
+          notify_email: boolean
+          notify_whatsapp: boolean
+          payout_day_of_week: number
+          payout_mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          auto_payout_enabled?: boolean
+          id?: string
+          manual_review_threshold?: number
+          min_payout_amount?: number
+          notify_email?: boolean
+          notify_whatsapp?: boolean
+          payout_day_of_week?: number
+          payout_mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_payout_enabled?: boolean
+          id?: string
+          manual_review_threshold?: number
+          min_payout_amount?: number
+          notify_email?: boolean
+          notify_whatsapp?: boolean
+          payout_day_of_week?: number
+          payout_mode?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1734,6 +1928,7 @@ export type Database = {
           created_at: string
           id: string
           ifsc_code: string | null
+          payout_request_id: string | null
           processed_at: string | null
           processed_by: string | null
           status: string
@@ -1748,6 +1943,7 @@ export type Database = {
           created_at?: string
           id?: string
           ifsc_code?: string | null
+          payout_request_id?: string | null
           processed_at?: string | null
           processed_by?: string | null
           status?: string
@@ -1762,13 +1958,22 @@ export type Database = {
           created_at?: string
           id?: string
           ifsc_code?: string | null
+          payout_request_id?: string | null
           processed_at?: string | null
           processed_by?: string | null
           status?: string
           upi_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_payout_request_id_fkey"
+            columns: ["payout_request_id"]
+            isOneToOne: false
+            referencedRelation: "payout_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1797,6 +2002,7 @@ export type Database = {
         Args: { p_position: string; p_sponsor_member_id: string }
         Returns: boolean
       }
+      current_week_tag: { Args: never; Returns: string }
       generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
