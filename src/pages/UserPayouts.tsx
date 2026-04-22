@@ -5,7 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Wallet, Calendar, Download, IndianRupee, Clock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink } from "lucide-react";
 
 type Payout = {
   id: string; amount: number; status: string; week_tag: string;
