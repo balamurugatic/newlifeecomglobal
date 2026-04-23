@@ -7,17 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PayoutStatusBadge from "@/components/payout/PayoutStatusBadge";
 import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink, MessageCircle } from "lucide-react";
 
 type Payout = {
   id: string; amount: number; status: string; week_tag: string;
   transaction_id: string | null; created_at: string; paid_at: string | null;
   failure_reason: string | null; receipt_path: string | null; is_auto: boolean;
-};
-
-const statusVariant: Record<string, any> = {
-  pending: "secondary", manual_review: "secondary", processing: "default",
-  paid: "default", failed: "destructive", rejected: "destructive",
 };
 
 const nextSunday = () => {
@@ -152,7 +148,7 @@ const UserPayouts = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-lg">₹{Number(p.amount).toLocaleString("en-IN")}</p>
-                        <Badge variant={statusVariant[p.status]}>{p.status.replace("_", " ")}</Badge>
+                        <PayoutStatusBadge status={p.status} />
                         {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
                       </div>
                       <p className="text-[10px] text-muted-foreground mt-1">
