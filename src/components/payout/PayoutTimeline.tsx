@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Clock, ShieldCheck, Loader2, CheckCircle2, XCircle, Ban, Circle } from "lucide-react";
+import { Clock, ShieldCheck, Loader2, CheckCircle2, XCircle, Ban } from "lucide-react";
 
 type PayoutLike = {
   status: string;

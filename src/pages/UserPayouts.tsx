@@ -13,6 +13,7 @@ import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink, Mess
 type Payout = {
   id: string; amount: number; status: string; week_tag: string;
   transaction_id: string | null; created_at: string; paid_at: string | null;
+  reviewed_at: string | null; processed_at: string | null;
   failure_reason: string | null; receipt_path: string | null; is_auto: boolean;
 };
 
@@ -144,35 +145,40 @@ const UserPayouts = () => {
               : visible.length === 0 ? <p className="text-center py-6 text-muted-foreground">No payouts in this category</p>
               : <div className="space-y-2">
                 {visible.map(p => (
-                  <div key={p.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 border border-border">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-lg">₹{Number(p.amount).toLocaleString("en-IN")}</p>
-                        <PayoutStatusBadge status={p.status} />
-                        {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
+                  <div key={p.id} className="p-3 rounded-lg hover:bg-muted/50 border border-border space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-3">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-bold text-lg">₹{Number(p.amount).toLocaleString("en-IN")}</p>
+                          <PayoutStatusBadge status={p.status} />
+                          {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          Week {p.week_tag} • {new Date(p.created_at).toLocaleDateString("en-IN")}
+                          {p.transaction_id && ` • TXN: ${p.transaction_id}`}
+                        </p>
+                        {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        Week {p.week_tag} • {new Date(p.created_at).toLocaleDateString("en-IN")}
-                        {p.transaction_id && ` • TXN: ${p.transaction_id}`}
-                      </p>
-                      {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
+                      <div className="flex gap-2 flex-wrap">
+                        {p.receipt_path && (
+                          <>
+                            <Button size="sm" variant="outline" onClick={() => openPreview(p)}>
+                              <Eye className="w-3 h-3 mr-1" /> Preview
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
+                              <Download className="w-3 h-3 mr-1" /> Download
+                            </Button>
+                          </>
+                        )}
+                        {p.status === "paid" && (
+                          <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)}>
+                            <MessageCircle className="w-3 h-3 mr-1" /> Share
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
-                      {p.receipt_path && (
-                        <>
-                          <Button size="sm" variant="outline" onClick={() => openPreview(p)}>
-                            <Eye className="w-3 h-3 mr-1" /> Preview
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
-                            <Download className="w-3 h-3 mr-1" /> Download
-                          </Button>
-                        </>
-                      )}
-                      {p.status === "paid" && (
-                        <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)}>
-                          <MessageCircle className="w-3 h-3 mr-1" /> Share
-                        </Button>
-                      )}
+                    <div className="pt-2 border-t border-border">
+                      <PayoutTimeline payout={p} />
                     </div>
                   </div>
                 ))}

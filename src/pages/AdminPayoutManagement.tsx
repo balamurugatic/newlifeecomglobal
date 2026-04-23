@@ -17,6 +17,7 @@ type Payout = {
   is_auto: boolean; transaction_id: string | null; failure_reason: string | null;
   receipt_path: string | null; bank_name: string | null; upi_id: string | null;
   account_number: string | null; created_at: string; paid_at: string | null;
+  reviewed_at: string | null; processed_at: string | null;
 };
 
 const AdminPayoutManagement = () => {
@@ -180,36 +181,41 @@ const AdminPayoutManagement = () => {
                 : filtered(s).length === 0 ? <p className="text-center py-8 text-muted-foreground">No payouts</p>
                 : filtered(s).map(p => (
                   <Card key={p.id}>
-                    <CardContent className="p-4 flex items-center justify-between flex-wrap gap-3">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-semibold">{profiles[p.user_id] ?? "Unknown"}</p>
-                          <PayoutStatusBadge status={p.status} />
-                          {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-center justify-between flex-wrap gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-semibold">{profiles[p.user_id] ?? "Unknown"}</p>
+                            <PayoutStatusBadge status={p.status} />
+                            {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
+                          </div>
+                          <p className="text-[10px] text-muted-foreground">
+                            Week {p.week_tag} • {p.upi_id ? `UPI: ${p.upi_id}` : `${p.bank_name} - ****${p.account_number?.slice(-4)}`}
+                            {p.transaction_id && ` • TXN: ${p.transaction_id}`}
+                          </p>
+                          {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
                         </div>
-                        <p className="text-[10px] text-muted-foreground">
-                          Week {p.week_tag} • {p.upi_id ? `UPI: ${p.upi_id}` : `${p.bank_name} - ****${p.account_number?.slice(-4)}`}
-                          {p.transaction_id && ` • TXN: ${p.transaction_id}`}
-                        </p>
-                        {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
+                        <div className="flex items-center gap-2">
+                          <p className="text-lg font-bold text-primary">₹{Number(p.amount).toLocaleString("en-IN")}</p>
+                          {p.status === "manual_review" && (
+                            <>
+                              <Button size="sm" onClick={() => approveOne(p.id)}><CheckCircle className="w-3 h-3 mr-1" />Approve</Button>
+                              <Button size="sm" variant="destructive" onClick={() => rejectOne(p.id, p)}><XCircle className="w-3 h-3 mr-1" />Reject</Button>
+                            </>
+                          )}
+                          {p.receipt_path && (
+                            <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)} title="Download receipt"><Download className="w-3 h-3" /></Button>
+                          )}
+                          {p.status === "paid" && (
+                            <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)} title="Notify user on WhatsApp">
+                              <MessageCircle className="w-3 h-3" />
+                            </Button>
+                          )}
+                          <Button size="sm" variant="ghost" onClick={() => blockUser(p.user_id)} title="Block user"><Ban className="w-3 h-3" /></Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-lg font-bold text-primary">₹{Number(p.amount).toLocaleString("en-IN")}</p>
-                        {p.status === "manual_review" && (
-                          <>
-                            <Button size="sm" onClick={() => approveOne(p.id)}><CheckCircle className="w-3 h-3 mr-1" />Approve</Button>
-                            <Button size="sm" variant="destructive" onClick={() => rejectOne(p.id, p)}><XCircle className="w-3 h-3 mr-1" />Reject</Button>
-                          </>
-                        )}
-                        {p.receipt_path && (
-                          <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)} title="Download receipt"><Download className="w-3 h-3" /></Button>
-                        )}
-                        {p.status === "paid" && (
-                          <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)} title="Notify user on WhatsApp">
-                            <MessageCircle className="w-3 h-3" />
-                          </Button>
-                        )}
-                        <Button size="sm" variant="ghost" onClick={() => blockUser(p.user_id)} title="Block user"><Ban className="w-3 h-3" /></Button>
+                      <div className="pt-2 border-t border-border">
+                        <PayoutTimeline payout={p} />
                       </div>
                     </CardContent>
                   </Card>
