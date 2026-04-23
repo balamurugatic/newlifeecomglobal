@@ -79,6 +79,8 @@ import UserDocuments from "./pages/UserDocuments";
 import AdminDocuments from "./pages/AdminDocuments";
 import UserPayouts from "./pages/UserPayouts";
 import AdminPayoutManagement from "./pages/AdminPayoutManagement";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -100,6 +102,8 @@ const App = () => (
             <Route path="/leads" element={<LeadLanding />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
