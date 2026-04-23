@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PayoutStatusBadge from "@/components/payout/PayoutStatusBadge";
 import { useToast } from "@/hooks/use-toast";
 import { Wallet, Play, CheckCircle, XCircle, Ban, Download, RefreshCw, Settings, MessageCircle } from "lucide-react";
 
@@ -16,11 +17,6 @@ type Payout = {
   is_auto: boolean; transaction_id: string | null; failure_reason: string | null;
   receipt_path: string | null; bank_name: string | null; upi_id: string | null;
   account_number: string | null; created_at: string; paid_at: string | null;
-};
-
-const statusVariant: Record<string, any> = {
-  pending: "secondary", manual_review: "secondary", processing: "default",
-  paid: "default", failed: "destructive", rejected: "destructive",
 };
 
 const AdminPayoutManagement = () => {
