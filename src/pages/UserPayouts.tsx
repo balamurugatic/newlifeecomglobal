@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink, MessageCircle } from "lucide-react";
 
 type Payout = {
@@ -35,6 +36,7 @@ const UserPayouts = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewPayout, setPreviewPayout] = useState<Payout | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [filter, setFilter] = useState<string>("all");
 
   useEffect(() => {
     if (!user) return;
@@ -124,11 +126,28 @@ const UserPayouts = () => {
 
         <Card>
           <CardContent className="p-4">
-            <h2 className="font-display font-bold mb-3">Payout History</h2>
-            {loading ? <p className="text-center py-6 text-muted-foreground">Loading...</p>
-              : payouts.length === 0 ? <p className="text-center py-6 text-muted-foreground">No payouts yet</p>
+            <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
+              <h2 className="font-display font-bold">Payout History</h2>
+              <Tabs value={filter} onValueChange={setFilter}>
+                <TabsList className="h-auto flex-wrap">
+                  <TabsTrigger value="all" className="text-xs">All ({payouts.length})</TabsTrigger>
+                  <TabsTrigger value="eligible" className="text-xs">Eligible ({payouts.filter(p => p.status === "pending").length})</TabsTrigger>
+                  <TabsTrigger value="manual_review" className="text-xs">Pending Approval ({payouts.filter(p => p.status === "manual_review").length})</TabsTrigger>
+                  <TabsTrigger value="paid" className="text-xs">Paid ({payouts.filter(p => p.status === "paid").length})</TabsTrigger>
+                  <TabsTrigger value="failed" className="text-xs">Failed ({payouts.filter(p => p.status === "failed").length})</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            {(() => {
+              const visible = payouts.filter(p =>
+                filter === "all" ? true :
+                filter === "eligible" ? p.status === "pending" :
+                p.status === filter
+              );
+              return loading ? <p className="text-center py-6 text-muted-foreground">Loading...</p>
+              : visible.length === 0 ? <p className="text-center py-6 text-muted-foreground">No payouts in this category</p>
               : <div className="space-y-2">
-                {payouts.map(p => (
+                {visible.map(p => (
                   <div key={p.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 border border-border">
                     <div>
                       <div className="flex items-center gap-2">

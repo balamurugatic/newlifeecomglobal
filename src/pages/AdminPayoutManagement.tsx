@@ -169,14 +169,16 @@ const AdminPayoutManagement = () => {
         )}
 
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value="manual_review">Manual Review ({pendingReview})</TabsTrigger>
-            <TabsTrigger value="processing">Processing</TabsTrigger>
-            <TabsTrigger value="paid">Paid</TabsTrigger>
-            <TabsTrigger value="failed">Failed</TabsTrigger>
-            <TabsTrigger value="all">All</TabsTrigger>
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="manual_review">Pending Approval ({pendingReview})</TabsTrigger>
+            <TabsTrigger value="pending">Eligible ({payouts.filter(p => p.status === "pending").length})</TabsTrigger>
+            <TabsTrigger value="processing">Processing ({payouts.filter(p => p.status === "processing").length})</TabsTrigger>
+            <TabsTrigger value="paid">Paid ({payouts.filter(p => p.status === "paid").length})</TabsTrigger>
+            <TabsTrigger value="failed">Failed ({payouts.filter(p => p.status === "failed").length})</TabsTrigger>
+            <TabsTrigger value="rejected">Rejected ({payouts.filter(p => p.status === "rejected").length})</TabsTrigger>
+            <TabsTrigger value="all">All ({payouts.length})</TabsTrigger>
           </TabsList>
-          {["manual_review", "processing", "paid", "failed", "all"].map(s => (
+          {["manual_review", "pending", "processing", "paid", "failed", "rejected", "all"].map(s => (
             <TabsContent key={s} value={s} className="space-y-2 mt-3">
               {loading ? <p className="text-center py-8 text-muted-foreground">Loading...</p>
                 : filtered(s).length === 0 ? <p className="text-center py-8 text-muted-foreground">No payouts</p>
