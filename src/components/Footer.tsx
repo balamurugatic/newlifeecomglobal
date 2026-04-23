@@ -60,6 +60,8 @@ const Footer = () => (
             { label: "Contact Us", href: "/#contact" },
             { label: "Sign In", href: "/login" },
             { label: "Sign Up", href: "/login?tab=signup" },
+            { label: "Terms & Conditions", href: "/terms" },
+            { label: "Privacy Policy", href: "/privacy" },
           ].map(link => (
             <Link key={link.label} to={link.href} className="block text-sm text-white/60 hover:text-accent transition-colors">
               {link.label}

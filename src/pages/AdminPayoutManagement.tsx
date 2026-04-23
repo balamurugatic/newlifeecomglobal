@@ -9,13 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Wallet, Play, CheckCircle, XCircle, Ban, Download, RefreshCw, Settings } from "lucide-react";
+import { Wallet, Play, CheckCircle, XCircle, Ban, Download, RefreshCw, Settings, MessageCircle } from "lucide-react";
 
 type Payout = {
   id: string; user_id: string; amount: number; status: string; week_tag: string;
   is_auto: boolean; transaction_id: string | null; failure_reason: string | null;
   receipt_path: string | null; bank_name: string | null; upi_id: string | null;
-  account_number: string | null; created_at: string;
+  account_number: string | null; created_at: string; paid_at: string | null;
 };
 
 const statusVariant: Record<string, any> = {
@@ -33,19 +33,42 @@ const AdminPayoutManagement = () => {
   const [settings, setSettings] = useState<any>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
+  const [mobiles, setMobiles] = useState<Record<string, string>>({});
+
   const fetchAll = async () => {
     setLoading(true);
     const [{ data: p }, { data: pr }, { data: s }] = await Promise.all([
       supabase.from("payout_requests").select("*").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("user_id, full_name"),
+      supabase.from("profiles").select("user_id, full_name, mobile"),
       supabase.from("payout_settings").select("*").limit(1).maybeSingle(),
     ]);
     setPayouts(p || []);
     const m: Record<string, string> = {};
-    (pr || []).forEach(p => { m[p.user_id] = p.full_name; });
+    const mob: Record<string, string> = {};
+    (pr || []).forEach(p => { m[p.user_id] = p.full_name; if (p.mobile) mob[p.user_id] = p.mobile; });
     setProfiles(m);
+    setMobiles(mob);
     setSettings(s);
     setLoading(false);
+  };
+
+  const shareWhatsApp = async (p: Payout) => {
+    const name = profiles[p.user_id] ?? "Distributor";
+    const mobile = mobiles[p.user_id]?.replace(/\D/g, "");
+    let receiptLink = "";
+    if (p.receipt_path) {
+      const { data } = await supabase.storage.from("payout-receipts").createSignedUrl(p.receipt_path, 60 * 60 * 24 * 7);
+      receiptLink = data?.signedUrl ?? "";
+    }
+    const msg =
+      `Hi ${name},\n\n` +
+      `₹${Number(p.amount).toLocaleString("en-IN")} credited successfully.\n` +
+      `Txn ID: ${p.transaction_id ?? "—"}\n` +
+      `Date: ${new Date(p.paid_at ?? p.created_at).toLocaleDateString("en-IN")}\n` +
+      (receiptLink ? `Download receipt: ${receiptLink}\n\n` : `\n`) +
+      `- NewLife Team`;
+    const target = mobile ? (mobile.startsWith("91") ? mobile : `91${mobile}`) : "";
+    window.open(`https://wa.me/${target}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
   useEffect(() => { fetchAll(); }, []);
@@ -181,7 +204,12 @@ const AdminPayoutManagement = () => {
                           </>
                         )}
                         {p.receipt_path && (
-                          <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}><Download className="w-3 h-3" /></Button>
+                          <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)} title="Download receipt"><Download className="w-3 h-3" /></Button>
+                        )}
+                        {p.status === "paid" && (
+                          <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)} title="Notify user on WhatsApp">
+                            <MessageCircle className="w-3 h-3" />
+                          </Button>
                         )}
                         <Button size="sm" variant="ghost" onClick={() => blockUser(p.user_id)} title="Block user"><Ban className="w-3 h-3" /></Button>
                       </div>

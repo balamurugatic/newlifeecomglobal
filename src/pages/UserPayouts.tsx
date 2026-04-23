@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink } from "lucide-react";
+import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink, MessageCircle } from "lucide-react";
 
 type Payout = {
   id: string; amount: number; status: string; week_tag: string;
@@ -74,6 +74,22 @@ const UserPayouts = () => {
     if (data?.signedUrl) window.open(data.signedUrl, "_blank");
   };
 
+  const shareWhatsApp = async (p: Payout) => {
+    let receiptLink = "";
+    if (p.receipt_path) {
+      const { data } = await supabase.storage.from("payout-receipts").createSignedUrl(p.receipt_path, 60 * 60 * 24 * 7);
+      receiptLink = data?.signedUrl ?? "";
+    }
+    const msg =
+      `Hi,\n\n` +
+      `₹${Number(p.amount).toLocaleString("en-IN")} credited successfully to my account.\n` +
+      `Txn ID: ${p.transaction_id ?? "—"}\n` +
+      `Date: ${new Date(p.paid_at ?? p.created_at).toLocaleDateString("en-IN")}\n` +
+      (receiptLink ? `Receipt: ${receiptLink}\n\n` : `\n`) +
+      `- NewLife Team`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
   return (
     <UserDashboardLayout>
       <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
@@ -126,16 +142,23 @@ const UserPayouts = () => {
                       </p>
                       {p.failure_reason && <p className="text-[10px] text-destructive">{p.failure_reason}</p>}
                     </div>
-                    {p.receipt_path && (
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" onClick={() => openPreview(p)}>
-                          <Eye className="w-3 h-3 mr-1" /> Preview
+                    <div className="flex gap-2 flex-wrap">
+                      {p.receipt_path && (
+                        <>
+                          <Button size="sm" variant="outline" onClick={() => openPreview(p)}>
+                            <Eye className="w-3 h-3 mr-1" /> Preview
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
+                            <Download className="w-3 h-3 mr-1" /> Download
+                          </Button>
+                        </>
+                      )}
+                      {p.status === "paid" && (
+                        <Button size="sm" variant="outline" className="text-green-700 border-green-500/40 hover:bg-green-500/10" onClick={() => shareWhatsApp(p)}>
+                          <MessageCircle className="w-3 h-3 mr-1" /> Share
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => downloadReceipt(p.receipt_path!)}>
-                          <Download className="w-3 h-3 mr-1" /> Download
-                        </Button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>}
