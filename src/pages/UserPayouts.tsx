@@ -148,7 +148,7 @@ const UserPayouts = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-lg">₹{Number(p.amount).toLocaleString("en-IN")}</p>
-                        <Badge variant={statusVariant[p.status]}>{p.status.replace("_", " ")}</Badge>
+                        <PayoutStatusBadge status={p.status} />
                         {p.is_auto && <Badge variant="outline" className="text-[9px]">AUTO</Badge>}
                       </div>
                       <p className="text-[10px] text-muted-foreground mt-1">
