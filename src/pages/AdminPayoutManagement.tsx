@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PayoutStatusBadge from "@/components/payout/PayoutStatusBadge";
+import PayoutTimeline from "@/components/payout/PayoutTimeline";
 import { useToast } from "@/hooks/use-toast";
 import { Wallet, Play, CheckCircle, XCircle, Ban, Download, RefreshCw, Settings, MessageCircle } from "lucide-react";
 

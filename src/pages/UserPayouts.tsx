@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PayoutStatusBadge from "@/components/payout/PayoutStatusBadge";
+import PayoutTimeline from "@/components/payout/PayoutTimeline";
 import { Wallet, Calendar, Download, IndianRupee, Clock, Eye, ExternalLink, MessageCircle } from "lucide-react";
 
 type Payout = {
