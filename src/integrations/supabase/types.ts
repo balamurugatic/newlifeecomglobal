@@ -208,6 +208,39 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_quotes: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          language: string
+          quote_text: string
+          sort_order: number
+          tag: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          quote_text: string
+          sort_order?: number
+          tag?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          quote_text?: string
+          sort_order?: number
+          tag?: string
+        }
+        Relationships: []
+      }
       distributor_leads: {
         Row: {
           city: string | null
@@ -435,6 +468,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      festival_greetings: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          cta_link: string | null
+          cta_text: string | null
+          end_date: string
+          greeting_message: string
+          greeting_title: string
+          id: string
+          name: string
+          start_date: string
+          theme: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          cta_link?: string | null
+          cta_text?: string | null
+          end_date: string
+          greeting_message: string
+          greeting_title: string
+          id?: string
+          name: string
+          start_date: string
+          theme?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          cta_link?: string | null
+          cta_text?: string | null
+          end_date?: string
+          greeting_message?: string
+          greeting_title?: string
+          id?: string
+          name?: string
+          start_date?: string
+          theme?: string
+        }
+        Relationships: []
       }
       follow_ups: {
         Row: {
