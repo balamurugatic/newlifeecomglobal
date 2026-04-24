@@ -17,6 +17,9 @@ import prodProtein from "@/assets/prod-protein-powder.jpg";
 import prodAntiPain from "@/assets/prod-anti-pain.jpg";
 import prodSpirulina from "@/assets/prod-spirulina.jpg";
 import prodTulasi from "@/assets/prod-panch-tulasi.jpg";
+import prodSaree from "@/assets/prod-saree.jpg";
+import prodKurti from "@/assets/prod-kurti.jpg";
+import prodMensTshirt from "@/assets/prod-mens-tshirt.jpg";
 
 const fallbackImages: Record<string, string> = {
   "Bhringaraj Hair Oil": prodBhringraj,
@@ -29,6 +32,9 @@ const fallbackImages: Record<string, string> = {
   "Anti Pain Oil": prodAntiPain,
   "Organic Spirulina": prodSpirulina,
   "Panch Tulasi Drops": prodTulasi,
+  "Designer Silk Saree": prodSaree,
+  "Embroidered Kurti": prodKurti,
+  "Men's Cotton T-Shirt": prodMensTshirt,
 };
 
 const staticProducts = [
@@ -42,12 +48,15 @@ const staticProducts = [
   { name: "Anti Pain Oil", price: 349, mrp: 449, discount_price: 349, description: "Joint pain relief, Blood circulation, Daily massage", category: "Health Care", image_url: null },
   { name: "Organic Spirulina", price: 799, mrp: 999, discount_price: 799, description: "Natural nutrients, Immunity support, Body detox", category: "Health Care", image_url: null },
   { name: "Panch Tulasi Drops", price: 249, mrp: 349, discount_price: 249, description: "Respiratory health, Immunity booster, Herbal drops", category: "Health Care", image_url: null },
+  { name: "Designer Silk Saree", price: 1999, mrp: 2999, discount_price: 1999, description: "Premium silk fabric, Elegant traditional design, Perfect for festive occasions", category: "Garments", image_url: null },
+  { name: "Embroidered Kurti", price: 899, mrp: 1299, discount_price: 899, description: "Soft breathable cotton, Beautiful floral embroidery, Comfortable everyday wear", category: "Garments", image_url: null },
+  { name: "Men's Cotton T-Shirt", price: 499, mrp: 699, discount_price: 499, description: "100% pure cotton, Modern regular fit, Soft & skin-friendly", category: "Garments", image_url: null },
 ];
 
 const ProductCatalogue = () => {
   const [active, setActive] = useState("All");
   const [products, setProducts] = useState<any[]>(staticProducts);
-  const [categories, setCategories] = useState<string[]>(["All", "Health Care", "Personal Care", "Daily Use"]);
+  const [categories, setCategories] = useState<string[]>(["All", "Health Care", "Personal Care", "Garments", "Daily Use"]);
 
   useEffect(() => {
     const load = async () => {
