@@ -9,9 +9,9 @@ import logo from "@/assets/logo.png";
 // Fallback static images mapped by product name
 import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
 import prodFaceSerum from "@/assets/prod-face-serum.jpg";
-import prodAloeVera from "@/assets/prod-aloe-vera.png";
+import prodAloeVera from "@/assets/prod-aloe-vera.jpg";
 import prodShampoo from "@/assets/prod-shampoo.jpg";
-import prodBodyLotion from "@/assets/prod-body-lotion.png";
+import prodBodyLotion from "@/assets/prod-body-lotion.jpg";
 import prodAmritBoost from "@/assets/prod-amrit-boost.jpg";
 import prodProtein from "@/assets/prod-protein-powder.jpg";
 import prodAntiPain from "@/assets/prod-anti-pain.jpg";
