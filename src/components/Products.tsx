@@ -12,6 +12,9 @@ import prodProtein from "@/assets/prod-protein-powder.jpg";
 import prodAntiPain from "@/assets/prod-anti-pain.jpg";
 import prodSpirulina from "@/assets/prod-spirulina.jpg";
 import prodTulasi from "@/assets/prod-panch-tulasi.jpg";
+import prodSaree from "@/assets/prod-saree.jpg";
+import prodKurti from "@/assets/prod-kurti.jpg";
+import prodMensTshirt from "@/assets/prod-mens-tshirt.jpg";
 
 const products = [
   { name: "Bhringaraj Hair Oil", benefits: ["Strengthens hair roots", "Helps reduce hair fall", "Promotes healthy & shiny hair"], category: "Personal Care", img: prodBhringraj },
@@ -24,6 +27,9 @@ const products = [
   { name: "Anti Pain Oil", benefits: ["Helps relieve joint & muscle pain", "Improves blood circulation", "Suitable for daily massage"], category: "Health Care", img: prodAntiPain },
   { name: "Organic Spirulina Capsule", benefits: ["Rich in natural nutrients", "Supports immunity & vitality", "Helps detox the body"], category: "Health Care", img: prodSpirulina },
   { name: "Panch Tulasi Drops", benefits: ["Supports respiratory health", "Helps boost natural immunity", "Easy-to-use herbal drops"], category: "Health Care", img: prodTulasi },
+  { name: "Designer Silk Saree", benefits: ["Premium silk fabric", "Elegant traditional design", "Perfect for festive occasions"], category: "Garments", img: prodSaree },
+  { name: "Embroidered Kurti", benefits: ["Soft breathable cotton", "Beautiful floral embroidery", "Comfortable everyday wear"], category: "Garments", img: prodKurti },
+  { name: "Men's Cotton T-Shirt", benefits: ["100% pure cotton", "Modern regular fit", "Soft & skin-friendly"], category: "Garments", img: prodMensTshirt },
 ];
 
 const Products = () => {
