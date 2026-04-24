@@ -216,8 +216,10 @@ export type Database = {
           id: string
           language: string
           quote_text: string
+          quote_text_ta: string | null
           sort_order: number
           tag: string
+          tag_ta: string | null
         }
         Insert: {
           active?: boolean
@@ -226,8 +228,10 @@ export type Database = {
           id?: string
           language?: string
           quote_text: string
+          quote_text_ta?: string | null
           sort_order?: number
           tag?: string
+          tag_ta?: string | null
         }
         Update: {
           active?: boolean
@@ -236,8 +240,10 @@ export type Database = {
           id?: string
           language?: string
           quote_text?: string
+          quote_text_ta?: string | null
           sort_order?: number
           tag?: string
+          tag_ta?: string | null
         }
         Relationships: []
       }
@@ -472,13 +478,18 @@ export type Database = {
       festival_greetings: {
         Row: {
           active: boolean
+          countdown_days: number
           created_at: string
           created_by: string | null
           cta_link: string | null
           cta_text: string | null
+          cta_text_ta: string | null
           end_date: string
           greeting_message: string
+          greeting_message_ta: string | null
           greeting_title: string
+          greeting_title_ta: string | null
+          icon: string | null
           id: string
           name: string
           start_date: string
@@ -486,13 +497,18 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          countdown_days?: number
           created_at?: string
           created_by?: string | null
           cta_link?: string | null
           cta_text?: string | null
+          cta_text_ta?: string | null
           end_date: string
           greeting_message: string
+          greeting_message_ta?: string | null
           greeting_title: string
+          greeting_title_ta?: string | null
+          icon?: string | null
           id?: string
           name: string
           start_date: string
@@ -500,13 +516,18 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          countdown_days?: number
           created_at?: string
           created_by?: string | null
           cta_link?: string | null
           cta_text?: string | null
+          cta_text_ta?: string | null
           end_date?: string
           greeting_message?: string
+          greeting_message_ta?: string | null
           greeting_title?: string
+          greeting_title_ta?: string | null
+          icon?: string | null
           id?: string
           name?: string
           start_date?: string
@@ -1231,6 +1252,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      popup_analytics: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          language: string | null
+          popup_id: string | null
+          popup_type: string
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          language?: string | null
+          popup_id?: string | null
+          popup_type: string
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          language?: string | null
+          popup_id?: string | null
+          popup_type?: string
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       product_categories: {
         Row: {
