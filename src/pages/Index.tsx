@@ -13,6 +13,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import TrainingGallery from "@/components/TrainingGallery";
 import TestimonialVideos from "@/components/TestimonialVideos";
+import DailyPopup from "@/components/popups/DailyPopup";
 
 interface SectionConfig {
   section: string;
@@ -64,6 +65,7 @@ const Index = () => {
       {isVisible("certificates") && <Certificates />}
       {isVisible("contact") && <Contact />}
       <Footer />
+      <DailyPopup />
     </div>
   );
 };

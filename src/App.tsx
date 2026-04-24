@@ -79,6 +79,7 @@ import UserDocuments from "./pages/UserDocuments";
 import AdminDocuments from "./pages/AdminDocuments";
 import UserPayouts from "./pages/UserPayouts";
 import AdminPayoutManagement from "./pages/AdminPayoutManagement";
+import AdminPopups from "./pages/AdminPopups";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
@@ -145,6 +146,7 @@ const App = () => (
             <Route path="/admin/epins/logs" element={<AdminEpinLogs />} />
             <Route path="/admin/training" element={<AdminTraining />} />
             <Route path="/admin/documents" element={<AdminDocuments />} />
+            <Route path="/admin/popups" element={<AdminPopups />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />

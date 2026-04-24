@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
   Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
-  Building2, Send, History, ShieldCheck, Landmark, GraduationCap
+  Building2, Send, History, ShieldCheck, Landmark, GraduationCap, Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -31,6 +31,7 @@ const navItems = [
   { label: "Gallery", icon: Image, href: "/admin/cms/gallery" },
   { label: "Testimonials", icon: Video, href: "/admin/cms/testimonials" },
   { label: "Media", icon: FolderOpen, href: "/admin/cms/media" },
+  { label: "Daily Popups", icon: Sparkles, href: "/admin/popups" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
