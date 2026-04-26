@@ -8,7 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import { useToast } from "@/hooks/use-toast";
-import { User, Phone, Mail, Save, Lock, Upload } from "lucide-react";
+import { User, Phone, Mail, Save, Lock, Upload, Languages } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const UserProfile = () => {
   const { user } = useAuth();
@@ -20,6 +21,8 @@ const UserProfile = () => {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [pwd, setPwd] = useState({ new: "", confirm: "" });
   const [pwdSaving, setPwdSaving] = useState(false);
+  const [popupLang, setPopupLang] = useState<"en" | "ta" | "both">("both");
+  const [langSaving, setLangSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -32,7 +35,22 @@ const UserProfile = () => {
         photo_url: (data as any).photo_url || "",
       });
     });
+    supabase.from("user_settings" as any).select("popup_language").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+      if ((data as any)?.popup_language) setPopupLang((data as any).popup_language);
+    });
   }, [user]);
+
+  const savePopupLang = async (val: "en" | "ta" | "both") => {
+    if (!user) return;
+    setPopupLang(val);
+    setLangSaving(true);
+    const { error } = await supabase
+      .from("user_settings" as any)
+      .upsert({ user_id: user.id, popup_language: val } as any, { onConflict: "user_id" });
+    setLangSaving(false);
+    if (error) toast({ title: "Error saving preference", description: error.message, variant: "destructive" });
+    else toast({ title: "Popup language preference saved" });
+  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -159,6 +177,34 @@ const UserProfile = () => {
             <Button onClick={handlePassword} disabled={pwdSaving || !pwd.new} variant="outline" className="rounded-xl">
               {pwdSaving ? "Updating..." : "Update Password"}
             </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Languages className="w-5 h-5 text-primary" /> Sign-In Quote Popup Language
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Choose which language(s) the motivational quote shown after sign-in should display in.
+            </p>
+            <RadioGroup value={popupLang} onValueChange={(v) => savePopupLang(v as any)} className="grid sm:grid-cols-3 gap-3">
+              <label className="flex items-center gap-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
+                <RadioGroupItem value="en" id="lang-en" />
+                <span className="text-sm">English only</span>
+              </label>
+              <label className="flex items-center gap-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
+                <RadioGroupItem value="ta" id="lang-ta" />
+                <span className="text-sm">தமிழ் மட்டும்</span>
+              </label>
+              <label className="flex items-center gap-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
+                <RadioGroupItem value="both" id="lang-both" />
+                <span className="text-sm">Both / இரண்டும்</span>
+              </label>
+            </RadioGroup>
+            {langSaving && <p className="text-xs text-muted-foreground">Saving…</p>}
           </CardContent>
         </Card>
       </div>
