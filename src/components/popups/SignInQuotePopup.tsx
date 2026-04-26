@@ -11,7 +11,7 @@ interface Quote {
   tag_ta: string | null;
 }
 
-const SESSION_KEY = "newlife_signin_quote_shown";
+const STORAGE_KEY = "newlife_signin_quote_shown";
 
 const SignInQuotePopup = () => {
   const [open, setOpen] = useState(false);
@@ -19,18 +19,33 @@ const SignInQuotePopup = () => {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [userName, setUserName] = useState("");
 
+  // Cross-tab sync: if another tab marks the popup as shown, close it here too
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      // Another tab dismissed/shown — close locally
+      if (e.newValue) {
+        setAnimate(false);
+        setTimeout(() => setOpen(false), 300);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      // Clear flag on sign-out so next sign-in shows the popup again
+      // Clear flag on sign-out so next sign-in shows the popup again (broadcasts to other tabs)
       if (event === "SIGNED_OUT") {
-        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(STORAGE_KEY);
         return;
       }
       // Only react to a real sign-in — ignore INITIAL_SESSION, TOKEN_REFRESHED, USER_UPDATED, etc.
       if (event !== "SIGNED_IN" || !session?.user) return;
-      // Show only once per sign-in (persists across refreshes via sessionStorage)
-      if (sessionStorage.getItem(SESSION_KEY) === session.user.id) return;
-      sessionStorage.setItem(SESSION_KEY, session.user.id);
+      // Suppress across refreshes AND across tabs via localStorage, scoped to user id
+      if (localStorage.getItem(STORAGE_KEY) === session.user.id) return;
+      // Mark immediately so other tabs receiving the same SIGNED_IN won't also open it
+      localStorage.setItem(STORAGE_KEY, session.user.id);
 
       // Fetch name
       const { data: prof } = await supabase
