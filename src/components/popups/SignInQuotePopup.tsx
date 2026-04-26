@@ -13,7 +13,6 @@ interface Quote {
 
 const STORAGE_PREFIX = "newlife_signin_quote_shown:";
 const keyFor = (userId: string) => `${STORAGE_PREFIX}${userId}`;
-const STORAGE_KEY = STORAGE_PREFIX; // legacy/compat for cross-tab listener match
 
 const SignInQuotePopup = () => {
   const [open, setOpen] = useState(false);
