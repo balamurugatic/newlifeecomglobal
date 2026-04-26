@@ -184,6 +184,8 @@ const DailyPopup = () => {
   }, [open]); // eslint-disable-line
 
   const handleClose = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem(STORAGE_KEY, today);
     setAnimate(false);
     setTimeout(() => setOpen(false), 300);
   };
