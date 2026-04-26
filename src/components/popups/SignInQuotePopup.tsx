@@ -14,11 +14,14 @@ interface Quote {
 const STORAGE_PREFIX = "newlife_signin_quote_shown:";
 const keyFor = (userId: string) => `${STORAGE_PREFIX}${userId}`;
 
+type LangPref = "en" | "ta" | "both";
+
 const SignInQuotePopup = () => {
   const [open, setOpen] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [userName, setUserName] = useState("");
+  const [langPref, setLangPref] = useState<LangPref>("both");
 
   // Cross-tab sync: if another tab marks ANY user's popup as shown, close it here too
   useEffect(() => {
@@ -52,13 +55,14 @@ const SignInQuotePopup = () => {
       // Mark immediately so other tabs receiving the same SIGNED_IN won't also open it
       localStorage.setItem(userKey, new Date().toISOString());
 
-      // Fetch name
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
+      // Fetch name + language preference in parallel
+      const [{ data: prof }, { data: settings }] = await Promise.all([
+        supabase.from("profiles").select("full_name").eq("user_id", session.user.id).maybeSingle(),
+        supabase.from("user_settings" as any).select("popup_language").eq("user_id", session.user.id).maybeSingle(),
+      ]);
       if (prof?.full_name) setUserName(prof.full_name.split(" ")[0]);
+      const pref = ((settings as any)?.popup_language as LangPref) || "both";
+      setLangPref(pref);
 
       // Fetch random active quote
       const { data: quotes } = await supabase
@@ -114,31 +118,41 @@ const SignInQuotePopup = () => {
           <div className="relative z-[1] text-center pt-4">
             {userName && (
               <div className="text-white/95 text-sm font-medium mb-2">
-                Welcome back, {userName} 👋 · மீண்டும் வரவேற்கிறோம்
+                {langPref === "ta"
+                  ? `மீண்டும் வரவேற்கிறோம், ${userName} 👋`
+                  : langPref === "en"
+                  ? `Welcome back, ${userName} 👋`
+                  : `Welcome back, ${userName} 👋 · மீண்டும் வரவேற்கிறோம்`}
               </div>
             )}
 
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-md mb-4 text-white border border-white/30">
               <Sparkles className="w-4 h-4" />
               <span className="text-xs font-semibold tracking-wider uppercase">
-                Stay Positive · நேர்மறையாக இருங்கள்
+                {langPref === "ta"
+                  ? "நேர்மறையாக இருங்கள்"
+                  : langPref === "en"
+                  ? "Stay Positive"
+                  : "Stay Positive · நேர்மறையாக இருங்கள்"}
               </span>
             </div>
 
             <div className="text-5xl mb-4 drop-shadow-lg">✨</div>
 
             {/* English quote */}
-            <p
-              className="text-xl font-bold leading-snug mb-3 text-white drop-shadow"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              "{quote.quote_text}"
-            </p>
+            {(langPref === "en" || langPref === "both") && (
+              <p
+                className="text-xl font-bold leading-snug mb-3 text-white drop-shadow"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                "{quote.quote_text}"
+              </p>
+            )}
 
             {/* Tamil quote */}
-            {quote.quote_text_ta && (
+            {(langPref === "ta" || langPref === "both") && quote.quote_text_ta && (
               <>
-                <div className="my-3 h-px bg-white/30" />
+                {langPref === "both" && <div className="my-3 h-px bg-white/30" />}
                 <p
                   className="text-xl font-bold leading-snug mb-4 text-white/95 drop-shadow"
                   style={{ fontFamily: "var(--font-display)" }}
@@ -153,7 +167,11 @@ const SignInQuotePopup = () => {
               size="lg"
               className="bg-white text-foreground hover:bg-white/95 font-semibold rounded-full px-7 shadow-xl hover:shadow-2xl transition-all hover:scale-105 mt-2"
             >
-              Start Your Growth Today · இன்றே தொடங்குங்கள்
+              {langPref === "ta"
+                ? "இன்றே தொடங்குங்கள்"
+                : langPref === "en"
+                ? "Start Your Growth Today"
+                : "Start Your Growth Today · இன்றே தொடங்குங்கள்"}
             </Button>
 
             <div className="mt-6 pt-5 border-t border-white/25 text-white">
