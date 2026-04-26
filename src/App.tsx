@@ -83,6 +83,7 @@ import AdminPopups from "./pages/AdminPopups";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
+import SignInQuotePopup from "@/components/popups/SignInQuotePopup";
 
 const queryClient = new QueryClient();
 
@@ -92,6 +93,7 @@ const App = () => (
       <AuthProvider>
         <Toaster />
         <Sonner />
+        <SignInQuotePopup />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
