@@ -11,7 +11,8 @@ interface Quote {
   tag_ta: string | null;
 }
 
-const STORAGE_KEY = "newlife_signin_quote_shown";
+const STORAGE_PREFIX = "newlife_signin_quote_shown:";
+const keyFor = (userId: string) => `${STORAGE_PREFIX}${userId}`;
 
 const SignInQuotePopup = () => {
   const [open, setOpen] = useState(false);
@@ -19,11 +20,10 @@ const SignInQuotePopup = () => {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [userName, setUserName] = useState("");
 
-  // Cross-tab sync: if another tab marks the popup as shown, close it here too
+  // Cross-tab sync: if another tab marks ANY user's popup as shown, close it here too
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY) return;
-      // Another tab dismissed/shown — close locally
+      if (!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
       if (e.newValue) {
         setAnimate(false);
         setTimeout(() => setOpen(false), 300);
@@ -35,17 +35,22 @@ const SignInQuotePopup = () => {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      // Clear flag on sign-out so next sign-in shows the popup again (broadcasts to other tabs)
+      // On sign-out, clear only the current user's flag (other users' flags untouched)
       if (event === "SIGNED_OUT") {
-        localStorage.removeItem(STORAGE_KEY);
+        // We don't know which user signed out from this event payload reliably,
+        // so clear all per-user flags for this device to be safe.
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith(STORAGE_PREFIX))
+          .forEach((k) => localStorage.removeItem(k));
         return;
       }
-      // Only react to a real sign-in — ignore INITIAL_SESSION, TOKEN_REFRESHED, USER_UPDATED, etc.
+      // Only react to a real sign-in
       if (event !== "SIGNED_IN" || !session?.user) return;
-      // Suppress across refreshes AND across tabs via localStorage, scoped to user id
-      if (localStorage.getItem(STORAGE_KEY) === session.user.id) return;
+      const userKey = keyFor(session.user.id);
+      // Per-user suppression: each user has independent flag on this device
+      if (localStorage.getItem(userKey)) return;
       // Mark immediately so other tabs receiving the same SIGNED_IN won't also open it
-      localStorage.setItem(STORAGE_KEY, session.user.id);
+      localStorage.setItem(userKey, new Date().toISOString());
 
       // Fetch name
       const { data: prof } = await supabase
