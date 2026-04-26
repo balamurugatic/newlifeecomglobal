@@ -21,8 +21,14 @@ const SignInQuotePopup = () => {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // Clear flag on sign-out so next sign-in shows the popup again
+      if (event === "SIGNED_OUT") {
+        sessionStorage.removeItem(SESSION_KEY);
+        return;
+      }
+      // Only react to a real sign-in — ignore INITIAL_SESSION, TOKEN_REFRESHED, USER_UPDATED, etc.
       if (event !== "SIGNED_IN" || !session?.user) return;
-      // Show only once per browser session per signin
+      // Show only once per sign-in (persists across refreshes via sessionStorage)
       if (sessionStorage.getItem(SESSION_KEY) === session.user.id) return;
       sessionStorage.setItem(SESSION_KEY, session.user.id);
 
