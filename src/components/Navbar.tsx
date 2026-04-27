@@ -55,13 +55,6 @@ const Navbar = () => {
 
         {/* Desktop actions */}
         <div className="hidden lg:flex items-center gap-2">
-          {isAdmin && (
-            <Link to="/admin">
-              <Button size="sm" variant="ghost" className="rounded-full text-sm font-medium text-muted-foreground hover:text-primary">
-                <ShieldCheck className="w-4 h-4 mr-1" /> Admin
-              </Button>
-            </Link>
-          )}
           {user ? (
             <div className="flex items-center gap-2">
               <Link to="/dashboard">
@@ -120,11 +113,6 @@ const Navbar = () => {
             )
           )}
           <div className="border-t border-border pt-3 space-y-2">
-            {isAdmin && (
-              <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 px-3 text-sm font-medium text-muted-foreground hover:text-primary">
-                <ShieldCheck className="w-4 h-4" /> Admin Panel
-              </Link>
-            )}
             {user ? (
               <>
                 <Link to="/dashboard" onClick={() => setOpen(false)}>
