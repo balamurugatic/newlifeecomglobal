@@ -41,6 +41,89 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_package_items: {
+        Row: {
+          created_at: string
+          hsn_code: string | null
+          id: string
+          line_total: number
+          package_id: string
+          product_name: string
+          quantity: number
+          sort_order: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          hsn_code?: string | null
+          id?: string
+          line_total?: number
+          package_id: string
+          product_name: string
+          quantity?: number
+          sort_order?: number
+          unit_price?: number
+        }
+        Update: {
+          created_at?: string
+          hsn_code?: string | null
+          id?: string
+          line_total?: number
+          package_id?: string
+          product_name?: string
+          quantity?: number
+          sort_order?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_package_items_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "billing_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          description: string | null
+          gst_percent: number
+          id: string
+          name: string
+          sort_order: number
+          target_total: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          gst_percent?: number
+          id?: string
+          name: string
+          sort_order?: number
+          target_total?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          gst_percent?: number
+          id?: string
+          name?: string
+          sort_order?: number
+          target_total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       company_settings: {
         Row: {
           admin_number: string

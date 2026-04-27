@@ -80,6 +80,7 @@ import AdminDocuments from "./pages/AdminDocuments";
 import UserPayouts from "./pages/UserPayouts";
 import AdminPayoutManagement from "./pages/AdminPayoutManagement";
 import AdminPopups from "./pages/AdminPopups";
+import AdminPackages from "./pages/AdminPackages";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
@@ -149,6 +150,7 @@ const App = () => (
             <Route path="/admin/training" element={<AdminTraining />} />
             <Route path="/admin/documents" element={<AdminDocuments />} />
             <Route path="/admin/popups" element={<AdminPopups />} />
+            <Route path="/admin/packages" element={<AdminPackages />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
