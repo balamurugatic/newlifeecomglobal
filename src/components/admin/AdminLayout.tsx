@@ -93,7 +93,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <ArrowLeft className="w-4 h-4" /> View Website
           </Link>
           <button
-            onClick={() => { signOut(); navigate("/"); }}
+            onClick={async () => { await signOut(); navigate("/admin/login"); }}
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 w-full"
           >
             <LogOut className="w-4 h-4" /> Sign Out
