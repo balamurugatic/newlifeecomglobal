@@ -86,9 +86,20 @@ const Footer = () => (
 
     {/* Bottom Bar */}
     <div className="border-t border-white/10 py-4 px-6">
-      <p className="text-center text-white/40 text-xs">
-        © 2026 NEWLIFE GLOBAL E-COMMERCE PVT LTD. All rights reserved.
-      </p>
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p className="text-white/40 text-xs">
+          © 2026 NEWLIFE GLOBAL E-COMMERCE PVT LTD. All rights reserved.
+        </p>
+        <div className="flex items-center gap-4 text-xs">
+          <Link to="/service-center/login" className="text-white/40 hover:text-accent transition-colors">
+            Service Center Login
+          </Link>
+          <span className="text-white/20">|</span>
+          <Link to="/admin/login" className="text-white/40 hover:text-accent transition-colors">
+            Admin Login
+          </Link>
+        </div>
+      </div>
     </div>
   </footer>
 );
