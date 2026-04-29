@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, User, ShoppingBag, Users, Wallet,
   HeadphonesIcon, LogOut, ArrowLeft, ChevronRight, Menu, X,
-  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText
+  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText, Gift, Crown
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -21,7 +21,9 @@ const navItems = [
   { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
   { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
   { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
+  { label: "Direct Wallet", icon: Gift, href: "/dashboard/direct-wallet" },
   { label: "Payout History", icon: IndianRupee, href: "/dashboard/payouts" },
+  { label: "Weekly Reports", icon: Crown, href: "/dashboard/reports" },
   { label: "Training", icon: GraduationCap, href: "/dashboard/training" },
   { label: "My Documents", icon: FileText, href: "/dashboard/documents" },
   { label: "Support", icon: HeadphonesIcon, href: "/dashboard/support" },

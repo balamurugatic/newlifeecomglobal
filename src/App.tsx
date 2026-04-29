@@ -81,6 +81,10 @@ import UserPayouts from "./pages/UserPayouts";
 import AdminPayoutManagement from "./pages/AdminPayoutManagement";
 import AdminPopups from "./pages/AdminPopups";
 import AdminPackages from "./pages/AdminPackages";
+import UserDirectWallet from "./pages/UserDirectWallet";
+import UserReports from "./pages/UserReports";
+import AdminDirectReferral from "./pages/AdminDirectReferral";
+import AdminReports from "./pages/AdminReports";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
@@ -125,6 +129,8 @@ const App = () => (
             <Route path="/dashboard/training/:category" element={<UserTrainingCategory />} />
             <Route path="/dashboard/documents" element={<UserDocuments />} />
             <Route path="/dashboard/payouts" element={<UserPayouts />} />
+            <Route path="/dashboard/direct-wallet" element={<UserDirectWallet />} />
+            <Route path="/dashboard/reports" element={<UserReports />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
@@ -151,6 +157,8 @@ const App = () => (
             <Route path="/admin/documents" element={<AdminDocuments />} />
             <Route path="/admin/popups" element={<AdminPopups />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
+            <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
+            <Route path="/admin/reports" element={<AdminReports />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
