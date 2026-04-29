@@ -62,7 +62,7 @@ const ServiceCenterLayout = ({ children }: { children: React.ReactNode }) => {
           <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50">
             <ArrowLeft className="w-4 h-4" /> Back to Website
           </Link>
-          <button onClick={() => { signOut(); navigate("/"); }}
+          <button onClick={async () => { await signOut(); navigate("/service-center/login"); }}
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 w-full">
             <LogOut className="w-4 h-4" /> Sign Out
           </button>
