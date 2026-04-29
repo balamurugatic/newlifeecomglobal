@@ -330,6 +330,138 @@ export type Database = {
         }
         Relationships: []
       }
+      direct_referral_package_overrides: {
+        Row: {
+          enabled: boolean
+          id: string
+          mode: string
+          package_code: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          enabled?: boolean
+          id?: string
+          mode?: string
+          package_code: string
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          enabled?: boolean
+          id?: string
+          mode?: string
+          package_code?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      direct_referral_settings: {
+        Row: {
+          credit_on_activation: boolean
+          credit_on_order: boolean
+          enabled: boolean
+          global_mode: string
+          global_value: number
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          credit_on_activation?: boolean
+          credit_on_order?: boolean
+          enabled?: boolean
+          global_mode?: string
+          global_value?: number
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          credit_on_activation?: boolean
+          credit_on_order?: boolean
+          enabled?: boolean
+          global_mode?: string
+          global_value?: number
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      direct_wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          direction: string
+          event_type: string
+          id: string
+          package_type: string | null
+          referred_user_id: string | null
+          source_ref_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          event_type: string
+          id?: string
+          package_type?: string | null
+          referred_user_id?: string | null
+          source_ref_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          event_type?: string
+          id?: string
+          package_type?: string | null
+          referred_user_id?: string | null
+          source_ref_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      direct_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          total_earned: number
+          total_transferred: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_earned?: number
+          total_transferred?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_earned?: number
+          total_transferred?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       distributor_leads: {
         Row: {
           city: string | null
@@ -2158,6 +2290,45 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_report_snapshots: {
+        Row: {
+          data: Json
+          excel_path: string | null
+          generated_at: string
+          id: string
+          pdf_path: string | null
+          scope: string
+          user_id: string | null
+          week_end: string
+          week_start: string
+          week_tag: string
+        }
+        Insert: {
+          data?: Json
+          excel_path?: string | null
+          generated_at?: string
+          id?: string
+          pdf_path?: string | null
+          scope: string
+          user_id?: string | null
+          week_end: string
+          week_start: string
+          week_tag: string
+        }
+        Update: {
+          data?: Json
+          excel_path?: string | null
+          generated_at?: string
+          id?: string
+          pdf_path?: string | null
+          scope?: string
+          user_id?: string | null
+          week_end?: string
+          week_start?: string
+          week_tag?: string
+        }
+        Relationships: []
+      }
       withdrawal_requests: {
         Row: {
           account_number: string | null
@@ -2223,6 +2394,10 @@ export type Database = {
         Args: { p_bv: number; p_member_id: string }
         Returns: undefined
       }
+      admin_adjust_direct_wallet: {
+        Args: { p_amount: number; p_note: string; p_user_id: string }
+        Returns: Json
+      }
       auto_place_member:
         | {
             Args: { p_package: string; p_sponsor_id: string; p_user_id: string }
@@ -2241,7 +2416,18 @@ export type Database = {
         Args: { p_position: string; p_sponsor_member_id: string }
         Returns: boolean
       }
+      credit_direct_referral: {
+        Args: {
+          p_basis_amount?: number
+          p_event_type: string
+          p_package_code: string
+          p_referred_user_id: string
+          p_source_ref_id: string
+        }
+        Returns: Json
+      }
       current_week_tag: { Args: never; Returns: string }
+      ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }
@@ -2259,6 +2445,7 @@ export type Database = {
         Returns: boolean
       }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
+      transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user" | "staff"
