@@ -1,0 +1,185 @@
+// Royal-themed PDF + Excel report generator for NewLife
+// Dark navy + gold accents, "Your Growth Is Our Mission"
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+
+export type ReportRow = (string | number)[];
+export type ReportSection = { title: string; head: string[]; rows: ReportRow[] };
+
+export type RoyalReportInput = {
+  title: string;            // e.g. "Weekly Income Report"
+  subtitle?: string;        // e.g. "Week 18, 2026 (Apr 27 – May 03)"
+  user: { name: string; id?: string; email?: string };
+  summary: { label: string; value: string }[];
+  sections: ReportSection[];
+  fileBaseName: string;     // without extension
+};
+
+const NAVY: [number, number, number] = [10, 22, 40];
+const GOLD: [number, number, number] = [212, 175, 55];
+const SOFT: [number, number, number] = [230, 220, 190];
+const WHITE: [number, number, number] = [255, 255, 255];
+
+export function generateRoyalPDF(input: RoyalReportInput) {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+
+  const drawHeader = () => {
+    // Navy band
+    doc.setFillColor(...NAVY);
+    doc.rect(0, 0, pageW, 90, "F");
+    // Gold accent line
+    doc.setFillColor(...GOLD);
+    doc.rect(0, 90, pageW, 3, "F");
+
+    doc.setTextColor(...GOLD);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.text("NEWLIFE GLOBAL E-COMMERCE", 40, 40);
+
+    doc.setTextColor(...WHITE);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text("Your Growth Is Our Mission", 40, 58);
+
+    doc.setFontSize(9);
+    doc.setTextColor(...SOFT);
+    doc.text(`Generated: ${new Date().toLocaleString()}`, pageW - 40, 40, { align: "right" });
+    doc.text(input.subtitle || "", pageW - 40, 58, { align: "right" });
+  };
+
+  const drawFooter = (pageNum: number, totalPages: number) => {
+    doc.setFillColor(...NAVY);
+    doc.rect(0, pageH - 40, pageW, 40, "F");
+    doc.setFillColor(...GOLD);
+    doc.rect(0, pageH - 40, pageW, 2, "F");
+    doc.setTextColor(...GOLD);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(10);
+    doc.text("Your Growth Is Our Mission", 40, pageH - 18);
+    doc.setTextColor(...SOFT);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text("System generated. For queries contact your sponsor or admin.", pageW / 2, pageH - 18, { align: "center" });
+    doc.text(`Page ${pageNum} / ${totalPages}`, pageW - 40, pageH - 18, { align: "right" });
+  };
+
+  drawHeader();
+
+  // Title block
+  let y = 120;
+  doc.setTextColor(...NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text(input.title, 40, y);
+  y += 8;
+  doc.setDrawColor(...GOLD);
+  doc.setLineWidth(1.2);
+  doc.line(40, y, 40 + doc.getTextWidth(input.title), y);
+  y += 22;
+
+  // User card
+  doc.setFillColor(247, 244, 232);
+  doc.roundedRect(40, y, pageW - 80, 60, 6, 6, "F");
+  doc.setTextColor(...NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Member Details", 56, y + 20);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text(`Name: ${input.user.name}`, 56, y + 38);
+  if (input.user.id) doc.text(`Member ID: ${input.user.id}`, 240, y + 38);
+  if (input.user.email) doc.text(`Email: ${input.user.email}`, 56, y + 52);
+  y += 80;
+
+  // Summary tiles
+  if (input.summary.length) {
+    const tileW = (pageW - 80 - (input.summary.length - 1) * 10) / input.summary.length;
+    input.summary.forEach((s, i) => {
+      const x = 40 + i * (tileW + 10);
+      doc.setFillColor(...NAVY);
+      doc.roundedRect(x, y, tileW, 56, 6, 6, "F");
+      doc.setTextColor(...SOFT);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text(s.label.toUpperCase(), x + 12, y + 20);
+      doc.setTextColor(...GOLD);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text(s.value, x + 12, y + 42);
+    });
+    y += 76;
+  }
+
+  // Sections
+  for (const sec of input.sections) {
+    doc.setTextColor(...NAVY);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text(sec.title, 40, y);
+    y += 6;
+    autoTable(doc, {
+      startY: y + 4,
+      head: [sec.head],
+      body: sec.rows.length ? sec.rows : [Array(sec.head.length).fill("—")],
+      styles: { fontSize: 9, cellPadding: 6 },
+      headStyles: { fillColor: NAVY, textColor: GOLD, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [250, 247, 235] },
+      margin: { left: 40, right: 40, bottom: 60 },
+      didDrawPage: () => drawHeader(),
+    });
+    // @ts-expect-error lastAutoTable is added by plugin
+    y = (doc.lastAutoTable?.finalY || y) + 24;
+  }
+
+  const total = doc.getNumberOfPages();
+  for (let i = 1; i <= total; i++) {
+    doc.setPage(i);
+    drawFooter(i, total);
+  }
+  doc.save(`${input.fileBaseName}.pdf`);
+}
+
+export function generateExcel(input: RoyalReportInput) {
+  const wb = XLSX.utils.book_new();
+  // Summary sheet
+  const sumRows = [
+    [input.title],
+    [input.subtitle || ""],
+    [],
+    ["Member", input.user.name],
+    ["ID", input.user.id || ""],
+    ["Email", input.user.email || ""],
+    ["Generated", new Date().toLocaleString()],
+    [],
+    ["Metric", "Value"],
+    ...input.summary.map((s) => [s.label, s.value]),
+  ];
+  const sumWs = XLSX.utils.aoa_to_sheet(sumRows);
+  XLSX.utils.book_append_sheet(wb, sumWs, "Summary");
+
+  for (const sec of input.sections) {
+    const ws = XLSX.utils.aoa_to_sheet([sec.head, ...sec.rows]);
+    const safe = sec.title.replace(/[^A-Za-z0-9 ]/g, "").slice(0, 30) || "Sheet";
+    XLSX.utils.book_append_sheet(wb, ws, safe);
+  }
+
+  XLSX.writeFile(wb, `${input.fileBaseName}.xlsx`);
+}
+
+export function getWeekRange(offsetWeeks = 0) {
+  const now = new Date();
+  const day = now.getDay(); // 0 Sun
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((day + 6) % 7) + offsetWeeks * 7);
+  monday.setHours(0, 0, 0, 0);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+  return { start: monday, end: sunday };
+}
+
+export const fmtINR = (n: number) =>
+  "₹" + (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
