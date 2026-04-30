@@ -55,6 +55,19 @@ const Navbar = () => {
 
         {/* Desktop actions */}
         <div className="hidden lg:flex items-center gap-2">
+          <Link to="/cart">
+            <Button size="sm" variant="outline" className="rounded-full relative border-primary/30 text-primary hover:bg-primary/5">
+              <ShoppingCart className="w-4 h-4" />
+              {count > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">{count}</span>
+              )}
+            </Button>
+          </Link>
+          <Link to="/shop">
+            <Button size="sm" className="btn-gold rounded-full text-sm font-medium">
+              <ShoppingCart className="w-4 h-4 mr-1" /> Shop Now
+            </Button>
+          </Link>
           {user ? (
             <div className="flex items-center gap-2">
               <Link to="/dashboard">
