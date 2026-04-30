@@ -1,0 +1,158 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ShoppingCart, Check, ArrowLeft, Filter, Plus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useCart } from "@/contexts/CartContext";
+import { toast } from "sonner";
+import logo from "@/assets/logo.png";
+
+import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
+import prodFaceSerum from "@/assets/prod-face-serum.jpg";
+import prodAloeVera from "@/assets/prod-aloe-vera.jpg";
+import prodShampoo from "@/assets/prod-shampoo.jpg";
+import prodBodyLotion from "@/assets/prod-body-lotion.jpg";
+import prodAmritBoost from "@/assets/prod-amrit-boost.jpg";
+import prodProtein from "@/assets/prod-protein-powder.jpg";
+import prodAntiPain from "@/assets/prod-anti-pain.jpg";
+import prodSpirulina from "@/assets/prod-spirulina.jpg";
+import prodTulasi from "@/assets/prod-panch-tulasi.jpg";
+import prodSaree from "@/assets/prod-saree.jpg";
+import prodKurti from "@/assets/prod-kurti.jpg";
+import prodMensTshirt from "@/assets/prod-mens-tshirt.jpg";
+
+const fallbackImages: Record<string, string> = {
+  "Bhringaraj Hair Oil": prodBhringraj,
+  "Face Serum": prodFaceSerum,
+  "Aloe Vera Gel": prodAloeVera,
+  "Protein Shampoo": prodShampoo,
+  "Body Lotion": prodBodyLotion,
+  "Amrit Boost Juice": prodAmritBoost,
+  "Protein Powder": prodProtein,
+  "Anti Pain Oil": prodAntiPain,
+  "Organic Spirulina": prodSpirulina,
+  "Panch Tulasi Drops": prodTulasi,
+  "Designer Silk Saree": prodSaree,
+  "Embroidered Kurti": prodKurti,
+  "Men's Cotton T-Shirt": prodMensTshirt,
+};
+
+const Shop = () => {
+  const [active, setActive] = useState("All");
+  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<string[]>(["All"]);
+  const { addItem, count } = useCart();
+
+  useEffect(() => {
+    (async () => {
+      const [prodRes, catRes] = await Promise.all([
+        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("product_categories").select("*").order("sort_order"),
+      ]);
+      if (prodRes.data) setProducts(prodRes.data);
+      if (catRes.data) setCategories(["All", ...catRes.data.map((c: any) => c.name)]);
+    })();
+  }, []);
+
+  const filtered = active === "All" ? products : products.filter((p) => p.category === active);
+
+  const getImage = (p: any) => p.image_url || fallbackImages[p.name] || "/placeholder.svg";
+  const getPrice = (p: any) => Number(p.discount_price || p.price);
+  const getMrp = (p: any) => Number(p.mrp || 0);
+  const discPct = (p: any) => {
+    const mrp = getMrp(p), dp = getPrice(p);
+    return mrp > 0 && dp < mrp ? Math.round(((mrp - dp) / mrp) * 100) : 0;
+  };
+
+  const handleAdd = (p: any) => {
+    addItem({ id: p.id, name: p.name, price: getPrice(p), image: getImage(p) });
+    toast.success(`${p.name} added to cart`);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="bg-card border-b border-border sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <img src={logo} alt="NEWLIFE" className="h-10" />
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/">
+              <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4 mr-1" /> Home</Button>
+            </Link>
+            <Link to="/cart">
+              <Button size="sm" className="btn-gold rounded-full relative">
+                <ShoppingCart className="w-4 h-4 mr-1" /> Cart
+                {count > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {count}
+                  </span>
+                )}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-6 py-10">
+        <div className="text-center mb-10">
+          <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-3">
+            Shop <span className="text-gradient">Now</span>
+          </h1>
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+            Order premium health & wellness products with secure online payment
+          </p>
+        </div>
+
+        <div className="flex items-center justify-center gap-3 mb-10 flex-wrap">
+          <Filter className="w-4 h-4 text-muted-foreground" />
+          {categories.map((cat) => (
+            <Button key={cat} variant={active === cat ? "default" : "outline"} size="sm" onClick={() => setActive(cat)} className="rounded-full">
+              {cat}
+            </Button>
+          ))}
+        </div>
+
+        {filtered.length === 0 ? (
+          <p className="text-center text-muted-foreground py-12">No products found.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filtered.map((p) => {
+              const pct = discPct(p);
+              const price = getPrice(p);
+              const mrp = getMrp(p);
+              return (
+                <div key={p.id} className="glass-card overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 relative flex flex-col">
+                  {pct > 0 && (
+                    <Badge className="absolute top-3 right-3 z-10 bg-destructive text-destructive-foreground text-xs font-bold">
+                      {pct}% OFF
+                    </Badge>
+                  )}
+                  <div className="aspect-square overflow-hidden bg-card flex items-center justify-center">
+                    <img src={getImage(p)} alt={p.name} className="w-full h-full object-contain p-4" loading="lazy" />
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <span className="inline-block w-fit text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full mb-2">
+                      {p.category}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-foreground mb-2 line-clamp-2">{p.name}</h3>
+                    <div className="flex items-baseline gap-2 mb-4 mt-auto">
+                      <p className="text-xl font-bold text-primary">₹{price}</p>
+                      {mrp > price && <p className="text-sm text-muted-foreground line-through">₹{mrp}</p>}
+                    </div>
+                    <Button size="sm" onClick={() => handleAdd(p)} className="w-full btn-gold rounded-full text-xs">
+                      <Plus className="w-3 h-3 mr-1" /> Add to Cart
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Shop;

@@ -4,7 +4,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CartProvider } from "@/contexts/CartContext";
 import Index from "./pages/Index";
+import Shop from "./pages/Shop";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import OrderSuccess from "./pages/OrderSuccess";
 import Install from "./pages/Install";
 import Welcome from "./pages/Welcome";
 import ProductCatalogue from "./pages/ProductCatalogue";
@@ -96,6 +101,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
+        <CartProvider>
         <Toaster />
         <Sonner />
         <SignInQuotePopup />
@@ -105,6 +111,10 @@ const App = () => (
             <Route path="/install" element={<Install />} />
             <Route path="/welcome" element={<Welcome />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />
@@ -194,6 +204,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
+        </CartProvider>
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
