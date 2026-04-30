@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ShieldCheck, LogIn, UserPlus, User, LogOut } from "lucide-react";
+import { Menu, X, LogIn, UserPlus, User, LogOut, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import logo from "@/assets/logo.png";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const { count } = useCart();
   const navigate = useNavigate();
 
   const links = [
     { href: "/", label: "HOME", isRoute: true },
     { href: "#about", label: "ABOUT US", isRoute: false },
+    { href: "/shop", label: "SHOP", isRoute: true },
     { href: "/catalogue", label: "PRODUCTS", isRoute: true },
-    { href: "#testimonial-videos", label: "VIDEOS", isRoute: false },
     { href: "#contact", label: "CONTACT US", isRoute: false },
   ];
 
