@@ -3,10 +3,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
 interface CartItem {
-  id?: string;
+  id?: string | null;
   name: string;
   image?: string | null;
   price: number;
@@ -28,53 +35,78 @@ interface Payload {
   notes?: string;
 }
 
+const isUuid = (v: unknown): v is string =>
+  typeof v === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const keyId = Deno.env.get("RAZORPAY_KEY_ID");
     const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!keyId || !keySecret) throw new Error("Razorpay keys not configured");
+    if (!keyId || !keySecret) {
+      console.error("Missing Razorpay keys");
+      return json({ error: "Payment gateway not configured. Please contact support." }, 500);
+    }
 
-    const body = (await req.json()) as Payload;
-    if (!body.items?.length) throw new Error("Cart is empty");
-    if (!body.shipping?.name || !body.shipping?.mobile || !body.shipping?.address) {
-      throw new Error("Shipping details required");
+    let body: Payload;
+    try {
+      body = (await req.json()) as Payload;
+    } catch {
+      return json({ error: "Invalid request body" }, 400);
+    }
+
+    if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
+    const s = body.shipping;
+    if (!s?.name || !s?.mobile || !s?.address || !s?.city || !s?.state || !s?.pincode) {
+      return json({ error: "All shipping fields are required" }, 400);
+    }
+    if (!/^[6-9]\d{9}$/.test(s.mobile)) {
+      return json({ error: "Invalid mobile number" }, 400);
     }
 
     // Optional auth
     let userId: string | null = null;
     const auth = req.headers.get("Authorization");
-    if (auth) {
-      const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: auth } },
-      });
-      const { data } = await supa.auth.getUser();
-      userId = data.user?.id ?? null;
+    if (auth && auth.toLowerCase().startsWith("bearer ")) {
+      try {
+        const supa = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          { global: { headers: { Authorization: auth } } },
+        );
+        const { data } = await supa.auth.getUser();
+        userId = data.user?.id ?? null;
+      } catch (e) {
+        console.warn("Auth lookup failed (continuing as guest):", e);
+      }
     }
 
-    const subtotal = body.items.reduce((s, i) => s + Number(i.price) * Number(i.quantity), 0);
+    const subtotal = body.items.reduce(
+      (sum, i) => sum + Number(i.price) * Number(i.quantity),
+      0,
+    );
     const shipping_charge = Number(body.shipping_charge ?? 0);
     const total = subtotal + shipping_charge;
-    if (total <= 0) throw new Error("Invalid total");
+    if (!isFinite(total) || total <= 0) return json({ error: "Invalid order total" }, 400);
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Insert order
     const { data: order, error: orderErr } = await admin
       .from("orders")
       .insert({
         user_id: userId,
-        guest_name: userId ? null : body.shipping.name,
-        guest_email: userId ? null : body.shipping.email ?? null,
-        guest_mobile: userId ? null : body.shipping.mobile,
-        shipping_address: body.shipping.address,
-        shipping_city: body.shipping.city,
-        shipping_state: body.shipping.state,
-        shipping_pincode: body.shipping.pincode,
+        guest_name: userId ? null : s.name,
+        guest_email: userId ? null : s.email ?? null,
+        guest_mobile: userId ? null : s.mobile,
+        shipping_address: s.address,
+        shipping_city: s.city,
+        shipping_state: s.state,
+        shipping_pincode: s.pincode,
         subtotal,
         shipping_charge,
         total,
@@ -82,11 +114,14 @@ Deno.serve(async (req) => {
       })
       .select()
       .single();
-    if (orderErr) throw orderErr;
+    if (orderErr) {
+      console.error("Order insert error:", orderErr);
+      return json({ error: `Could not create order: ${orderErr.message}` }, 500);
+    }
 
     const itemRows = body.items.map((i) => ({
       order_id: order.id,
-      product_id: i.id ?? null,
+      product_id: isUuid(i.id) ? i.id : null,
       product_name: i.name,
       product_image: i.image ?? null,
       unit_price: Number(i.price),
@@ -94,9 +129,13 @@ Deno.serve(async (req) => {
       line_total: Number(i.price) * Number(i.quantity),
     }));
     const { error: itemsErr } = await admin.from("order_items").insert(itemRows);
-    if (itemsErr) throw itemsErr;
+    if (itemsErr) {
+      console.error("Order items insert error:", itemsErr);
+      return json({ error: `Could not save order items: ${itemsErr.message}` }, 500);
+    }
 
-    // Create Razorpay order
+    // Razorpay receipt must be <= 40 chars
+    const receipt = String(order.order_number).slice(0, 40);
     const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
       headers: {
@@ -106,30 +145,30 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         amount: Math.round(total * 100),
         currency: "INR",
-        receipt: order.order_number,
+        receipt,
         notes: { order_id: order.id, order_number: order.order_number },
       }),
     });
-    const rzpData = await rzpRes.json();
-    if (!rzpRes.ok) throw new Error(rzpData?.error?.description || "Razorpay error");
+    const rzpData = await rzpRes.json().catch(() => ({}));
+    if (!rzpRes.ok) {
+      const msg = rzpData?.error?.description || rzpData?.error?.reason || "Razorpay order creation failed";
+      console.error("Razorpay error:", rzpRes.status, rzpData);
+      await admin.from("orders").update({ payment_status: "failed" }).eq("id", order.id);
+      return json({ error: msg }, 502);
+    }
 
     await admin.from("orders").update({ razorpay_order_id: rzpData.id }).eq("id", order.id);
 
-    return new Response(
-      JSON.stringify({
-        order_id: order.id,
-        order_number: order.order_number,
-        razorpay_order_id: rzpData.id,
-        amount: rzpData.amount,
-        currency: rzpData.currency,
-        key_id: keyId,
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return json({
+      order_id: order.id,
+      order_number: order.order_number,
+      razorpay_order_id: rzpData.id,
+      amount: rzpData.amount,
+      currency: rzpData.currency,
+      key_id: keyId,
     });
+  } catch (e: any) {
+    console.error("Unhandled error:", e);
+    return json({ error: e?.message || "Internal error" }, 500);
   }
 });
