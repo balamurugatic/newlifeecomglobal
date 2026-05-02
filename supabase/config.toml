@@ -1,1 +1,7 @@
 project_id = "rhqhbcmbxbyfljmugcvr"
+
+[functions.create-shop-order]
+verify_jwt = false
+
+[functions.verify-shop-payment]
+verify_jwt = false

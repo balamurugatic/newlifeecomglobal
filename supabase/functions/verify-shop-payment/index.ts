@@ -4,18 +4,26 @@ import { createHmac } from "node:crypto";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!keySecret) throw new Error("Razorpay not configured");
+    if (!keySecret) return json({ error: "Payment gateway not configured" }, 500);
 
-    const { order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
+    const { order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      await req.json();
     if (!order_id || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      throw new Error("Missing payment fields");
+      return json({ error: "Missing payment fields" }, 400);
     }
 
     const expected = createHmac("sha256", keySecret)
@@ -24,7 +32,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     if (expected !== razorpay_signature) {
@@ -32,7 +40,7 @@ Deno.serve(async (req) => {
         .from("orders")
         .update({ payment_status: "failed", razorpay_payment_id, razorpay_signature })
         .eq("id", order_id);
-      throw new Error("Signature verification failed");
+      return json({ error: "Signature verification failed" }, 400);
     }
 
     const { data, error } = await admin
@@ -46,15 +54,14 @@ Deno.serve(async (req) => {
       .eq("id", order_id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      console.error("Order update error:", error);
+      return json({ error: error.message }, 500);
+    }
 
-    return new Response(JSON.stringify({ success: true, order: data }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ success: true, order: data });
   } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    console.error("Unhandled verify error:", e);
+    return json({ error: e?.message || "Internal error" }, 500);
   }
 });
