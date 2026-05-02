@@ -72,7 +72,22 @@ const Checkout = () => {
           notes: form.notes,
         },
       });
-      if (error) throw error;
+      // supabase-js wraps non-2xx responses; try to surface the real error message from the body
+      if (error) {
+        let msg = error.message || "Could not create order";
+        const ctx: any = (error as any).context;
+        try {
+          if (ctx?.json) {
+            const parsed = await ctx.json();
+            if (parsed?.error) msg = parsed.error;
+          } else if (ctx?.text) {
+            const t = await ctx.text();
+            try { const p = JSON.parse(t); if (p?.error) msg = p.error; } catch { if (t) msg = t; }
+          }
+        } catch (_) { /* ignore */ }
+        console.error("create-shop-order failed:", error, ctx);
+        throw new Error(msg);
+      }
       if ((data as any)?.error) throw new Error((data as any).error);
 
       const rzp = new window.Razorpay({
