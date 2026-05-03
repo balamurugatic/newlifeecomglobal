@@ -46,11 +46,9 @@ const EbikeCatalog = () => {
           </button>
 
           <div className="flex justify-center mt-5">
-            <Link to="/shop">
-              <Button className="btn-gold rounded-full w-full sm:w-auto">
-                <Zap className="w-4 h-4 mr-2" /> Explore E-Bike
-              </Button>
-            </Link>
+            <Button disabled className="rounded-full w-full sm:w-auto bg-muted text-muted-foreground cursor-not-allowed">
+              <Zap className="w-4 h-4 mr-2" /> Coming Soon
+            </Button>
           </div>
         </div>
       </div>
