@@ -89,6 +89,8 @@ const UserDirectWallet = () => {
           </Dialog>
         </div>
 
+        <AffiliateLinkCard />
+
         <div className="grid sm:grid-cols-3 gap-4">
           <Card className="bg-primary/5 border-primary/20">
             <CardContent className="p-5 text-center">
