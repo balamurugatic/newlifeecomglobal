@@ -173,6 +173,7 @@ const App = () => (
             <Route path="/admin/popups" element={<AdminPopups />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
+            <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
