@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Products from "@/components/Products";
+import GroceriesCatalog from "@/components/GroceriesCatalog";
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
 import Testimonials from "@/components/Testimonials";
@@ -53,6 +54,7 @@ const Index = () => {
       <Hero />
       {isVisible("about") && <About />}
       {isVisible("products") && <Products />}
+      {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("opportunity") && <Opportunity />}
       {isVisible("join_form") && <DistributorJoinForm />}
       {isVisible("training_gallery") && (
