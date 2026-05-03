@@ -33,6 +33,7 @@ interface Payload {
   };
   shipping_charge?: number;
   notes?: string;
+  repurchase_amount?: number;
 }
 
 const isUuid = (v: unknown): v is string =>
@@ -96,6 +97,21 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // Validate & cap repurchase_amount
+    let repurchaseAmount = Math.max(0, Number(body.repurchase_amount || 0));
+    if (repurchaseAmount > 0) {
+      if (!userId) return json({ error: "Login required to use Repurchase Wallet" }, 401);
+      const { data: w } = await admin
+        .from("repurchase_wallets")
+        .select("balance")
+        .eq("user_id", userId)
+        .maybeSingle();
+      const bal = Number(w?.balance || 0);
+      repurchaseAmount = Math.min(repurchaseAmount, bal, total);
+      repurchaseAmount = Math.round(repurchaseAmount * 100) / 100;
+    }
+    const razorpayAmount = Math.round((total - repurchaseAmount) * 100) / 100;
+
     const { data: order, error: orderErr } = await admin
       .from("orders")
       .insert({
@@ -110,6 +126,8 @@ Deno.serve(async (req) => {
         subtotal,
         shipping_charge,
         total,
+        repurchase_used: 0,
+        razorpay_amount: razorpayAmount,
         notes: body.notes ?? null,
       })
       .select()
@@ -134,6 +152,33 @@ Deno.serve(async (req) => {
       return json({ error: `Could not save order items: ${itemsErr.message}` }, 500);
     }
 
+    // Apply repurchase wallet deduction now (guarded)
+    if (repurchaseAmount > 0 && userId) {
+      const { error: rpErr } = await admin.rpc("apply_repurchase_to_order", {
+        p_order_id: order.id, p_amount: repurchaseAmount,
+      });
+      if (rpErr) {
+        console.error("Repurchase apply failed:", rpErr);
+        await admin.from("orders").update({ payment_status: "failed", order_status: "cancelled" }).eq("id", order.id);
+        return json({ error: rpErr.message || "Repurchase wallet deduction failed" }, 400);
+      }
+      await admin.from("orders").update({ repurchase_used: repurchaseAmount }).eq("id", order.id);
+    }
+
+    // If fully covered by wallet, mark paid and return success without Razorpay
+    if (razorpayAmount <= 0) {
+      await admin.from("orders").update({
+        payment_status: "paid",
+        order_status: "confirmed",
+      }).eq("id", order.id);
+      return json({
+        order_id: order.id,
+        order_number: order.order_number,
+        wallet_only: true,
+        repurchase_used: repurchaseAmount,
+      });
+    }
+
     // Razorpay receipt must be <= 40 chars
     const receipt = String(order.order_number).slice(0, 40);
     const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
@@ -143,7 +188,7 @@ Deno.serve(async (req) => {
         Authorization: "Basic " + btoa(`${keyId}:${keySecret}`),
       },
       body: JSON.stringify({
-        amount: Math.round(total * 100),
+        amount: Math.round(razorpayAmount * 100),
         currency: "INR",
         receipt,
         notes: { order_id: order.id, order_number: order.order_number },
@@ -166,6 +211,7 @@ Deno.serve(async (req) => {
       amount: rzpData.amount,
       currency: rzpData.currency,
       key_id: keyId,
+      repurchase_used: repurchaseAmount,
     });
   } catch (e: any) {
     console.error("Unhandled error:", e);
