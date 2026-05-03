@@ -164,9 +164,6 @@ const ProductCatalogue = () => {
                       ))}
                     </ul>
                   )}
-                  <Button size="sm" onClick={() => orderOnWhatsApp(p.name, displayPrice)} className="w-full btn-gold rounded-full text-xs">
-                    <MessageCircle className="w-3 h-3 mr-1" /> Order on WhatsApp
-                  </Button>
                 </div>
               </div>
             );

@@ -95,15 +95,6 @@ const UserShop = () => {
                       <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toLocaleString()}</span>
                     )}
                   </div>
-                  <a
-                    href={`https://wa.me/919087843077?text=Hi! I want to order: ${product.name} - ₹${(product.discount_price || product.price)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button size="sm" className="w-full btn-gold rounded-lg text-xs font-semibold mt-2">
-                      Order on WhatsApp
-                    </Button>
-                  </a>
                 </CardContent>
               </Card>
             );
