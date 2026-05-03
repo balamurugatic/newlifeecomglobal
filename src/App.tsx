@@ -88,6 +88,8 @@ import AdminPopups from "./pages/AdminPopups";
 import AdminPackages from "./pages/AdminPackages";
 import UserDirectWallet from "./pages/UserDirectWallet";
 import UserAffiliateTransactions from "./pages/UserAffiliateTransactions";
+import UserRepurchaseWallet from "./pages/UserRepurchaseWallet";
+import AdminRepurchaseWallet from "./pages/AdminRepurchaseWallet";
 import UserReports from "./pages/UserReports";
 import AdminDirectReferral from "./pages/AdminDirectReferral";
 import AdminReports from "./pages/AdminReports";
