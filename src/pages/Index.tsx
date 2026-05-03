@@ -11,6 +11,7 @@ import HealthcareCatalog from "@/components/HealthcareCatalog";
 import EbikeCatalog from "@/components/EbikeCatalog";
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
+import HomeLeadForm from "@/components/HomeLeadForm";
 import Testimonials from "@/components/Testimonials";
 import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
