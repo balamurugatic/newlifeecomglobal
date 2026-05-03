@@ -12,11 +12,17 @@ const EbikeCatalog = () => {
     <section className="py-12 sm:py-16 bg-gradient-to-b from-background to-primary/5">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-6 sm:mb-10">
+          <span className="inline-block bg-gradient-to-r from-amber-500 to-yellow-400 text-white text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-3 shadow-md animate-pulse">
+            🚀 Upcoming Product
+          </span>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-2">
             ADMS Premium E-Bike
           </h2>
           <p className="text-muted-foreground text-sm sm:text-base">
             Smart Today. Green Tomorrow. — Drive Change. Live Better.
+          </p>
+          <p className="text-xs sm:text-sm text-primary/80 font-semibold mt-2">
+            Coming Soon — Stay Tuned for Launch!
           </p>
         </div>
 
