@@ -87,6 +87,7 @@ import AdminPayoutManagement from "./pages/AdminPayoutManagement";
 import AdminPopups from "./pages/AdminPopups";
 import AdminPackages from "./pages/AdminPackages";
 import UserDirectWallet from "./pages/UserDirectWallet";
+import UserAffiliateTransactions from "./pages/UserAffiliateTransactions";
 import UserReports from "./pages/UserReports";
 import AdminDirectReferral from "./pages/AdminDirectReferral";
 import AdminReports from "./pages/AdminReports";
@@ -140,6 +141,7 @@ const App = () => (
             <Route path="/dashboard/documents" element={<UserDocuments />} />
             <Route path="/dashboard/payouts" element={<UserPayouts />} />
             <Route path="/dashboard/direct-wallet" element={<UserDirectWallet />} />
+            <Route path="/dashboard/affiliate-transactions" element={<UserAffiliateTransactions />} />
             <Route path="/dashboard/reports" element={<UserReports />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
