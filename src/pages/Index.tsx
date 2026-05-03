@@ -72,6 +72,7 @@ const Index = () => {
       {isVisible("testimonials") && <Testimonials />}
       {isVisible("certificates") && <Certificates />}
       {isVisible("contact") && <Contact />}
+      <HomeLeadForm />
       <Footer />
       <DailyPopup />
     </div>
