@@ -93,6 +93,8 @@ const UserDashboard = () => {
 
         <AffiliateLinkCard />
 
+        <RepurchaseWalletCard />
+
         {/* KYC/Bank alerts */}
         {(showKycAlert || showBankAlert) && (
           <Card className="border-yellow-500/30 bg-yellow-500/5">
