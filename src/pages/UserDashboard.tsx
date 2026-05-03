@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import StatusBadge from "@/components/user/StatusBadge";
+import AffiliateLinkCard from "@/components/user/AffiliateLinkCard";
 import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle } from "lucide-react";
 
 const UserDashboard = () => {
@@ -88,6 +89,8 @@ const UserDashboard = () => {
             </div>
           </CardContent>
         </Card>
+
+        <AffiliateLinkCard />
 
         {/* KYC/Bank alerts */}
         {(showKycAlert || showBankAlert) && (

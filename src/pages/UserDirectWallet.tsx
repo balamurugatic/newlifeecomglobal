@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Gift, ArrowRightLeft, Users, IndianRupee } from "lucide-react";
+import AffiliateLinkCard from "@/components/user/AffiliateLinkCard";
 
 type DW = { balance: number; total_earned: number; total_transferred: number };
 type Txn = {
@@ -63,7 +64,7 @@ const UserDirectWallet = () => {
       <div className="max-w-4xl mx-auto px-6 py-8 space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold flex items-center gap-2">
-            <Gift className="w-6 h-6 text-primary" /> Direct Referral Wallet
+            <Gift className="w-6 h-6 text-primary" /> Affiliate Wallet
           </h1>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -87,6 +88,8 @@ const UserDirectWallet = () => {
             </DialogContent>
           </Dialog>
         </div>
+
+        <AffiliateLinkCard />
 
         <div className="grid sm:grid-cols-3 gap-4">
           <Card className="bg-primary/5 border-primary/20">
