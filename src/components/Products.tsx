@@ -74,11 +74,6 @@ const Products = () => {
                     </li>
                   ))}
                 </ul>
-                <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" className="w-full btn-gold rounded-full text-xs">
-                    <MessageCircle className="w-3 h-3 mr-1" /> Order on WhatsApp
-                  </Button>
-                </a>
               </div>
             </div>
           ))}
