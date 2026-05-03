@@ -1303,9 +1303,11 @@ export type Database = {
           order_number: string
           order_status: string
           payment_status: string
+          razorpay_amount: number
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           razorpay_signature: string | null
+          repurchase_used: number
           shipping_address: string
           shipping_charge: number
           shipping_city: string
@@ -1326,9 +1328,11 @@ export type Database = {
           order_number?: string
           order_status?: string
           payment_status?: string
+          razorpay_amount?: number
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_signature?: string | null
+          repurchase_used?: number
           shipping_address: string
           shipping_charge?: number
           shipping_city: string
@@ -1349,9 +1353,11 @@ export type Database = {
           order_number?: string
           order_status?: string
           payment_status?: string
+          razorpay_amount?: number
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_signature?: string | null
+          repurchase_used?: number
           shipping_address?: string
           shipping_charge?: number
           shipping_city?: string
@@ -1855,6 +1861,96 @@ export type Database = {
           created_by?: string | null
           id?: string
           title?: string
+        }
+        Relationships: []
+      }
+      repurchase_settings: {
+        Row: {
+          auto_credit_percent: number
+          enabled: boolean
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          auto_credit_percent?: number
+          enabled?: boolean
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_credit_percent?: number
+          enabled?: boolean
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      repurchase_wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          direction: string
+          id: string
+          reference_id: string | null
+          source: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction: string
+          id?: string
+          reference_id?: string | null
+          source: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          id?: string
+          reference_id?: string | null
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      repurchase_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          total_credited: number
+          total_spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_credited?: number
+          total_spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_credited?: number
+          total_spent?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2514,6 +2610,14 @@ export type Database = {
         Args: { p_amount: number; p_note: string; p_user_id: string }
         Returns: Json
       }
+      admin_adjust_repurchase_wallet: {
+        Args: { p_amount: number; p_note: string; p_user_id: string }
+        Returns: Json
+      }
+      apply_repurchase_to_order: {
+        Args: { p_amount: number; p_order_id: string }
+        Returns: Json
+      }
       auto_place_member:
         | {
             Args: { p_package: string; p_sponsor_id: string; p_user_id: string }
@@ -2544,6 +2648,7 @@ export type Database = {
       }
       current_week_tag: { Args: never; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
+      ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
       generate_center_code: { Args: never; Returns: string }
       generate_customer_code: { Args: never; Returns: string }
       generate_employee_code: { Args: never; Returns: string }

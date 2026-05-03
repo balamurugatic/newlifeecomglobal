@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Loader2, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowLeft, Loader2, ChevronDown, ChevronUp, ShieldCheck, ShoppingCart } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +16,7 @@ declare global {
   interface Window { Razorpay: any; }
 }
 
-const SHIPPING_CHARGE = 0; // free shipping for now
+const SHIPPING_CHARGE = 0;
 
 const loadRazorpay = () =>
   new Promise<boolean>((resolve) => {
@@ -37,36 +38,52 @@ const Checkout = () => {
     name: "", email: "", mobile: "", address: "", city: "", state: "Tamil Nadu", pincode: "", notes: "",
   });
 
+  // Repurchase wallet
+  const [repurchaseBalance, setRepurchaseBalance] = useState(0);
+  const [useRepurchase, setUseRepurchase] = useState(false);
+  const [repurchaseAmount, setRepurchaseAmount] = useState("");
+
   useEffect(() => {
     if (user) {
       supabase.from("profiles").select("full_name,mobile,address").eq("user_id", user.id).maybeSingle().then(({ data }) => {
         if (data) setForm((f) => ({ ...f, name: data.full_name || "", mobile: data.mobile || "", address: data.address || "", email: user.email || "" }));
       });
+      supabase.rpc("ensure_repurchase_wallet", { p_user_id: user.id }).then(() => {
+        supabase.from("repurchase_wallets").select("balance").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+          if (data) setRepurchaseBalance(Number(data.balance));
+        });
+      });
     }
   }, [user]);
 
-  // Preload Razorpay script for snappier checkout
   useEffect(() => { loadRazorpay(); }, []);
-
   useEffect(() => { if (items.length === 0) navigate("/shop"); }, [items.length, navigate]);
 
   const total = subtotal + SHIPPING_CHARGE;
+  const requestedRepurchase = useRepurchase
+    ? Math.max(0, Math.min(Number(repurchaseAmount || 0), repurchaseBalance, total))
+    : 0;
+  const payable = Math.max(0, total - requestedRepurchase);
 
   const update = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const handlePay = async () => {
     if (!form.name || !form.mobile || !form.address || !form.city || !form.state || !form.pincode) {
-      toast.error("Please fill all shipping details");
-      return;
+      toast.error("Please fill all shipping details"); return;
     }
     if (!/^[6-9]\d{9}$/.test(form.mobile)) {
-      toast.error("Enter a valid 10-digit Indian mobile");
-      return;
+      toast.error("Enter a valid 10-digit Indian mobile"); return;
+    }
+    if (useRepurchase && !user) {
+      toast.error("Please log in to use Repurchase Wallet"); return;
     }
     setLoading(true);
     try {
-      const ok = await loadRazorpay();
-      if (!ok) throw new Error("Failed to load payment gateway");
+      const needsRazorpay = payable > 0;
+      if (needsRazorpay) {
+        const ok = await loadRazorpay();
+        if (!ok) throw new Error("Failed to load payment gateway");
+      }
 
       const { data, error } = await supabase.functions.invoke("create-shop-order", {
         body: {
@@ -74,24 +91,27 @@ const Checkout = () => {
           shipping: form,
           shipping_charge: SHIPPING_CHARGE,
           notes: form.notes,
+          repurchase_amount: requestedRepurchase,
         },
       });
       if (error) {
         let msg = error.message || "Could not create order";
         const ctx: any = (error as any).context;
         try {
-          if (ctx?.json) {
-            const parsed = await ctx.json();
-            if (parsed?.error) msg = parsed.error;
-          } else if (ctx?.text) {
-            const t = await ctx.text();
-            try { const p = JSON.parse(t); if (p?.error) msg = p.error; } catch { if (t) msg = t; }
-          }
-        } catch (_) { /* ignore */ }
-        console.error("create-shop-order failed:", error, ctx);
+          if (ctx?.json) { const parsed = await ctx.json(); if (parsed?.error) msg = parsed.error; }
+          else if (ctx?.text) { const t = await ctx.text(); try { const p = JSON.parse(t); if (p?.error) msg = p.error; } catch { if (t) msg = t; } }
+        } catch (_) {}
         throw new Error(msg);
       }
       if ((data as any)?.error) throw new Error((data as any).error);
+
+      // wallet-only path: order is paid
+      if ((data as any).wallet_only) {
+        clear();
+        toast.success("Order placed using Repurchase Wallet!");
+        navigate(`/order-success/${data.order_number}`);
+        return;
+      }
 
       const rzp = new window.Razorpay({
         key: data.key_id,
@@ -144,17 +164,13 @@ const Checkout = () => {
         </div>
       </header>
 
-      {/* Mobile collapsible summary */}
       <div className="lg:hidden bg-card/60 border-b border-border">
-        <button
-          onClick={() => setShowSummary((s) => !s)}
-          className="w-full px-4 py-3 flex items-center justify-between text-sm"
-        >
+        <button onClick={() => setShowSummary((s) => !s)} className="w-full px-4 py-3 flex items-center justify-between text-sm">
           <span className="flex items-center gap-1 text-primary font-medium">
             {showSummary ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             {showSummary ? "Hide" : "Show"} order summary
           </span>
-          <span className="font-bold text-foreground tabular-nums">₹{total.toLocaleString()}</span>
+          <span className="font-bold text-foreground tabular-nums">₹{payable.toLocaleString()}</span>
         </button>
         {showSummary && (
           <div className="px-4 pb-4 space-y-2 text-sm border-t border-border pt-3">
@@ -168,26 +184,67 @@ const Checkout = () => {
               <span className="text-muted-foreground">Shipping</span>
               <span>{SHIPPING_CHARGE === 0 ? "FREE" : `₹${SHIPPING_CHARGE}`}</span>
             </div>
+            {requestedRepurchase > 0 && (
+              <div className="flex justify-between text-amber-600">
+                <span>Repurchase Wallet</span>
+                <span>−₹{requestedRepurchase.toLocaleString()}</span>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-10 grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card p-4 sm:p-6 space-y-4">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground mb-2">Shipping Details</h1>
-          <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
-            <div><Label>Full Name *</Label><Input value={form.name} onChange={(e) => update("name", e.target.value)} autoComplete="name" /></div>
-            <div><Label>Mobile *</Label><Input type="tel" inputMode="numeric" value={form.mobile} onChange={(e) => update("mobile", e.target.value.replace(/\D/g, ""))} maxLength={10} autoComplete="tel" /></div>
-            <div className="sm:col-span-2"><Label>Email</Label><Input type="email" inputMode="email" value={form.email} onChange={(e) => update("email", e.target.value)} autoComplete="email" /></div>
-            <div className="sm:col-span-2"><Label>Address *</Label><Textarea value={form.address} onChange={(e) => update("address", e.target.value)} rows={2} autoComplete="street-address" /></div>
-            <div><Label>City *</Label><Input value={form.city} onChange={(e) => update("city", e.target.value)} autoComplete="address-level2" /></div>
-            <div><Label>State *</Label><Input value={form.state} onChange={(e) => update("state", e.target.value)} autoComplete="address-level1" /></div>
-            <div><Label>Pincode *</Label><Input inputMode="numeric" value={form.pincode} onChange={(e) => update("pincode", e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="postal-code" /></div>
-            <div className="sm:col-span-2"><Label>Order Notes (optional)</Label><Textarea value={form.notes} onChange={(e) => update("notes", e.target.value)} rows={2} /></div>
+        <div className="lg:col-span-2 space-y-6">
+          <div className="glass-card p-4 sm:p-6 space-y-4">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground mb-2">Shipping Details</h1>
+            <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
+              <div><Label>Full Name *</Label><Input value={form.name} onChange={(e) => update("name", e.target.value)} autoComplete="name" /></div>
+              <div><Label>Mobile *</Label><Input type="tel" inputMode="numeric" value={form.mobile} onChange={(e) => update("mobile", e.target.value.replace(/\D/g, ""))} maxLength={10} autoComplete="tel" /></div>
+              <div className="sm:col-span-2"><Label>Email</Label><Input type="email" inputMode="email" value={form.email} onChange={(e) => update("email", e.target.value)} autoComplete="email" /></div>
+              <div className="sm:col-span-2"><Label>Address *</Label><Textarea value={form.address} onChange={(e) => update("address", e.target.value)} rows={2} autoComplete="street-address" /></div>
+              <div><Label>City *</Label><Input value={form.city} onChange={(e) => update("city", e.target.value)} autoComplete="address-level2" /></div>
+              <div><Label>State *</Label><Input value={form.state} onChange={(e) => update("state", e.target.value)} autoComplete="address-level1" /></div>
+              <div><Label>Pincode *</Label><Input inputMode="numeric" value={form.pincode} onChange={(e) => update("pincode", e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="postal-code" /></div>
+              <div className="sm:col-span-2"><Label>Order Notes (optional)</Label><Textarea value={form.notes} onChange={(e) => update("notes", e.target.value)} rows={2} /></div>
+            </div>
           </div>
+
+          {user && repurchaseBalance > 0 && (
+            <div className="glass-card p-4 sm:p-6 space-y-3 border border-amber-500/20">
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-4 h-4 text-amber-600" />
+                <h2 className="font-display font-bold text-foreground">Use Repurchase Wallet</h2>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Available balance: <strong className="text-amber-600">₹{repurchaseBalance.toLocaleString()}</strong> · Order total: ₹{total.toLocaleString()}
+              </p>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <Checkbox checked={useRepurchase} onCheckedChange={(v) => {
+                  const on = !!v;
+                  setUseRepurchase(on);
+                  if (on) setRepurchaseAmount(String(Math.min(repurchaseBalance, total)));
+                  else setRepurchaseAmount("");
+                }} />
+                <span className="text-sm">Apply Repurchase Wallet to this order</span>
+              </label>
+              {useRepurchase && (
+                <div className="grid sm:grid-cols-[1fr_auto] gap-2 items-end">
+                  <div>
+                    <Label className="text-xs">Amount to use (₹)</Label>
+                    <Input type="number" min="1" max={Math.min(repurchaseBalance, total)} value={repurchaseAmount}
+                      onChange={(e) => setRepurchaseAmount(e.target.value)} />
+                  </div>
+                  <Button type="button" variant="outline" size="sm"
+                    onClick={() => setRepurchaseAmount(String(Math.min(repurchaseBalance, total)))}>
+                    Use Max
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Desktop summary */}
         <div className="hidden lg:block glass-card p-6 h-fit space-y-4 sticky top-20">
           <h2 className="font-display text-xl font-bold text-foreground">Order Summary</h2>
           <div className="space-y-2 text-sm max-h-64 overflow-y-auto pr-1">
@@ -201,10 +258,20 @@ const Checkout = () => {
           <div className="border-t border-border pt-3 space-y-1 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">₹{subtotal.toLocaleString()}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{SHIPPING_CHARGE === 0 ? "FREE" : `₹${SHIPPING_CHARGE}`}</span></div>
-            <div className="flex justify-between text-lg font-bold pt-2 border-t border-border mt-2"><span>Total</span><span className="text-primary tabular-nums">₹{total.toLocaleString()}</span></div>
+            {requestedRepurchase > 0 && (
+              <div className="flex justify-between text-amber-600">
+                <span>Repurchase Wallet</span>
+                <span>−₹{requestedRepurchase.toLocaleString()}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-lg font-bold pt-2 border-t border-border mt-2">
+              <span>{payable > 0 ? "Pay Online" : "Total"}</span>
+              <span className="text-primary tabular-nums">₹{payable.toLocaleString()}</span>
+            </div>
           </div>
           <Button className="w-full btn-gold rounded-full" onClick={handlePay} disabled={loading}>
-            {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</> : `Pay ₹${total.toLocaleString()}`}
+            {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
+              : payable > 0 ? `Pay ₹${payable.toLocaleString()}` : `Place Order (Wallet)`}
           </Button>
           <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
             <ShieldCheck className="w-3 h-3" /> Secure payment via Razorpay
@@ -212,17 +279,13 @@ const Checkout = () => {
         </div>
       </div>
 
-      {/* Mobile sticky pay bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button className="w-full btn-gold rounded-full h-12 text-base" onClick={handlePay} disabled={loading}>
-          {loading ? (
-            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
-          ) : (
-            <>Pay ₹{total.toLocaleString()}</>
-          )}
+          {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
+            : payable > 0 ? <>Pay ₹{payable.toLocaleString()}</> : <>Place Order (Wallet)</>}
         </Button>
         <p className="text-[10px] text-muted-foreground text-center mt-1.5 flex items-center justify-center gap-1">
-          <ShieldCheck className="w-3 h-3" /> Secure payment via Razorpay
+          <ShieldCheck className="w-3 h-3" /> Secure payment
         </p>
       </div>
     </div>
