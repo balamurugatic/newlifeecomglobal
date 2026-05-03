@@ -1,20 +1,27 @@
 import { Button } from "@/components/ui/button";
 import { ChevronRight, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
+import heroBg from "@/assets/hero-bg.jpg";
 
 const Hero = () => (
-  <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-gradient-to-br from-[hsl(145,55%,22%)] via-[hsl(145,50%,28%)] to-[hsl(200,60%,25%)]">
-    {/* Background pattern */}
-    <div className="absolute inset-0 opacity-[0.06]" style={{
-      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cpath d='M200 20 L220 40 L250 35 L260 60 L290 70 L300 100 L320 120 L310 150 L330 170 L320 200 L340 230 L330 260 L310 280 L320 310 L300 340 L280 360 L260 380 L240 400 L220 420 L200 440 L180 420 L160 400 L140 380 L120 360 L110 340 L100 310 L90 280 L80 250 L90 220 L80 190 L90 160 L100 130 L120 110 L140 80 L160 50 L180 30Z' fill='white' stroke='white' stroke-width='2'/%3E%3C/svg%3E")`,
-      backgroundRepeat: 'no-repeat',
-      backgroundPosition: 'center right',
-      backgroundSize: '55%',
-    }} />
+  <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-[hsl(145,55%,18%)]">
+    {/* Background image: nature scene blended right, darker left */}
+    <img
+      src={heroBg}
+      alt=""
+      aria-hidden="true"
+      width={1920}
+      height={1080}
+      className="absolute inset-0 w-full h-full object-cover"
+    />
+    {/* Left-side darkening gradient for text clarity */}
+    <div className="absolute inset-0 bg-gradient-to-r from-[hsl(145,60%,10%)] via-[hsl(145,55%,18%)/0.85] to-transparent" />
+    {/* Subtle bottom vignette */}
+    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(145,60%,10%)/0.4] via-transparent to-transparent" />
 
-    {/* Gradient orbs */}
-    <div className="absolute top-20 right-10 w-80 h-80 bg-[hsl(42,85%,50%,0.1)] rounded-full blur-3xl animate-bg-drift" />
-    <div className="absolute bottom-20 left-10 w-96 h-96 bg-[hsl(200,50%,50%,0.08)] rounded-full blur-3xl animate-bg-drift" style={{ animationDelay: '-7s' }} />
+    {/* Soft gradient orbs */}
+    <div className="absolute top-20 right-10 w-80 h-80 bg-[hsl(42,85%,50%,0.08)] rounded-full blur-3xl animate-bg-drift" />
+    <div className="absolute bottom-20 left-10 w-96 h-96 bg-[hsl(155,50%,40%,0.1)] rounded-full blur-3xl animate-bg-drift" style={{ animationDelay: '-7s' }} />
 
     <div className="relative z-10 max-w-7xl mx-auto px-6 py-24 w-full">
       <div className="max-w-2xl">
