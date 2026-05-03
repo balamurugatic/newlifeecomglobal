@@ -57,6 +57,7 @@ const Index = () => {
       <TopBar />
       <Navbar />
       <Hero />
+      <OpportunitySearch />
       {isVisible("about") && <About />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
