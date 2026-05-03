@@ -8,6 +8,7 @@ import Products from "@/components/Products";
 import GroceriesCatalog from "@/components/GroceriesCatalog";
 import FashionCatalog from "@/components/FashionCatalog";
 import HealthcareCatalog from "@/components/HealthcareCatalog";
+import EbikeCatalog from "@/components/EbikeCatalog";
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
 import Testimonials from "@/components/Testimonials";
@@ -58,6 +59,7 @@ const Index = () => {
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
       {isVisible("healthcare_catalog") && <HealthcareCatalog />}
+      {isVisible("ebike_catalog") && <EbikeCatalog />}
       {isVisible("opportunity") && <Opportunity />}
       {isVisible("join_form") && <DistributorJoinForm />}
       {isVisible("training_gallery") && (
