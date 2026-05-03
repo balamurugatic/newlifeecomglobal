@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Gift, ArrowRightLeft, Users, IndianRupee } from "lucide-react";
+import AffiliateLinkCard from "@/components/user/AffiliateLinkCard";
 
 type DW = { balance: number; total_earned: number; total_transferred: number };
 type Txn = {
