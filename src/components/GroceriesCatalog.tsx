@@ -39,21 +39,12 @@ const GroceriesCatalog = () => {
             </div>
           </button>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mt-5">
+          <div className="flex justify-center mt-5">
             <Link to="/shop">
               <Button className="btn-gold rounded-full w-full sm:w-auto">
                 <ShoppingBag className="w-4 h-4 mr-2" /> Shop Groceries
               </Button>
             </Link>
-            <a
-              href="https://wa.me/919042088688?text=Hi%2C%20I%20would%20like%20to%20order%20from%20the%20Groceries%20catalogue"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="outline" className="rounded-full w-full sm:w-auto">
-                Order on WhatsApp
-              </Button>
-            </a>
           </div>
         </div>
       </div>
