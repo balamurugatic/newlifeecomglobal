@@ -12,7 +12,6 @@ import EbikeCatalog from "@/components/EbikeCatalog";
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
 import HomeLeadForm from "@/components/HomeLeadForm";
-import OpportunitySearch from "@/components/OpportunitySearch";
 import Testimonials from "@/components/Testimonials";
 import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
@@ -57,7 +56,6 @@ const Index = () => {
       <TopBar />
       <Navbar />
       <Hero />
-      <OpportunitySearch />
       {isVisible("about") && <About />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
