@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Plus, Trash2, Save, Search } from "lucide-react";
+import { Crown, Plus, Trash2, Save, Search, Eye, EyeOff } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 type Rank = {
   id: string;
@@ -41,7 +42,7 @@ const AdminRanks = () => {
   const load = async () => {
     const [{ data: r }, { data: m }, { data: p }] = await Promise.all([
       supabase.from("ranks").select("*").order("level"),
-      supabase.from("mlm_members").select("id,user_id,member_code,rank,eligible_rank,rank_status,rank_admin_note").order("created_at", { ascending: false }).limit(500),
+      supabase.from("mlm_members").select("id,user_id,member_code,rank,eligible_rank,rank_status,rank_admin_note,rank_note_visible").order("created_at", { ascending: false }).limit(500),
       supabase.from("profiles").select("user_id,full_name,mobile"),
     ]);
     setRanks(r || []);
@@ -149,14 +150,28 @@ const AdminRanks = () => {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="md:col-span-5">
+                    <div className="md:col-span-5 space-y-2">
                       <Label className="text-xs">Admin Note</Label>
-                      <Input
+                      <Textarea
                         defaultValue={m.rank_admin_note || ""}
                         onBlur={(e) => e.target.value !== (m.rank_admin_note || "") && updateMemberRank(m.id, { rank_admin_note: e.target.value })}
-                        placeholder="Optional note shown to user"
-                        className="h-9"
+                        placeholder="Note for the user (e.g. verification details, reward release info)"
+                        rows={2}
+                        className="text-sm"
                       />
+                      <div className="flex items-center justify-between rounded-md border border-border bg-secondary/30 px-3 py-2">
+                        <div className="flex items-center gap-2 text-xs">
+                          {m.rank_note_visible ? <Eye className="w-3.5 h-3.5 text-green-600" /> : <EyeOff className="w-3.5 h-3.5 text-muted-foreground" />}
+                          <span className="font-medium">Show note to user</span>
+                          <span className="text-muted-foreground">
+                            {m.rank_status === "locked" ? "(also requires status: Eligible or Achieved)" : ""}
+                          </span>
+                        </div>
+                        <Switch
+                          checked={!!m.rank_note_visible}
+                          onCheckedChange={(v) => updateMemberRank(m.id, { rank_note_visible: v })}
+                        />
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
