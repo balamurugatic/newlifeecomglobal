@@ -94,37 +94,60 @@ const RankEligibilityCard = () => {
           <p className="text-xs text-muted-foreground italic">Note: {member.rank_admin_note}</p>
         )}
 
-        {nextRank && (
-          <div className="space-y-3 pt-2 border-t border-border">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">Next: {nextRank.name}</p>
-              {nextRank.reward && <span className="text-xs text-yellow-600 font-medium">🎁 {nextRank.reward}</span>}
+        {nextRank && (() => {
+          const remLeft = Math.max(0, nextRank.min_left_bv - leftBV);
+          const remRight = Math.max(0, nextRank.min_right_bv - rightBV);
+          const remRefs = Math.max(0, nextRank.min_direct_referrals - directCount);
+          const overall = Math.round(
+            (pct(leftBV, nextRank.min_left_bv) + pct(rightBV, nextRank.min_right_bv) + pct(directCount, nextRank.min_direct_referrals)) / 3
+          );
+          const rows = [
+            { label: "Left BV", have: leftBV, need: nextRank.min_left_bv, rem: remLeft },
+            { label: "Right BV", have: rightBV, need: nextRank.min_right_bv, rem: remRight },
+            { label: "Direct Referrals", have: directCount, need: nextRank.min_direct_referrals, rem: remRefs },
+          ];
+          return (
+            <div className="space-y-3 pt-2 border-t border-border">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">Next: {nextRank.name}</p>
+                {nextRank.reward && <span className="text-xs text-yellow-600 font-medium">🎁 {nextRank.reward}</span>}
+              </div>
+
+              <div className="rounded-lg bg-gradient-to-r from-yellow-500/10 to-primary/10 border border-yellow-500/20 p-3">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-semibold text-foreground">Overall Progress</span>
+                  <span className="text-sm font-bold text-yellow-600">{overall}%</span>
+                </div>
+                <Progress value={overall} className="h-2.5" />
+                {overall >= 100 ? (
+                  <p className="text-[11px] text-green-600 font-medium mt-2">🎉 You meet all targets — awaiting admin verification.</p>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground mt-2">Keep going! Complete the targets below to unlock {nextRank.name}.</p>
+                )}
+              </div>
+
+              <div className="space-y-2.5">
+                {rows.map((r) => (
+                  <div key={r.label}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-muted-foreground">{r.label}</span>
+                      <span className="font-medium">
+                        {r.have.toLocaleString()} / {r.need.toLocaleString()}
+                        {r.rem > 0 && (
+                          <span className="ml-2 text-yellow-600">· {r.rem.toLocaleString()} to go</span>
+                        )}
+                        {r.rem === 0 && r.need > 0 && (
+                          <span className="ml-2 text-green-600">✓ Done</span>
+                        )}
+                      </span>
+                    </div>
+                    <Progress value={pct(r.have, r.need)} className="h-1.5" />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground">Left BV</span>
-                  <span className="font-medium">{leftBV.toLocaleString()} / {nextRank.min_left_bv.toLocaleString()}</span>
-                </div>
-                <Progress value={pct(leftBV, nextRank.min_left_bv)} className="h-1.5" />
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground">Right BV</span>
-                  <span className="font-medium">{rightBV.toLocaleString()} / {nextRank.min_right_bv.toLocaleString()}</span>
-                </div>
-                <Progress value={pct(rightBV, nextRank.min_right_bv)} className="h-1.5" />
-              </div>
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground">Direct Referrals</span>
-                  <span className="font-medium">{directCount} / {nextRank.min_direct_referrals}</span>
-                </div>
-                <Progress value={pct(directCount, nextRank.min_direct_referrals)} className="h-1.5" />
-              </div>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </CardContent>
     </Card>
   );
