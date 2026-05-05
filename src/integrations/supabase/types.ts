@@ -1132,6 +1132,7 @@ export type Database = {
           carry_forward_right_bv: number
           created_at: string
           daily_income: number
+          eligible_rank: string | null
           id: string
           join_package: string | null
           last_income_date: string | null
@@ -1142,6 +1143,9 @@ export type Database = {
           placement_parent_id: string | null
           position: string | null
           rank: string
+          rank_admin_note: string | null
+          rank_status: string
+          rank_updated_at: string | null
           registration_status: string
           right_bv: number
           sponsor_id: string | null
@@ -1159,6 +1163,7 @@ export type Database = {
           carry_forward_right_bv?: number
           created_at?: string
           daily_income?: number
+          eligible_rank?: string | null
           id?: string
           join_package?: string | null
           last_income_date?: string | null
@@ -1169,6 +1174,9 @@ export type Database = {
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
+          rank_admin_note?: string | null
+          rank_status?: string
+          rank_updated_at?: string | null
           registration_status?: string
           right_bv?: number
           sponsor_id?: string | null
@@ -1186,6 +1194,7 @@ export type Database = {
           carry_forward_right_bv?: number
           created_at?: string
           daily_income?: number
+          eligible_rank?: string | null
           id?: string
           join_package?: string | null
           last_income_date?: string | null
@@ -1196,6 +1205,9 @@ export type Database = {
           placement_parent_id?: string | null
           position?: string | null
           rank?: string
+          rank_admin_note?: string | null
+          rank_status?: string
+          rank_updated_at?: string | null
           registration_status?: string
           right_bv?: number
           sponsor_id?: string | null
@@ -1861,6 +1873,51 @@ export type Database = {
           created_by?: string | null
           id?: string
           title?: string
+        }
+        Relationships: []
+      }
+      ranks: {
+        Row: {
+          active: boolean
+          badge_color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          level: number
+          min_direct_referrals: number
+          min_left_bv: number
+          min_right_bv: number
+          name: string
+          reward: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          badge_color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level?: number
+          min_direct_referrals?: number
+          min_left_bv?: number
+          min_right_bv?: number
+          name: string
+          reward?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          badge_color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level?: number
+          min_direct_referrals?: number
+          min_left_bv?: number
+          min_right_bv?: number
+          name?: string
+          reward?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

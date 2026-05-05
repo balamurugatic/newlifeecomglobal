@@ -93,6 +93,7 @@ import AdminRepurchaseWallet from "./pages/AdminRepurchaseWallet";
 import UserReports from "./pages/UserReports";
 import AdminDirectReferral from "./pages/AdminDirectReferral";
 import AdminReports from "./pages/AdminReports";
+import AdminRanks from "./pages/AdminRanks";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
@@ -175,6 +176,7 @@ const App = () => (
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/ranks" element={<AdminRanks />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
