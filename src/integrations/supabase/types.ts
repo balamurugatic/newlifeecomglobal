@@ -1144,6 +1144,7 @@ export type Database = {
           position: string | null
           rank: string
           rank_admin_note: string | null
+          rank_note_visible: boolean
           rank_status: string
           rank_updated_at: string | null
           registration_status: string
@@ -1175,6 +1176,7 @@ export type Database = {
           position?: string | null
           rank?: string
           rank_admin_note?: string | null
+          rank_note_visible?: boolean
           rank_status?: string
           rank_updated_at?: string | null
           registration_status?: string
@@ -1206,6 +1208,7 @@ export type Database = {
           position?: string | null
           rank?: string
           rank_admin_note?: string | null
+          rank_note_visible?: boolean
           rank_status?: string
           rank_updated_at?: string | null
           registration_status?: string
