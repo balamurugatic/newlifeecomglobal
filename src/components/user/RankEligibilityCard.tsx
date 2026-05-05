@@ -90,8 +90,14 @@ const RankEligibilityCard = () => {
           </div>
         )}
 
-        {member?.rank_admin_note && (
-          <p className="text-xs text-muted-foreground italic">Note: {member.rank_admin_note}</p>
+        {member?.rank_admin_note && member?.rank_note_visible && status !== "locked" && (
+          <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-3 flex gap-2">
+            <Sparkles className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
+            <div className="text-xs">
+              <p className="font-semibold text-yellow-700 dark:text-yellow-400 mb-0.5">Message from Admin</p>
+              <p className="text-foreground/80 whitespace-pre-wrap">{member.rank_admin_note}</p>
+            </div>
+          </div>
         )}
 
         {nextRank && (() => {
