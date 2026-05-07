@@ -17,7 +17,7 @@ const Navbar = () => {
     { href: "#about", label: "ABOUT US", isRoute: false },
     { href: "/shop", label: "SHOP", isRoute: true },
     { href: "/catalogue", label: "PRODUCTS", isRoute: true },
-    { href: "/#legal", label: "LEGAL", isRoute: true },
+    { href: "#legal", label: "LEGAL", isRoute: false },
     { href: "#contact", label: "CONTACT US", isRoute: false },
   ];
 
