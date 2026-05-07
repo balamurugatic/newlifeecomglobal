@@ -71,7 +71,7 @@ const Index = () => {
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
       {isVisible("testimonials") && <Testimonials />}
-      {isVisible("certificates") && <Certificates />}
+      
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />
