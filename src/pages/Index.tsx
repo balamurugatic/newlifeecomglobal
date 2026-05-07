@@ -14,6 +14,7 @@ import DistributorJoinForm from "@/components/DistributorJoinForm";
 import HomeLeadForm from "@/components/HomeLeadForm";
 import Testimonials from "@/components/Testimonials";
 import Certificates from "@/components/Certificates";
+import LegalSection from "@/components/LegalSection";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import TrainingGallery from "@/components/TrainingGallery";
@@ -71,6 +72,7 @@ const Index = () => {
       )}
       {isVisible("testimonials") && <Testimonials />}
       {isVisible("certificates") && <Certificates />}
+      {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />
       <Footer />
