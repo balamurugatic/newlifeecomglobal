@@ -92,7 +92,7 @@ const LegalSection = () => {
                   size="sm"
                   variant="outline"
                   className="w-full"
-                  onClick={() => handleDownload(doc.img, doc.file)}
+                  onClick={() => handleDownload(doc.downloadUrl, doc.file)}
                 >
                   <Download className="w-4 h-4 mr-2" /> Download
                 </Button>
