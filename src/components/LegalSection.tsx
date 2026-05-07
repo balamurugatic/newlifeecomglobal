@@ -116,7 +116,7 @@ const LegalSection = () => {
               className="mt-4 btn-gold"
               onClick={(e) => {
                 e.stopPropagation();
-                handleDownload(documents[selected].img, documents[selected].file);
+                handleDownload(documents[selected].downloadUrl, documents[selected].file);
               }}
             >
               <Download className="w-4 h-4 mr-2" /> Download {documents[selected].title}
