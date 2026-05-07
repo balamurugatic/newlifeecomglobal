@@ -10,12 +10,12 @@ import certIncorporation from "@/assets/cert-incorporation.jpg";
 import certPanGst from "@/assets/cert-pan-gst.jpg";
 
 const documents = [
-  { title: "FSSAI License", desc: "Food Safety & Standards Authority of India", img: certFssai, file: "fssai-license.jpg" },
-  { title: "DPIIT Recognition", desc: "Startup India – Certificate of Recognition", img: certDpiit, file: "dpiit-recognition.jpg" },
-  { title: "Certificate of Incorporation", desc: "Ministry of Corporate Affairs, Govt. of India", img: certIncorporation, file: "certificate-of-incorporation.jpg" },
-  { title: "UDYAM Registration", desc: "MSME – Micro Enterprise Registration", img: certUdyam, file: "udyam-registration.jpg" },
-  { title: "PAN & GST Registration", desc: "Income Tax Dept & Goods and Services Tax", img: certPanGst, file: "pan-gst-registration.jpg" },
-  { title: "Aram Virudhugal 2025", desc: "Growing Startup of the Year Award", img: certAward, file: "aram-virudhugal-2025-award.jpg" },
+  { title: "FSSAI License", desc: "Food Safety & Standards Authority of India", img: certFssai, file: "fssai-license.jpg", downloadUrl: "/legal/fssai-license.jpg" },
+  { title: "DPIIT Recognition", desc: "Startup India – Certificate of Recognition", img: certDpiit, file: "dpiit-recognition.jpg", downloadUrl: "/legal/dpiit-recognition.jpg" },
+  { title: "Certificate of Incorporation", desc: "Ministry of Corporate Affairs, Govt. of India", img: certIncorporation, file: "certificate-of-incorporation.jpg", downloadUrl: "/legal/certificate-of-incorporation.jpg" },
+  { title: "UDYAM Registration", desc: "MSME – Micro Enterprise Registration", img: certUdyam, file: "udyam-registration.jpg", downloadUrl: "/legal/udyam-registration.jpg" },
+  { title: "PAN & GST Registration", desc: "Income Tax Dept & Goods and Services Tax", img: certPanGst, file: "pan-gst-registration.jpg", downloadUrl: "/legal/pan-gst-registration.jpg" },
+  { title: "Aram Virudhugal 2025", desc: "Growing Startup of the Year Award", img: certAward, file: "aram-virudhugal-2025-award.jpg", downloadUrl: "/legal/aram-virudhugal-2025-award.jpg" },
 ];
 
 const handleDownload = async (url: string, filename: string) => {
