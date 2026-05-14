@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity_logs: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           content: string
@@ -1712,10 +1742,15 @@ export type Database = {
           address: string | null
           created_at: string
           date_of_birth: string | null
+          delete_reason: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           full_name: string
           id: string
+          last_login_ip: string | null
           mobile: string | null
           photo_url: string | null
+          suspended_at: string | null
           updated_at: string
           user_id: string
         }
@@ -1723,10 +1758,15 @@ export type Database = {
           address?: string | null
           created_at?: string
           date_of_birth?: string | null
+          delete_reason?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           full_name: string
           id?: string
+          last_login_ip?: string | null
           mobile?: string | null
           photo_url?: string | null
+          suspended_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1734,10 +1774,15 @@ export type Database = {
           address?: string | null
           created_at?: string
           date_of_birth?: string | null
+          delete_reason?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           full_name?: string
           id?: string
+          last_login_ip?: string | null
           mobile?: string | null
           photo_url?: string | null
+          suspended_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -2338,6 +2383,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_login_logs: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_order_items: {
         Row: {
           amount: number
@@ -2729,7 +2801,7 @@ export type Database = {
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
     Enums: {
-      app_role: "admin" | "user" | "staff"
+      app_role: "admin" | "user" | "staff" | "super_admin"
       training_category:
         | "beginner"
         | "product"
@@ -2863,7 +2935,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "staff"],
+      app_role: ["admin", "user", "staff", "super_admin"],
       training_category: [
         "beginner",
         "product",
