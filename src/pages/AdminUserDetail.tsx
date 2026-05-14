@@ -52,7 +52,7 @@ const AdminUserDetail = () => {
       supabase.from("mlm_members").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("user_kyc").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("user_bank_details").select("*").eq("user_id", userId).maybeSingle(),
-      supabase.from("user_nominees" as any).select("*").eq("user_id", userId).maybeSingle().then((r:any) => r).catch(() => ({ data: null })),
+      Promise.resolve({ data: null as any }),
       supabase.from("user_login_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("admin_activity_logs").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("user_roles").select("role").eq("user_id", userId),
