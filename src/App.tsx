@@ -155,6 +155,8 @@ const App = () => (
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/users/trash" element={<AdminUserTrash />} />
+            <Route path="/admin/users/:userId" element={<AdminUserDetail />} />
             <Route path="/admin/kyc" element={<AdminKYC />} />
             <Route path="/admin/bank-approvals" element={<AdminBankApprovals />} />
             <Route path="/admin/mlm/tree" element={<AdminMLMTree />} />
