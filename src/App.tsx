@@ -22,6 +22,8 @@ import ResetPassword from "./pages/ResetPassword";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
 import AdminUsers from "./pages/AdminUsers";
+import AdminUserDetail from "./pages/AdminUserDetail";
+import AdminUserTrash from "./pages/AdminUserTrash";
 import AdminMLMTree from "./pages/AdminMLMTree";
 import AdminMLMSettings from "./pages/AdminMLMSettings";
 import AdminPayouts from "./pages/AdminPayouts";
