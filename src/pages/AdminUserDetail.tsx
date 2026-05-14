@@ -1,0 +1,293 @@
+import AdminLayout from "@/components/admin/AdminLayout";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import {
+  ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
+  Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX,
+} from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+const Section = ({ title, icon: Icon, children }: any) => (
+  <Card>
+    <CardHeader className="pb-3">
+      <CardTitle className="text-base flex items-center gap-2">
+        <Icon className="w-4 h-4 text-primary" /> {title}
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="space-y-2 text-sm">{children}</CardContent>
+  </Card>
+);
+
+const Row = ({ label, value }: { label: string; value: any }) => (
+  <div className="grid grid-cols-3 gap-2">
+    <span className="text-muted-foreground">{label}</span>
+    <span className="col-span-2 text-foreground break-words">{value || "—"}</span>
+  </div>
+);
+
+const AdminUserDetail = () => {
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any>({});
+
+  const fetchAll = async () => {
+    if (!userId) return;
+    setLoading(true);
+    const [
+      { data: profile }, { data: member }, { data: kyc }, { data: bank },
+      { data: nominee }, { data: logs }, { data: actLogs }, { data: roles },
+    ] = await Promise.all([
+      supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
+      supabase.from("mlm_members").select("*").eq("user_id", userId).maybeSingle(),
+      supabase.from("user_kyc").select("*").eq("user_id", userId).maybeSingle(),
+      supabase.from("user_bank_details").select("*").eq("user_id", userId).maybeSingle(),
+      Promise.resolve({ data: null as any }),
+      supabase.from("user_login_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
+      supabase.from("admin_activity_logs").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(20),
+      supabase.from("user_roles").select("role").eq("user_id", userId),
+    ]);
+
+    let sponsorProfile: any = null;
+    let sponsorMember: any = null;
+    if (member?.sponsor_id) {
+      const { data: sm } = await supabase.from("mlm_members").select("*").eq("id", member.sponsor_id).maybeSingle();
+      sponsorMember = sm;
+      if (sm?.user_id) {
+        const { data: sp } = await supabase.from("profiles").select("full_name, mobile").eq("user_id", sm.user_id).maybeSingle();
+        sponsorProfile = sp;
+      }
+    }
+
+    setData({ profile, member, kyc, bank, nominee, logs: logs || [], actLogs: actLogs || [], roles: roles || [], sponsorProfile, sponsorMember });
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchAll(); }, [userId]);
+
+  const logAction = async (action: string, details: any = {}) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || !userId) return;
+    await supabase.from("admin_activity_logs").insert({
+      admin_id: user.id, target_user_id: userId, action, details,
+    });
+  };
+
+  const toggleSuspend = async () => {
+    const isSuspended = !!data.profile?.suspended_at;
+    await supabase.from("profiles")
+      .update({ suspended_at: isSuspended ? null : new Date().toISOString() })
+      .eq("user_id", userId);
+    await logAction(isSuspended ? "unsuspend_user" : "suspend_user");
+    toast({ title: isSuspended ? "User reactivated" : "User suspended" });
+    fetchAll();
+  };
+
+  const softDelete = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    await supabase.from("profiles")
+      .update({ deleted_at: new Date().toISOString(), deleted_by: user?.id })
+      .eq("user_id", userId);
+    await logAction("soft_delete_user");
+    toast({ title: "User moved to Trash" });
+    navigate("/admin/users");
+  };
+
+  const setKycStatus = async (status: "approved" | "rejected") => {
+    await supabase.from("user_kyc").update({ status }).eq("user_id", userId);
+    await logAction(`kyc_${status}`);
+    toast({ title: `KYC ${status}` });
+    fetchAll();
+  };
+
+  const resetPassword = async () => {
+    const { error } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: userId } });
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    await logAction("reset_password");
+    toast({ title: "Password reset email sent" });
+  };
+
+  if (loading) return <AdminLayout><div className="p-12 text-center text-muted-foreground">Loading...</div></AdminLayout>;
+  if (!data.profile) return <AdminLayout><div className="p-12 text-center text-muted-foreground">User not found.</div></AdminLayout>;
+
+  const p = data.profile, m = data.member, k = data.kyc, b = data.bank, n = data.nominee;
+  const isSuspended = !!p.suspended_at;
+
+  return (
+    <AdminLayout>
+      <div className="p-6 space-y-6 max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={() => navigate("/admin/users")}>
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+            <div className="flex items-center gap-3">
+              {p.photo_url ? (
+                <img src={p.photo_url} alt="" className="w-14 h-14 rounded-full object-cover" />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                  <span className="text-primary font-bold text-lg">{p.full_name?.charAt(0)?.toUpperCase() || "U"}</span>
+                </div>
+              )}
+              <div>
+                <h1 className="font-display text-xl font-bold text-foreground">{p.full_name}</h1>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-xs font-mono text-muted-foreground">{m?.member_code || "—"}</span>
+                  <Badge variant={isSuspended ? "destructive" : (m?.status === "active" ? "default" : "secondary")}>
+                    {isSuspended ? "suspended" : (m?.status || "inactive")}
+                  </Badge>
+                  {data.roles.map((r: any) => (
+                    <Badge key={r.role} variant="outline">{r.role}</Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {k?.status === "pending" && (
+              <>
+                <Button size="sm" variant="default" onClick={() => setKycStatus("approved")}>
+                  <ShieldCheck className="w-4 h-4 mr-1" /> Approve KYC
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => setKycStatus("rejected")}>
+                  <ShieldX className="w-4 h-4 mr-1" /> Reject KYC
+                </Button>
+              </>
+            )}
+            <Button size="sm" variant="outline" onClick={resetPassword}>
+              <KeyRound className="w-4 h-4 mr-1" /> Reset Password
+            </Button>
+            <Button size="sm" variant={isSuspended ? "default" : "outline"} onClick={toggleSuspend}>
+              <Power className="w-4 h-4 mr-1" /> {isSuspended ? "Reactivate" : "Suspend"}
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="destructive">
+                  <Trash2 className="w-4 h-4 mr-1" /> Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    <strong>{p.full_name}</strong> will be moved to the Trash section. You can restore them later.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={softDelete}>Move to Trash</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </div>
+
+        {/* Sections */}
+        <div className="grid md:grid-cols-2 gap-4">
+          <Section title="Basic Information" icon={User}>
+            <Row label="Profile ID" value={m?.member_code} />
+            <Row label="Full Name" value={p.full_name} />
+            <Row label="Mobile" value={p.mobile} />
+            <Row label="Status" value={isSuspended ? "Suspended" : m?.status} />
+            <Row label="Registration Status" value={m?.registration_status} />
+            <Row label="Package" value={m?.join_package} />
+            <Row label="Rank" value={m?.rank} />
+          </Section>
+
+          <Section title="Personal Information" icon={User}>
+            <Row label="Date of Birth" value={p.date_of_birth} />
+            <Row label="Address" value={p.address} />
+            <Row label="Last Login IP" value={p.last_login_ip} />
+            <Row label="Created" value={new Date(p.created_at).toLocaleString()} />
+          </Section>
+
+          <Section title="Sponsor Mapping" icon={UsersIcon}>
+            <Row label="Sponsor ID" value={data.sponsorMember?.member_code} />
+            <Row label="Sponsor Name" value={data.sponsorProfile?.full_name} />
+            <Row label="Sponsor Mobile" value={data.sponsorProfile?.mobile} />
+            <Row label="Position" value={m?.position} />
+          </Section>
+
+          <Section title="Bank Details" icon={CreditCard}>
+            <Row label="Account Holder" value={b?.account_holder_name} />
+            <Row label="Bank Name" value={b?.bank_name} />
+            <Row label="Account Number" value={b?.account_number} />
+            <Row label="IFSC" value={b?.ifsc_code} />
+            <Row label="UPI ID" value={b?.upi_id} />
+            <Row label="Status" value={b?.status} />
+          </Section>
+
+          <Section title="Communication Address" icon={MapPin}>
+            <Row label="Address" value={p.address} />
+            <Row label="Mobile" value={p.mobile} />
+          </Section>
+
+          <Section title="Nominee Information" icon={UsersIcon}>
+            <Row label="Name" value={n?.name} />
+            <Row label="Relation" value={n?.relation} />
+            <Row label="Mobile" value={n?.mobile} />
+            <Row label="Date of Birth" value={n?.date_of_birth} />
+          </Section>
+
+          <Section title="KYC Documents" icon={FileText}>
+            <Row label="PAN" value={k?.pan_number} />
+            <Row label="Aadhaar" value={k?.aadhaar_number} />
+            <Row label="Status" value={k?.status} />
+            {k?.pan_image_url && (
+              <a href={k.pan_image_url} target="_blank" rel="noopener" className="text-xs text-primary underline">View PAN</a>
+            )}
+            {k?.aadhaar_image_url && (
+              <a href={k.aadhaar_image_url} target="_blank" rel="noopener" className="text-xs text-primary underline ml-3">View Aadhaar</a>
+            )}
+          </Section>
+
+          <Section title="Login History" icon={Clock}>
+            {data.logs.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No login records yet.</p>
+            ) : (
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {data.logs.map((l: any) => (
+                  <div key={l.id} className="text-xs border-b border-border/50 pb-1">
+                    <span className="font-medium">{l.event}</span>{" · "}
+                    <span className="text-muted-foreground">{new Date(l.created_at).toLocaleString()}</span>
+                    {l.ip_address && <span className="text-muted-foreground"> · {l.ip_address}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Section>
+        </div>
+
+        {/* Admin actions log */}
+        <Section title="Admin Activity Log" icon={Shield}>
+          {data.actLogs.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No admin actions on this user yet.</p>
+          ) : (
+            <div className="space-y-1 max-h-60 overflow-y-auto">
+              {data.actLogs.map((l: any) => (
+                <div key={l.id} className="text-xs border-b border-border/50 pb-1 flex justify-between gap-3">
+                  <span className="font-medium">{l.action}</span>
+                  <span className="text-muted-foreground">{new Date(l.created_at).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Section>
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default AdminUserDetail;
