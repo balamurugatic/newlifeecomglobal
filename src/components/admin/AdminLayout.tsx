@@ -12,7 +12,8 @@ import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
-  { label: "Users", icon: Users, href: "/admin/users" },
+  { label: "User Management", icon: Users, href: "/admin/users" },
+  { label: "Trash", icon: Users, href: "/admin/users/trash" },
   { label: "KYC Approvals", icon: ShieldCheck, href: "/admin/kyc" },
   { label: "Bank Approvals", icon: Landmark, href: "/admin/bank-approvals" },
   { label: "MLM Network", icon: Network, href: "/admin/mlm/tree" },
