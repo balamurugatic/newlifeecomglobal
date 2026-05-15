@@ -39,20 +39,28 @@ const UserWallet = () => {
   const [submitting, setSubmitting] = useState(false);
   const [kycStatus, setKycStatus] = useState<string>("not_submitted");
   const [bankStatus, setBankStatus] = useState<string>("not_submitted");
+  const [member, setMember] = useState<any>(null);
+  const [settings, setSettings] = useState<Record<string, string>>({});
 
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [{ data: w }, { data: wd }, { data: k }, { data: b }] = await Promise.all([
+    const [{ data: w }, { data: wd }, { data: k }, { data: b }, { data: m }, { data: s }] = await Promise.all([
       supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", user.id).single(),
       supabase.from("withdrawal_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("user_kyc").select("status").eq("user_id", user.id).maybeSingle(),
       supabase.from("user_bank_details").select("status").eq("user_id", user.id).maybeSingle(),
+      supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
+      supabase.from("mlm_settings").select("setting_key, setting_value"),
     ]);
     if (w) setWallet(w);
     setWithdrawals(wd || []);
     if (k) setKycStatus(k.status);
     if (b) setBankStatus(b.status);
+    setMember(m);
+    const map: Record<string, string> = {};
+    (s || []).forEach((r: any) => { map[r.setting_key] = r.setting_value; });
+    setSettings(map);
     setLoading(false);
   };
 
