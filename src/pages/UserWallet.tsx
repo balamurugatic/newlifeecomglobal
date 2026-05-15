@@ -181,6 +181,84 @@ const UserWallet = () => {
           </Card>
         </div>
 
+        {member && (() => {
+          const matchIncome = Number(settings.match_income || 300);
+          const dailyCap = Number(settings.daily_cap || 5000);
+          const today = new Date().toISOString().slice(0, 10);
+          const isToday = member.last_income_date === today;
+          const todayIncome = isToday ? Number(member.daily_income || 0) : 0;
+          const todayPairs = isToday ? Number(member.today_pairs || 0) : 0;
+          const remaining = Math.max(dailyCap - todayIncome, 0);
+          const leftBV = Number(member.total_left_bv || 0) + Number(member.carry_forward_left_bv || 0);
+          const rightBV = Number(member.total_right_bv || 0) + Number(member.carry_forward_right_bv || 0);
+          const possiblePairs = Math.floor(Math.min(leftBV, rightBV) / 5000);
+          const eligible = kycStatus === "approved" && bankStatus === "approved" && member.status === "active";
+          return (
+            <Card className="border-primary/20">
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-foreground flex items-center gap-2">
+                    <GitMerge className="w-5 h-5 text-primary" /> Pair Commission & Daily Income
+                  </h2>
+                  <Badge variant={eligible ? "default" : "secondary"} className="gap-1">
+                    {eligible ? <ShieldCheck className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                    {eligible ? "Eligible" : "Not Eligible"}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                    <p className="text-[10px] text-muted-foreground uppercase">Today's Pairs</p>
+                    <p className="text-xl font-bold text-primary">{todayPairs}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                    <p className="text-[10px] text-muted-foreground uppercase">Earned Today</p>
+                    <p className="text-xl font-bold text-primary">₹{todayIncome.toLocaleString("en-IN")}</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/40">
+                    <p className="text-[10px] text-muted-foreground uppercase">Cap Remaining</p>
+                    <p className="text-xl font-bold">₹{remaining.toLocaleString("en-IN")}</p>
+                    <p className="text-[10px] text-muted-foreground">of ₹{dailyCap.toLocaleString("en-IN")}/day</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/40">
+                    <p className="text-[10px] text-muted-foreground uppercase">₹ per Pair</p>
+                    <p className="text-xl font-bold">₹{matchIncome}</p>
+                    <p className="text-[10px] text-muted-foreground">5000 BV : 5000 BV</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 pt-2 border-t border-border">
+                  <div>
+                    <p className="text-[10px] text-muted-foreground uppercase">Left BV</p>
+                    <p className="text-sm font-semibold">{leftBV.toLocaleString("en-IN")}</p>
+                    <p className="text-[10px] text-muted-foreground">CF: {Number(member.carry_forward_left_bv || 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground uppercase">Right BV</p>
+                    <p className="text-sm font-semibold">{rightBV.toLocaleString("en-IN")}</p>
+                    <p className="text-[10px] text-muted-foreground">CF: {Number(member.carry_forward_right_bv || 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground uppercase">Pending Pairs</p>
+                    <p className="text-sm font-semibold flex items-center gap-1">
+                      <Zap className="w-3 h-3 text-yellow-500" /> {possiblePairs}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">≈ ₹{(possiblePairs * matchIncome).toLocaleString("en-IN")}</p>
+                  </div>
+                </div>
+
+                {!eligible && (
+                  <div className="text-xs text-muted-foreground bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-2 space-y-1">
+                    {kycStatus !== "approved" && <p>• KYC not approved</p>}
+                    {bankStatus !== "approved" && <p>• Bank details not approved</p>}
+                    {member.status !== "active" && <p>• Member account not active</p>}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })()}
+
         <Card>
           <CardContent className="p-4">
             <h2 className="font-display font-bold text-foreground mb-3">Withdrawal History</h2>
