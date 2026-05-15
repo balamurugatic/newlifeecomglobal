@@ -167,6 +167,12 @@ const AdminUserDetail = () => {
                 </Button>
               </>
             )}
+            <Button size="sm" variant="outline" onClick={async () => {
+              try { await generatePayoutPdfForUser(userId!); toast({ title: "PDF downloaded" }); }
+              catch (e: any) { toast({ title: "PDF error", description: e.message, variant: "destructive" }); }
+            }}>
+              <Download className="w-4 h-4 mr-1" /> Payout PDF
+            </Button>
             <Button size="sm" variant="outline" onClick={resetPassword}>
               <KeyRound className="w-4 h-4 mr-1" /> Reset Password
             </Button>
