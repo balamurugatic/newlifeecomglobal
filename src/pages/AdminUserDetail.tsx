@@ -8,8 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
-  Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX,
+  Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX, Download,
 } from "lucide-react";
+import { generatePayoutPdfForUser } from "@/lib/payoutReport";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
