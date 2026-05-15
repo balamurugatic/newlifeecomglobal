@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Wallet, ArrowUpRight, IndianRupee, Clock, Lock, AlertCircle } from "lucide-react";
+import { Wallet, ArrowUpRight, IndianRupee, Clock, Lock, AlertCircle, GitMerge, Zap, ShieldCheck, Landmark } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 type WalletData = {
