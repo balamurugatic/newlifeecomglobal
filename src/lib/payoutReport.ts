@@ -66,7 +66,7 @@ export async function generatePayoutPdfForUser(userId: string) {
       ["Status", member?.status || "—"],
       ["KYC Status", kyc?.status || "not submitted"],
       ["PAN", kyc?.pan_number || "—"],
-      ["Aadhaar", kyc?.aadhaar_number ? "XXXX-XXXX-" + String(kyc.aadhaar_number).slice(-4) : "—"],
+      ["Aadhaar", kyc?.aadhar_number ? "XXXX-XXXX-" + String(kyc.aadhar_number).slice(-4) : "—"],
       ["Joined", dt(member?.created_at || profile?.created_at)],
     ],
   });
