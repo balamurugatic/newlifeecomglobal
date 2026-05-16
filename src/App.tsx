@@ -22,6 +22,7 @@ import ResetPassword from "./pages/ResetPassword";
 import AdminLeads from "./pages/AdminLeads";
 import AdminSettings from "./pages/AdminSettings";
 import AdminUsers from "./pages/AdminUsers";
+import AdminCreateUser from "./pages/AdminCreateUser";
 import AdminUserDetail from "./pages/AdminUserDetail";
 import AdminUserTrash from "./pages/AdminUserTrash";
 import AdminMLMTree from "./pages/AdminMLMTree";
@@ -155,6 +156,7 @@ const App = () => (
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/users/new" element={<AdminCreateUser />} />
             <Route path="/admin/users/trash" element={<AdminUserTrash />} />
             <Route path="/admin/users/:userId" element={<AdminUserDetail />} />
             <Route path="/admin/kyc" element={<AdminKYC />} />
