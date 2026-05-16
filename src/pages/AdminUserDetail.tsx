@@ -346,6 +346,83 @@ const AdminUserDetail = () => {
           </Section>
         </div>
 
+        {/* Income Summary */}
+        {(() => {
+          const incomes: any[] = data.incomes || [];
+          const w = data.wallet || { balance: 0, total_earned: 0, total_withdrawn: 0 };
+          const s = data.settings || {};
+          const rank = m?.rank || "Starter";
+          const dailyCap = Number(s[`daily_cap_${rank}`] ?? s.daily_cap ?? 5000);
+          const weeklyCap = Number(s[`weekly_cap_${rank}`] ?? s.weekly_cap ?? dailyCap * 5);
+          const today = new Date().toISOString().slice(0, 10);
+          const startOfWeek = (() => { const d = new Date(); const diff = (d.getDay() + 6) % 7; d.setDate(d.getDate() - diff); d.setHours(0,0,0,0); return d; })();
+          const byType: Record<string, number> = {};
+          let todayTotal = 0, weekTotal = 0, lifetime = 0;
+          incomes.forEach(i => {
+            const amt = Number(i.amount || 0);
+            byType[i.type] = (byType[i.type] || 0) + amt;
+            lifetime += amt;
+            const ts = new Date(i.created_at);
+            if (i.created_at.slice(0,10) === today) todayTotal += amt;
+            if (ts >= startOfWeek) weekTotal += amt;
+          });
+          return (
+            <Section title="Income Summary & Caps" icon={IndianRupee}>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                  <p className="text-[10px] uppercase text-muted-foreground">Wallet Balance</p>
+                  <p className="text-lg font-bold text-primary">₹{Number(w.balance).toLocaleString("en-IN")}</p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/40">
+                  <p className="text-[10px] uppercase text-muted-foreground">Total Earned</p>
+                  <p className="text-lg font-bold">₹{Number(w.total_earned).toLocaleString("en-IN")}</p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/40">
+                  <p className="text-[10px] uppercase text-muted-foreground">Total Withdrawn</p>
+                  <p className="text-lg font-bold">₹{Number(w.total_withdrawn).toLocaleString("en-IN")}</p>
+                </div>
+                <div className="p-3 rounded-lg bg-muted/40">
+                  <p className="text-[10px] uppercase text-muted-foreground">Lifetime Income</p>
+                  <p className="text-lg font-bold">₹{lifetime.toLocaleString("en-IN")}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+                <div className="p-3 rounded-lg border border-border">
+                  <p className="text-[10px] uppercase text-muted-foreground">Today</p>
+                  <p className="text-base font-bold">₹{todayTotal.toLocaleString("en-IN")}</p>
+                  <p className="text-[10px] text-muted-foreground">Cap: ₹{dailyCap.toLocaleString("en-IN")}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-border">
+                  <p className="text-[10px] uppercase text-muted-foreground">This Week</p>
+                  <p className="text-base font-bold">₹{weekTotal.toLocaleString("en-IN")}</p>
+                  <p className="text-[10px] text-muted-foreground">Cap: ₹{weeklyCap.toLocaleString("en-IN")}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-border">
+                  <p className="text-[10px] uppercase text-muted-foreground">Rank</p>
+                  <p className="text-base font-bold">{rank}</p>
+                  <p className="text-[10px] text-muted-foreground">{m?.rank_status || "—"}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-border">
+                  <p className="text-[10px] uppercase text-muted-foreground">Today's Pairs</p>
+                  <p className="text-base font-bold">{m?.last_income_date === today ? (m?.today_pairs || 0) : 0}</p>
+                  <p className="text-[10px] text-muted-foreground">Total: {m?.total_pairs || 0}</p>
+                </div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-border">
+                <p className="text-[10px] uppercase text-muted-foreground mb-2">By Income Type</p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(byType).length === 0 && <p className="text-xs text-muted-foreground">No income yet.</p>}
+                  {Object.entries(byType).map(([t, v]) => (
+                    <Badge key={t} variant="outline" className="font-mono">
+                      {t}: ₹{v.toLocaleString("en-IN")}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </Section>
+          );
+        })()}
+
         {/* Admin actions log */}
         <Section title="Admin Activity Log" icon={Shield}>
           {data.actLogs.length === 0 ? (
@@ -362,6 +439,40 @@ const AdminUserDetail = () => {
           )}
         </Section>
       </div>
+
+      {/* Reset & Reveal dialog */}
+      <Dialog open={!!revealedPw} onOpenChange={(o) => !o && setRevealedPw(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="w-5 h-5" /> New Password Generated
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Save and share this password securely. It will not be shown again.
+            </p>
+            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg font-mono text-base break-all">
+              <span className="flex-1">{revealedPw}</span>
+              <Button size="icon" variant="ghost" onClick={() => {
+                if (revealedPw) navigator.clipboard.writeText(revealedPw);
+                toast({ title: "Copied" });
+              }}>
+                <Copy className="w-4 h-4" />
+              </Button>
+            </div>
+            <Button className="w-full" onClick={() => {
+              const mobile = (data.profile?.mobile || "").replace(/\D/g, "");
+              if (!mobile || !revealedPw) return;
+              const num = mobile.length === 10 ? "91" + mobile : mobile;
+              const msg = `🔐 NEWLIFE Login Update\n\nMember ID: ${data.member?.member_code || ""}\nNew Password: ${revealedPw}\nLogin: https://newlifeecom.shop/login\n\nPlease change after logging in.`;
+              window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+            }}>
+              <MessageCircle className="w-4 h-4 mr-1" /> Send via WhatsApp
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
