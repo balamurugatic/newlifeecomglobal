@@ -18,6 +18,7 @@ const navItems = [
   { label: "Bank Approvals", icon: Landmark, href: "/admin/bank-approvals" },
   { label: "MLM Network", icon: Network, href: "/admin/mlm/tree" },
   { label: "MLM Settings", icon: Sliders, href: "/admin/mlm/settings" },
+  { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
   { label: "Payout Requests", icon: Wallet, href: "/admin/payout-management" },

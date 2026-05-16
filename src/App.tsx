@@ -27,6 +27,7 @@ import AdminUserDetail from "./pages/AdminUserDetail";
 import AdminUserTrash from "./pages/AdminUserTrash";
 import AdminMLMTree from "./pages/AdminMLMTree";
 import AdminMLMSettings from "./pages/AdminMLMSettings";
+import AdminControlPanel from "./pages/AdminControlPanel";
 import AdminPayouts from "./pages/AdminPayouts";
 import AdminOrders from "./pages/AdminOrders";
 import TrainingHome from "./pages/TrainingHome";
@@ -163,6 +164,7 @@ const App = () => (
             <Route path="/admin/bank-approvals" element={<AdminBankApprovals />} />
             <Route path="/admin/mlm/tree" element={<AdminMLMTree />} />
             <Route path="/admin/mlm/settings" element={<AdminMLMSettings />} />
+            <Route path="/admin/control-panel" element={<AdminControlPanel />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
             <Route path="/admin/payouts" element={<AdminPayouts />} />
             <Route path="/admin/payout-management" element={<AdminPayoutManagement />} />
