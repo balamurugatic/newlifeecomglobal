@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { user_id, new_password } = await req.json();
+    const { user_id, new_password, generate_and_reveal } = await req.json();
     if (!user_id) return json({ error: "user_id required" }, 400);
 
     const supabase = createClient(
