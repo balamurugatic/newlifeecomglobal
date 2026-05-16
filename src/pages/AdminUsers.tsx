@@ -276,6 +276,9 @@ const AdminUsers = () => {
             <p className="text-sm text-muted-foreground">{filtered.length} of {profiles.length} users</p>
           </div>
           <div className="flex gap-2">
+            <Button size="sm" onClick={() => navigate("/admin/users/new")}>
+              <Users className="w-4 h-4 mr-1" /> + Create User
+            </Button>
             <Button variant="outline" size="sm" onClick={() => navigate("/admin/users/trash")}>
               <Trash2 className="w-4 h-4 mr-1" /> Trash
             </Button>

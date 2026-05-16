@@ -113,11 +113,21 @@ const AuthPage = () => {
         await supabase.storage.from("payment-proofs").upload(filePath, paymentFile);
       }
 
-      // 3. Auto-generate welcome letter (fire-and-forget)
+      // 3. Auto-generate Welcome Letter + GST Invoice (fire-and-forget)
       if (signupData.user) {
-        supabase.functions.invoke("generate-user-document", {
-          body: { user_id: signupData.user.id, document_type: "welcome_letter" },
-        }).catch((e) => console.warn("welcome letter queued:", e));
+        const uid = signupData.user.id;
+        const amt = selectedPackage === "Gold" ? 9999 : 4999;
+        Promise.allSettled([
+          supabase.functions.invoke("generate-user-document", {
+            body: { user_id: uid, document_type: "welcome_letter" },
+          }),
+          supabase.functions.invoke("generate-user-document", {
+            body: { user_id: uid, document_type: "gst_invoice", package_name: selectedPackage, amount: amt },
+          }),
+          supabase.functions.invoke("send-welcome-email", {
+            body: { email, full_name: fullName, member_code: null, password, sponsor_id: sponsorMemberCode || sponsorId },
+          }),
+        ]).catch((e) => console.warn("post-signup automation:", e));
       }
 
       setSignupSuccess(true);
