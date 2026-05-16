@@ -240,7 +240,10 @@ const AdminUserDetail = () => {
               <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp
             </Button>
             <Button size="sm" variant="outline" onClick={resetPassword}>
-              <KeyRound className="w-4 h-4 mr-1" /> Reset Password
+              <KeyRound className="w-4 h-4 mr-1" /> Reset (Email Link)
+            </Button>
+            <Button size="sm" variant="outline" onClick={resetAndReveal}>
+              <Eye className="w-4 h-4 mr-1" /> Reset & Reveal
             </Button>
             <Button size="sm" variant={isSuspended ? "default" : "outline"} onClick={toggleSuspend}>
               <Power className="w-4 h-4 mr-1" /> {isSuspended ? "Reactivate" : "Suspend"}
