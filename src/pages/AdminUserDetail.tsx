@@ -128,6 +128,15 @@ const AdminUserDetail = () => {
     toast({ title: "Password reset email sent" });
   };
 
+  const resetAndReveal = async () => {
+    const { data: r, error } = await supabase.functions.invoke("admin-reset-password", {
+      body: { user_id: userId, generate_and_reveal: true },
+    });
+    if (error || !r?.password) return toast({ title: "Error", description: error?.message || "Failed", variant: "destructive" });
+    setRevealedPw(r.password);
+    await logAction("admin_generate_password");
+  };
+
   const resendWelcomeEmail = async () => {
     const { error } = await supabase.functions.invoke("send-welcome-email", {
       body: {
