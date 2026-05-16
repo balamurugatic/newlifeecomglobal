@@ -54,8 +54,29 @@ const AdminMLMSettings = () => {
     bv_4999: "BV for ₹4999 Starter Package",
     bv_9999: "BV for ₹9999 Gold Package",
     match_income: "Income per Binary Pair Match (₹)",
-    daily_cap: "Daily Binary Income Cap (₹)",
+    daily_cap: "Daily Binary Income Cap — Global Default (₹)",
+    weekly_cap: "Weekly Binary Income Cap — Global Default (₹)",
+    daily_cap_Starter: "Daily Cap — Starter (₹)",
+    weekly_cap_Starter: "Weekly Cap — Starter (₹)",
+    daily_cap_Silver: "Daily Cap — Silver (₹)",
+    weekly_cap_Silver: "Weekly Cap — Silver (₹)",
+    daily_cap_Gold: "Daily Cap — Gold (₹)",
+    weekly_cap_Gold: "Weekly Cap — Gold (₹)",
+    daily_cap_Diamond: "Daily Cap — Diamond (₹)",
+    weekly_cap_Diamond: "Weekly Cap — Diamond (₹)",
   };
+
+  const groupOf = (k: string): string => {
+    if (k.startsWith("daily_cap") || k.startsWith("weekly_cap")) return "Income Ceilings (Daily / Weekly)";
+    if (k.startsWith("bv_") || k === "match_income") return "Binary Plan Values";
+    if (k.endsWith("_percent") || k === "min_withdrawal" || k === "binary_cap_ratio") return "Commission & Withdrawal";
+    return "Other";
+  };
+  const grouped = settings.reduce<Record<string, typeof settings>>((acc, s) => {
+    const g = groupOf(s.setting_key);
+    (acc[g] ||= []).push(s);
+    return acc;
+  }, {});
 
   return (
     <AdminLayout>
