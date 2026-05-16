@@ -93,23 +93,30 @@ const AdminMLMSettings = () => {
         {loading ? (
           <p className="text-center py-8 text-muted-foreground">Loading...</p>
         ) : (
-          <Card>
-            <CardContent className="p-6 space-y-5">
-              {settings.map(s => (
-                <div key={s.setting_key} className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    {labelMap[s.setting_key] || s.setting_key}
-                  </Label>
-                  <Input
-                    value={s.setting_value}
-                    onChange={e => updateValue(s.setting_key, e.target.value)}
-                    className="h-11 bg-secondary border-border rounded-xl"
-                  />
-                  {s.description && <p className="text-[10px] text-muted-foreground">{s.description}</p>}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <div className="space-y-5">
+            {Object.entries(grouped).map(([group, items]) => (
+              <Card key={group}>
+                <CardContent className="p-6 space-y-5">
+                  <h2 className="font-display font-bold text-foreground border-b border-border pb-2">{group}</h2>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {items.map(s => (
+                      <div key={s.setting_key} className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {labelMap[s.setting_key] || s.setting_key}
+                        </Label>
+                        <Input
+                          value={s.setting_value}
+                          onChange={e => updateValue(s.setting_key, e.target.value)}
+                          className="h-11 bg-secondary border-border rounded-xl"
+                        />
+                        {s.description && <p className="text-[10px] text-muted-foreground">{s.description}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         )}
       </div>
     </AdminLayout>
