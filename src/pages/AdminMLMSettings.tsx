@@ -64,11 +64,12 @@ const AdminMLMSettings = () => {
     weekly_cap_Gold: "Weekly Cap — Gold (₹)",
     daily_cap_Diamond: "Daily Cap — Diamond (₹)",
     weekly_cap_Diamond: "Weekly Cap — Diamond (₹)",
+    binary_repurchase_deduct_percent: "Repurchase Deduction from Binary Income (%)",
   };
 
   const groupOf = (k: string): string => {
     if (k.startsWith("daily_cap") || k.startsWith("weekly_cap")) return "Income Ceilings (Daily / Weekly)";
-    if (k.startsWith("bv_") || k === "match_income") return "Binary Plan Values";
+    if (k.startsWith("bv_") || k === "match_income" || k === "binary_repurchase_deduct_percent") return "Binary Plan Values";
     if (k.endsWith("_percent") || k === "min_withdrawal" || k === "binary_cap_ratio") return "Commission & Withdrawal";
     return "Other";
   };
