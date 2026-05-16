@@ -51,6 +51,7 @@ const AdminUserDetail = () => {
     const [
       { data: profile }, { data: member }, { data: kyc }, { data: bank },
       { data: nominee }, { data: logs }, { data: actLogs }, { data: roles },
+      { data: wallet }, { data: incomes }, { data: settingsRows },
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("mlm_members").select("*").eq("user_id", userId).maybeSingle(),
@@ -60,6 +61,9 @@ const AdminUserDetail = () => {
       supabase.from("user_login_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("admin_activity_logs").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("user_roles").select("role").eq("user_id", userId),
+      supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", userId).maybeSingle(),
+      supabase.from("mlm_income").select("type, amount, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
+      supabase.from("mlm_settings").select("setting_key, setting_value"),
     ]);
 
     let sponsorProfile: any = null;
@@ -73,7 +77,10 @@ const AdminUserDetail = () => {
       }
     }
 
-    setData({ profile, member, kyc, bank, nominee, logs: logs || [], actLogs: actLogs || [], roles: roles || [], sponsorProfile, sponsorMember });
+    const settings: Record<string, string> = {};
+    (settingsRows || []).forEach((r: any) => { settings[r.setting_key] = r.setting_value; });
+
+    setData({ profile, member, kyc, bank, nominee, logs: logs || [], actLogs: actLogs || [], roles: roles || [], sponsorProfile, sponsorMember, wallet, incomes: incomes || [], settings });
     setLoading(false);
   };
 
