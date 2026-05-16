@@ -47,7 +47,26 @@ Deno.serve(async (req) => {
         action: "admin_set_password",
         details: { method: "direct" },
       });
-      return json({ success: true, mode: "direct" });
+      return json({ success: true, mode: "direct", password: new_password });
+    }
+
+    // Generate a strong temp password and reveal it to the admin once.
+    if (generate_and_reveal) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+      let pw = "";
+      const buf = new Uint8Array(12);
+      crypto.getRandomValues(buf);
+      for (let i = 0; i < buf.length; i++) pw += chars[buf[i] % chars.length];
+      pw += "@9";
+      const { error } = await supabase.auth.admin.updateUserById(user_id, { password: pw });
+      if (error) return json({ error: error.message }, 400);
+      await supabase.from("admin_activity_logs").insert({
+        admin_id: caller.user.id,
+        target_user_id: user_id,
+        action: "admin_generate_password",
+        details: { method: "generated_revealed" },
+      });
+      return json({ success: true, mode: "generated", password: pw, email: target.user.email });
     }
 
     // Otherwise: email a recovery link to user
