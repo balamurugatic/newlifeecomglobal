@@ -43,6 +43,7 @@ const AdminUserDetail = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({});
+  const [revealedPw, setRevealedPw] = useState<string | null>(null);
 
   const fetchAll = async () => {
     if (!userId) return;
