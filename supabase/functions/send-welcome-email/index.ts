@@ -1,5 +1,8 @@
 // Branded welcome email via Resend (connector).
 // Sends user their login credentials and member details.
+// Accepts either { email } directly, or { user_id } to resolve email server-side.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +17,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { email, full_name, member_code, password, sponsor_id } = await req.json();
+    let { email, full_name, member_code, password, sponsor_id, user_id } = await req.json();
+
+    // Resolve missing fields from DB if user_id provided
+    if (user_id && (!email || !full_name || !member_code)) {
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const [{ data: u }, { data: p }, { data: m }] = await Promise.all([
+        admin.auth.admin.getUserById(user_id),
+        admin.from("profiles").select("full_name").eq("user_id", user_id).maybeSingle(),
+        admin.from("mlm_members").select("member_code").eq("user_id", user_id).maybeSingle(),
+      ]);
+      email = email || u?.user?.email;
+      full_name = full_name || p?.full_name;
+      member_code = member_code || m?.member_code;
+    }
+
     if (!email || !full_name) return json({ error: "email and full_name required" }, 400);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");

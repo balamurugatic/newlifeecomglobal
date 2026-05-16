@@ -120,16 +120,9 @@ const AdminUserDetail = () => {
   };
 
   const resendWelcomeEmail = async () => {
-    if (!data.profile) return;
-    const { data: u } = await supabase.auth.getUser();
-    // Pull current member_code + email
-    const { data: target } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: userId, _probe: true } }).catch(() => ({ data: null }));
-    // Fallback: get email via profile/edge — use mlm_members + send-welcome-email with empty password (user uses reset link)
     const { error } = await supabase.functions.invoke("send-welcome-email", {
       body: {
-        email: target?.to || data.profile.email,
-        full_name: data.profile.full_name,
-        member_code: data.member?.member_code,
+        user_id: userId,
         password: "(use Reset Password to set a new one)",
         sponsor_id: data.sponsorMember?.member_code,
       },
