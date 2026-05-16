@@ -64,6 +64,7 @@ const AdminMLMSettings = () => {
     weekly_cap_Gold: "Weekly Cap — Gold (₹)",
     daily_cap_Diamond: "Daily Cap — Diamond (₹)",
     weekly_cap_Diamond: "Weekly Cap — Diamond (₹)",
+    binary_repurchase_deduct_percent: "Repurchase Deduction from Binary Income (%)",
   };
 
   const groupOf = (k: string): string => {
