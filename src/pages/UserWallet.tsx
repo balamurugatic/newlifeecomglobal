@@ -183,22 +183,30 @@ const UserWallet = () => {
 
         {member && (() => {
           const matchIncome = Number(settings.match_income || 300);
-          const dailyCap = Number(settings.daily_cap || 5000);
+          const rank = member.rank || "Starter";
+          const dailyCap = Number(settings[`daily_cap_${rank}`] ?? settings.daily_cap ?? 5000);
+          const weeklyCap = Number(settings[`weekly_cap_${rank}`] ?? settings.weekly_cap ?? dailyCap * 5);
           const today = new Date().toISOString().slice(0, 10);
           const isToday = member.last_income_date === today;
           const todayIncome = isToday ? Number(member.daily_income || 0) : 0;
           const todayPairs = isToday ? Number(member.today_pairs || 0) : 0;
-          const remaining = Math.max(dailyCap - todayIncome, 0);
+          const weekTag = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+          const isThisWeek = !!member.last_income_week; // server-side managed; trust counter
+          const weekIncome = isThisWeek ? Number(member.weekly_income || 0) : 0;
+          const dailyRemaining = Math.max(dailyCap - todayIncome, 0);
+          const weeklyRemaining = Math.max(weeklyCap - weekIncome, 0);
           const leftBV = Number(member.total_left_bv || 0) + Number(member.carry_forward_left_bv || 0);
           const rightBV = Number(member.total_right_bv || 0) + Number(member.carry_forward_right_bv || 0);
           const possiblePairs = Math.floor(Math.min(leftBV, rightBV) / 5000);
           const eligible = kycStatus === "approved" && bankStatus === "approved" && member.status === "active";
+          const dailyPct = Math.min(100, Math.round((todayIncome / Math.max(dailyCap,1)) * 100));
+          const weeklyPct = Math.min(100, Math.round((weekIncome / Math.max(weeklyCap,1)) * 100));
           return (
             <Card className="border-primary/20">
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display font-bold text-foreground flex items-center gap-2">
-                    <GitMerge className="w-5 h-5 text-primary" /> Pair Commission & Daily Income
+                    <GitMerge className="w-5 h-5 text-primary" /> Pair Commission & Income Ceilings
                   </h2>
                   <Badge variant={eligible ? "default" : "secondary"} className="gap-1">
                     {eligible ? <ShieldCheck className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
@@ -206,24 +214,48 @@ const UserWallet = () => {
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                    <p className="text-[10px] text-muted-foreground uppercase">Today's Pairs</p>
-                    <p className="text-xl font-bold text-primary">{todayPairs}</p>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-1">
+                    <div className="flex justify-between text-[10px] uppercase text-muted-foreground">
+                      <span>Today's Income</span><span>{rank} cap</span>
+                    </div>
+                    <div className="flex items-end justify-between">
+                      <p className="text-xl font-bold text-primary">₹{todayIncome.toLocaleString("en-IN")}</p>
+                      <p className="text-xs text-muted-foreground">/ ₹{dailyCap.toLocaleString("en-IN")}</p>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="h-full bg-primary transition-all" style={{ width: `${dailyPct}%` }} />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Remaining today: ₹{dailyRemaining.toLocaleString("en-IN")}</p>
                   </div>
-                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                    <p className="text-[10px] text-muted-foreground uppercase">Earned Today</p>
-                    <p className="text-xl font-bold text-primary">₹{todayIncome.toLocaleString("en-IN")}</p>
+                  <div className="p-3 rounded-lg bg-accent/5 border border-accent/20 space-y-1">
+                    <div className="flex justify-between text-[10px] uppercase text-muted-foreground">
+                      <span>This Week</span><span>{rank} weekly cap</span>
+                    </div>
+                    <div className="flex items-end justify-between">
+                      <p className="text-xl font-bold">₹{weekIncome.toLocaleString("en-IN")}</p>
+                      <p className="text-xs text-muted-foreground">/ ₹{weeklyCap.toLocaleString("en-IN")}</p>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="h-full bg-accent transition-all" style={{ width: `${weeklyPct}%` }} />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Remaining this week: ₹{weeklyRemaining.toLocaleString("en-IN")}</p>
                   </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="p-3 rounded-lg bg-muted/40">
-                    <p className="text-[10px] text-muted-foreground uppercase">Cap Remaining</p>
-                    <p className="text-xl font-bold">₹{remaining.toLocaleString("en-IN")}</p>
-                    <p className="text-[10px] text-muted-foreground">of ₹{dailyCap.toLocaleString("en-IN")}/day</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Today's Pairs</p>
+                    <p className="text-lg font-bold text-primary">{todayPairs}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/40">
                     <p className="text-[10px] text-muted-foreground uppercase">₹ per Pair</p>
-                    <p className="text-xl font-bold">₹{matchIncome}</p>
+                    <p className="text-lg font-bold">₹{matchIncome}</p>
                     <p className="text-[10px] text-muted-foreground">5000 BV : 5000 BV</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/40">
+                    <p className="text-[10px] text-muted-foreground uppercase">Total Pairs</p>
+                    <p className="text-lg font-bold">{member.total_pairs || 0}</p>
                   </div>
                 </div>
 

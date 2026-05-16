@@ -1166,6 +1166,7 @@ export type Database = {
           id: string
           join_package: string | null
           last_income_date: string | null
+          last_income_week: string | null
           left_bv: number
           member_code: string | null
           payment_method: string | null
@@ -1187,6 +1188,7 @@ export type Database = {
           total_right_bv: number
           updated_at: string
           user_id: string
+          weekly_income: number
         }
         Insert: {
           admin_notes?: string | null
@@ -1198,6 +1200,7 @@ export type Database = {
           id?: string
           join_package?: string | null
           last_income_date?: string | null
+          last_income_week?: string | null
           left_bv?: number
           member_code?: string | null
           payment_method?: string | null
@@ -1219,6 +1222,7 @@ export type Database = {
           total_right_bv?: number
           updated_at?: string
           user_id: string
+          weekly_income?: number
         }
         Update: {
           admin_notes?: string | null
@@ -1230,6 +1234,7 @@ export type Database = {
           id?: string
           join_package?: string | null
           last_income_date?: string | null
+          last_income_week?: string | null
           left_bv?: number
           member_code?: string | null
           payment_method?: string | null
@@ -1251,6 +1256,7 @@ export type Database = {
           total_right_bv?: number
           updated_at?: string
           user_id?: string
+          weekly_income?: number
         }
         Relationships: [
           {
