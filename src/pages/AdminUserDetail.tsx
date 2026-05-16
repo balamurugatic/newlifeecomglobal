@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
   Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX, Download,
+  MessageCircle, Send, RefreshCw,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
 import {
@@ -118,6 +119,51 @@ const AdminUserDetail = () => {
     toast({ title: "Password reset email sent" });
   };
 
+  const resendWelcomeEmail = async () => {
+    if (!data.profile) return;
+    const { data: u } = await supabase.auth.getUser();
+    // Pull current member_code + email
+    const { data: target } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: userId, _probe: true } }).catch(() => ({ data: null }));
+    // Fallback: get email via profile/edge — use mlm_members + send-welcome-email with empty password (user uses reset link)
+    const { error } = await supabase.functions.invoke("send-welcome-email", {
+      body: {
+        email: target?.to || data.profile.email,
+        full_name: data.profile.full_name,
+        member_code: data.member?.member_code,
+        password: "(use Reset Password to set a new one)",
+        sponsor_id: data.sponsorMember?.member_code,
+      },
+    });
+    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
+    await logAction("resend_welcome_email");
+    toast({ title: "Welcome email re-sent" });
+  };
+
+  const regenerateDocs = async () => {
+    const pkg = data.member?.join_package || "Starter";
+    const amt = pkg === "Gold" || pkg === "9999" ? 9999 : 4999;
+    const r = await Promise.allSettled([
+      supabase.functions.invoke("generate-user-document", { body: { user_id: userId, document_type: "welcome_letter" } }),
+      supabase.functions.invoke("generate-user-document", { body: { user_id: userId, document_type: "gst_invoice", package_name: pkg, amount: amt } }),
+    ]);
+    await logAction("regenerate_documents", { statuses: r.map(x => x.status) });
+    toast({ title: "Documents regenerated" });
+    fetchAll();
+  };
+
+  const openWhatsApp = () => {
+    const mobile = (data.profile?.mobile || "").replace(/\D/g, "");
+    if (!mobile) return toast({ title: "No mobile on file", variant: "destructive" });
+    const num = mobile.length === 10 ? "91" + mobile : mobile;
+    const msg =
+      `🎉 Welcome to NEWLIFE GLOBAL!\n\n` +
+      `Hi ${data.profile.full_name},\nYour account is ready.\n\n` +
+      `🆔 Member ID: ${data.member?.member_code || "Pending"}\n` +
+      `🌐 Login: https://newlifeecom.shop/login\n\n` +
+      `"Your Growth Is Our Mission"`;
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
   if (loading) return <AdminLayout><div className="p-12 text-center text-muted-foreground">Loading...</div></AdminLayout>;
   if (!data.profile) return <AdminLayout><div className="p-12 text-center text-muted-foreground">User not found.</div></AdminLayout>;
 
@@ -172,6 +218,15 @@ const AdminUserDetail = () => {
               catch (e: any) { toast({ title: "PDF error", description: e.message, variant: "destructive" }); }
             }}>
               <Download className="w-4 h-4 mr-1" /> Payout PDF
+            </Button>
+            <Button size="sm" variant="outline" onClick={regenerateDocs}>
+              <RefreshCw className="w-4 h-4 mr-1" /> Regen Docs
+            </Button>
+            <Button size="sm" variant="outline" onClick={resendWelcomeEmail}>
+              <Send className="w-4 h-4 mr-1" /> Resend Email
+            </Button>
+            <Button size="sm" variant="outline" onClick={openWhatsApp}>
+              <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp
             </Button>
             <Button size="sm" variant="outline" onClick={resetPassword}>
               <KeyRound className="w-4 h-4 mr-1" /> Reset Password
