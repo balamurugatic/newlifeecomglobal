@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
+import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -54,6 +55,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <SEO
+        title="Job & Business Opportunity in India | NEWLIFE E-Commerce"
+        description="Looking for extra income or a business opportunity? Join NEWLIFE E-Commerce — earn from home with wellness products, MLM income plan and proven training."
+        path="/"
+      />
       <TopBar />
       <Navbar />
       <Hero />

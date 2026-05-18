@@ -1,9 +1,15 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopBar from "@/components/TopBar";
+import SEO from "@/components/SEO";
 
 const Terms = () => (
   <div className="min-h-screen flex flex-col">
+    <SEO
+      title="Terms & Conditions | NEWLIFE GLOBAL E-Commerce"
+      description="Distributor terms, payout rules, refunds, KYC requirements and code of conduct for NEWLIFE GLOBAL E-COMMERCE PVT LTD."
+      path="/terms"
+    />
     <TopBar />
     <Navbar />
     <main className="flex-1 max-w-4xl mx-auto px-6 py-12">

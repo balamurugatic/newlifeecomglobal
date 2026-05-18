@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Check, ArrowLeft, Filter } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
+import SEO from "@/components/SEO";
 
 // Fallback static images mapped by product name
 import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
@@ -97,6 +98,11 @@ const ProductCatalogue = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Product Catalogue — Health, Personal Care & Wellness | NEWLIFE"
+        description="Browse NEWLIFE's catalogue of health, personal care, ayurvedic and wellness products. Order via WhatsApp with secure delivery across India."
+        path="/catalogue"
+      />
       <header className="bg-card border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
