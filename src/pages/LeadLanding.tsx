@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle, Star, TrendingUp, Users, Smartphone, Clock, BookOpen, Shield, Infinity, ChevronDown } from "lucide-react";
+import SEO from "@/components/SEO";
 
 const ADMIN_WHATSAPP = "919087843077";
 
@@ -113,6 +114,11 @@ const LeadLanding = () => {
 
   return (
     <div className="min-h-screen bg-background font-body">
+      <SEO
+        title="Start Your Own Business from Home | NEWLIFE Opportunity"
+        description="Join India's fastest growing wellness business. Get free training, work part-time or full-time and build unlimited income with NEWLIFE."
+        path="/leads"
+      />
       {/* HERO */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary/95 via-primary to-primary/80 text-primary-foreground py-20 px-4">
         <div className="absolute inset-0 opacity-10">

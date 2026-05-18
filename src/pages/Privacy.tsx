@@ -1,9 +1,15 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopBar from "@/components/TopBar";
+import SEO from "@/components/SEO";
 
 const Privacy = () => (
   <div className="min-h-screen flex flex-col">
+    <SEO
+      title="Privacy Policy | NEWLIFE GLOBAL E-Commerce"
+      description="How NEWLIFE collects, uses and protects your personal data, KYC documents and financial details in compliance with Indian data protection laws."
+      path="/privacy"
+    />
     <TopBar />
     <Navbar />
     <main className="flex-1 max-w-4xl mx-auto px-6 py-12">

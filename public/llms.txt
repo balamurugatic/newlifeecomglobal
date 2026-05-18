@@ -1,0 +1,17 @@
+# NEWLIFE GLOBAL E-Commerce
+
+> NEWLIFE GLOBAL E-COMMERCE PVT LTD — a DPIIT-recognized Indian startup offering health & personal care products, an MLM income opportunity, and entrepreneur training.
+
+NEWLIFE helps people earn extra income from home through genuine product sales, team building, and proven training. Based in Trichy, Tamil Nadu, India.
+
+## Pages
+
+- [Home](/): Overview, opportunity, products, contact.
+- [Product Catalogue](/catalogue): Health, personal care, groceries and fashion products.
+- [Business Opportunity](/leads): Free consultation form for joining the opportunity.
+- [Terms & Conditions](/terms): Distributor terms, payouts, code of conduct.
+- [Privacy Policy](/privacy): How personal data and KYC information are handled.
+
+## Optional
+
+- [Sign In / Sign Up](/login): Distributor account access.

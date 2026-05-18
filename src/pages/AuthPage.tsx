@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { LogIn, UserPlus, Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle } from "lucide-react";
 import logo from "@/assets/logo.png";
+import SEO from "@/components/SEO";
 import SignupStep1Personal from "@/components/signup/SignupStep1Personal";
 import SignupStep2Sponsor from "@/components/signup/SignupStep2Sponsor";
 import SignupStep3Package from "@/components/signup/SignupStep3Package";
@@ -169,6 +170,11 @@ const AuthPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/30 to-background flex items-center justify-center px-4 py-8">
+      <SEO
+        title="Sign In or Sign Up | NEWLIFE Distributor Login"
+        description="Sign in to your NEWLIFE distributor account or register as a new member to start your wellness business journey."
+        path="/login"
+      />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-6">
