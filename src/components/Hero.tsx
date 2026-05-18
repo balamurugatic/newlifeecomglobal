@@ -12,6 +12,8 @@ const Hero = () => (
       aria-hidden="true"
       width={1920}
       height={1080}
+      fetchPriority="high"
+      decoding="async"
       className="absolute inset-0 w-full h-full object-cover"
     />
     {/* Left-side darkening gradient for text clarity */}
