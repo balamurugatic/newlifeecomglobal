@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,104 +7,123 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import Index from "./pages/Index";
-import Shop from "./pages/Shop";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import OrderSuccess from "./pages/OrderSuccess";
-import Install from "./pages/Install";
-import Welcome from "./pages/Welcome";
-import ProductCatalogue from "./pages/ProductCatalogue";
-import CertificateGenerator from "./pages/CertificateGenerator";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminLogin from "./pages/AdminLogin";
-import AuthPage from "./pages/AuthPage";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import AdminLeads from "./pages/AdminLeads";
-import AdminSettings from "./pages/AdminSettings";
-import AdminUsers from "./pages/AdminUsers";
-import AdminCreateUser from "./pages/AdminCreateUser";
-import AdminUserDetail from "./pages/AdminUserDetail";
-import AdminUserTrash from "./pages/AdminUserTrash";
-import AdminMLMTree from "./pages/AdminMLMTree";
-import AdminMLMSettings from "./pages/AdminMLMSettings";
-import AdminControlPanel from "./pages/AdminControlPanel";
-import AdminPayouts from "./pages/AdminPayouts";
-import AdminOrders from "./pages/AdminOrders";
-import TrainingHome from "./pages/TrainingHome";
-import TrainingLogin from "./pages/TrainingLogin";
-import TrainingDashboard from "./pages/TrainingDashboard";
-import TrainingCategory from "./pages/TrainingCategory";
-import TrainingMaterials from "./pages/TrainingMaterials";
-import TrainingQuizzes from "./pages/TrainingQuizzes";
-import TrainingAdmin from "./pages/TrainingAdmin";
-import BillingDashboard from "./pages/BillingDashboard";
-import BillingCustomers from "./pages/BillingCustomers";
-import BillingProducts from "./pages/BillingProducts";
-import CreateInvoice from "./pages/CreateInvoice";
-import InvoiceView from "./pages/InvoiceView";
-import InvoiceList from "./pages/InvoiceList";
-import SalesReports from "./pages/SalesReports";
-import BillingEmployees from "./pages/BillingEmployees";
-import Payslips from "./pages/Payslips";
-import CrmDashboard from "./pages/CrmDashboard";
-import CrmProspects from "./pages/CrmProspects";
-import CrmMeetings from "./pages/CrmMeetings";
-import CrmFollowUps from "./pages/CrmFollowUps";
-import CrmConversions from "./pages/CrmConversions";
-import CrmDistributors from "./pages/CrmDistributors";
-import CrmCustomers from "./pages/CrmCustomers";
-import AdminHomeCMS from "./pages/AdminHomeCMS";
-import AdminPageEditor from "./pages/AdminPageEditor";
-import AdminGallery from "./pages/AdminGallery";
-import AdminTestimonials from "./pages/AdminTestimonials";
-import AdminMedia from "./pages/AdminMedia";
-import AdminServiceCenters from "./pages/AdminServiceCenters";
-import AdminEpins from "./pages/AdminEpins";
-import AdminEpinTransfer from "./pages/AdminEpinTransfer";
-import AdminEpinLogs from "./pages/AdminEpinLogs";
-import ServiceCenterLogin from "./pages/ServiceCenterLogin";
-import ServiceCenterDashboard from "./pages/ServiceCenterDashboard";
-import ServiceCenterEpins from "./pages/ServiceCenterEpins";
-import ServiceCenterHistory from "./pages/ServiceCenterHistory";
-import LeadLanding from "./pages/LeadLanding";
-import UserDashboard from "./pages/UserDashboard";
-import UserProfile from "./pages/UserProfile";
-import UserShop from "./pages/UserShop";
-import UserOrders from "./pages/UserOrders";
-import UserReferrals from "./pages/UserReferrals";
-import UserNetwork from "./pages/UserNetwork";
-import UserIncome from "./pages/UserIncome";
-import UserWallet from "./pages/UserWallet";
-import UserSupport from "./pages/UserSupport";
-import UserKYC from "./pages/UserKYC";
-import UserBank from "./pages/UserBank";
-import UserIDCard from "./pages/UserIDCard";
-import AdminKYC from "./pages/AdminKYC";
-import AdminBankApprovals from "./pages/AdminBankApprovals";
-import AdminTraining from "./pages/AdminTraining";
-import UserTraining from "./pages/UserTraining";
-import UserTrainingCategory from "./pages/UserTrainingCategory";
-import UserDocuments from "./pages/UserDocuments";
-import AdminDocuments from "./pages/AdminDocuments";
-import UserPayouts from "./pages/UserPayouts";
-import AdminPayoutManagement from "./pages/AdminPayoutManagement";
-import AdminPopups from "./pages/AdminPopups";
-import AdminPackages from "./pages/AdminPackages";
-import UserDirectWallet from "./pages/UserDirectWallet";
-import UserAffiliateTransactions from "./pages/UserAffiliateTransactions";
-import UserRepurchaseWallet from "./pages/UserRepurchaseWallet";
-import AdminRepurchaseWallet from "./pages/AdminRepurchaseWallet";
-import UserReports from "./pages/UserReports";
-import AdminDirectReferral from "./pages/AdminDirectReferral";
-import AdminReports from "./pages/AdminReports";
-import AdminRanks from "./pages/AdminRanks";
-import Terms from "./pages/Terms";
-import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import SignInQuotePopup from "@/components/popups/SignInQuotePopup";
 
-const queryClient = new QueryClient();
+// Route-level code splitting: every non-landing page is lazy-loaded so
+// first-paint of "/" stays minimal. Each chunk loads on demand + is cached.
+const Shop = lazy(() => import("./pages/Shop"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
+const Install = lazy(() => import("./pages/Install"));
+const Welcome = lazy(() => import("./pages/Welcome"));
+const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
+const CertificateGenerator = lazy(() => import("./pages/CertificateGenerator"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const AdminLeads = lazy(() => import("./pages/AdminLeads"));
+const AdminSettings = lazy(() => import("./pages/AdminSettings"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
+const AdminCreateUser = lazy(() => import("./pages/AdminCreateUser"));
+const AdminUserDetail = lazy(() => import("./pages/AdminUserDetail"));
+const AdminUserTrash = lazy(() => import("./pages/AdminUserTrash"));
+const AdminMLMTree = lazy(() => import("./pages/AdminMLMTree"));
+const AdminMLMSettings = lazy(() => import("./pages/AdminMLMSettings"));
+const AdminControlPanel = lazy(() => import("./pages/AdminControlPanel"));
+const AdminPayouts = lazy(() => import("./pages/AdminPayouts"));
+const AdminOrders = lazy(() => import("./pages/AdminOrders"));
+const TrainingHome = lazy(() => import("./pages/TrainingHome"));
+const TrainingLogin = lazy(() => import("./pages/TrainingLogin"));
+const TrainingDashboard = lazy(() => import("./pages/TrainingDashboard"));
+const TrainingCategory = lazy(() => import("./pages/TrainingCategory"));
+const TrainingMaterials = lazy(() => import("./pages/TrainingMaterials"));
+const TrainingQuizzes = lazy(() => import("./pages/TrainingQuizzes"));
+const TrainingAdmin = lazy(() => import("./pages/TrainingAdmin"));
+const BillingDashboard = lazy(() => import("./pages/BillingDashboard"));
+const BillingCustomers = lazy(() => import("./pages/BillingCustomers"));
+const BillingProducts = lazy(() => import("./pages/BillingProducts"));
+const CreateInvoice = lazy(() => import("./pages/CreateInvoice"));
+const InvoiceView = lazy(() => import("./pages/InvoiceView"));
+const InvoiceList = lazy(() => import("./pages/InvoiceList"));
+const SalesReports = lazy(() => import("./pages/SalesReports"));
+const BillingEmployees = lazy(() => import("./pages/BillingEmployees"));
+const Payslips = lazy(() => import("./pages/Payslips"));
+const CrmDashboard = lazy(() => import("./pages/CrmDashboard"));
+const CrmProspects = lazy(() => import("./pages/CrmProspects"));
+const CrmMeetings = lazy(() => import("./pages/CrmMeetings"));
+const CrmFollowUps = lazy(() => import("./pages/CrmFollowUps"));
+const CrmConversions = lazy(() => import("./pages/CrmConversions"));
+const CrmDistributors = lazy(() => import("./pages/CrmDistributors"));
+const CrmCustomers = lazy(() => import("./pages/CrmCustomers"));
+const AdminHomeCMS = lazy(() => import("./pages/AdminHomeCMS"));
+const AdminPageEditor = lazy(() => import("./pages/AdminPageEditor"));
+const AdminGallery = lazy(() => import("./pages/AdminGallery"));
+const AdminTestimonials = lazy(() => import("./pages/AdminTestimonials"));
+const AdminMedia = lazy(() => import("./pages/AdminMedia"));
+const AdminServiceCenters = lazy(() => import("./pages/AdminServiceCenters"));
+const AdminEpins = lazy(() => import("./pages/AdminEpins"));
+const AdminEpinTransfer = lazy(() => import("./pages/AdminEpinTransfer"));
+const AdminEpinLogs = lazy(() => import("./pages/AdminEpinLogs"));
+const ServiceCenterLogin = lazy(() => import("./pages/ServiceCenterLogin"));
+const ServiceCenterDashboard = lazy(() => import("./pages/ServiceCenterDashboard"));
+const ServiceCenterEpins = lazy(() => import("./pages/ServiceCenterEpins"));
+const ServiceCenterHistory = lazy(() => import("./pages/ServiceCenterHistory"));
+const LeadLanding = lazy(() => import("./pages/LeadLanding"));
+const UserDashboard = lazy(() => import("./pages/UserDashboard"));
+const UserProfile = lazy(() => import("./pages/UserProfile"));
+const UserShop = lazy(() => import("./pages/UserShop"));
+const UserOrders = lazy(() => import("./pages/UserOrders"));
+const UserReferrals = lazy(() => import("./pages/UserReferrals"));
+const UserNetwork = lazy(() => import("./pages/UserNetwork"));
+const UserIncome = lazy(() => import("./pages/UserIncome"));
+const UserWallet = lazy(() => import("./pages/UserWallet"));
+const UserSupport = lazy(() => import("./pages/UserSupport"));
+const UserKYC = lazy(() => import("./pages/UserKYC"));
+const UserBank = lazy(() => import("./pages/UserBank"));
+const UserIDCard = lazy(() => import("./pages/UserIDCard"));
+const AdminKYC = lazy(() => import("./pages/AdminKYC"));
+const AdminBankApprovals = lazy(() => import("./pages/AdminBankApprovals"));
+const AdminTraining = lazy(() => import("./pages/AdminTraining"));
+const UserTraining = lazy(() => import("./pages/UserTraining"));
+const UserTrainingCategory = lazy(() => import("./pages/UserTrainingCategory"));
+const UserDocuments = lazy(() => import("./pages/UserDocuments"));
+const AdminDocuments = lazy(() => import("./pages/AdminDocuments"));
+const UserPayouts = lazy(() => import("./pages/UserPayouts"));
+const AdminPayoutManagement = lazy(() => import("./pages/AdminPayoutManagement"));
+const AdminPopups = lazy(() => import("./pages/AdminPopups"));
+const AdminPackages = lazy(() => import("./pages/AdminPackages"));
+const UserDirectWallet = lazy(() => import("./pages/UserDirectWallet"));
+const UserAffiliateTransactions = lazy(() => import("./pages/UserAffiliateTransactions"));
+const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
+const AdminRepurchaseWallet = lazy(() => import("./pages/AdminRepurchaseWallet"));
+const UserReports = lazy(() => import("./pages/UserReports"));
+const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
+const AdminReports = lazy(() => import("./pages/AdminReports"));
+const AdminRanks = lazy(() => import("./pages/AdminRanks"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+
+// Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+const RouteFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="h-8 w-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -114,6 +134,7 @@ const App = () => (
         <Sonner />
         <SignInQuotePopup />
         <BrowserRouter>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/install" element={<Install />} />
@@ -219,6 +240,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
         </CartProvider>
       </AuthProvider>
