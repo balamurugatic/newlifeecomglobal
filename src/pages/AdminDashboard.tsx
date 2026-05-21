@@ -9,7 +9,7 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import {
   Users, UserPlus, Wallet, TrendingUp, ShoppingBag, IndianRupee,
   Clock, Activity, Bell, ArrowUpRight, Sparkles, ShieldCheck,
-  Network, Package, Crown, ChevronRight,
+  Network, Package, Crown, ChevronRight, Video,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
