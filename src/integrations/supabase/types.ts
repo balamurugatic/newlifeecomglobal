@@ -2640,6 +2640,128 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_registrations: {
+        Row: {
+          attended: boolean
+          attended_at: string | null
+          city: string | null
+          created_at: string
+          email: string | null
+          feedback: string | null
+          full_name: string
+          id: string
+          interest: string | null
+          mobile: string
+          profession: string | null
+          rating: number | null
+          source: string | null
+          user_id: string | null
+          webinar_id: string
+          whatsapp_number: string | null
+        }
+        Insert: {
+          attended?: boolean
+          attended_at?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          feedback?: string | null
+          full_name: string
+          id?: string
+          interest?: string | null
+          mobile: string
+          profession?: string | null
+          rating?: number | null
+          source?: string | null
+          user_id?: string | null
+          webinar_id: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          attended?: boolean
+          attended_at?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          feedback?: string | null
+          full_name?: string
+          id?: string
+          interest?: string | null
+          mobile?: string
+          profession?: string | null
+          rating?: number | null
+          source?: string | null
+          user_id?: string | null
+          webinar_id?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webinar_registrations_webinar_id_fkey"
+            columns: ["webinar_id"]
+            isOneToOne: false
+            referencedRelation: "webinars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webinars: {
+        Row: {
+          banner_url: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration_minutes: number
+          id: string
+          is_published: boolean
+          max_attendees: number | null
+          meeting_link: string | null
+          replay_url: string | null
+          scheduled_at: string
+          speaker: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          banner_url?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          is_published?: boolean
+          max_attendees?: number | null
+          meeting_link?: string | null
+          replay_url?: string | null
+          scheduled_at: string
+          speaker?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          banner_url?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          is_published?: boolean
+          max_attendees?: number | null
+          meeting_link?: string | null
+          replay_url?: string | null
+          scheduled_at?: string
+          speaker?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       weekly_report_snapshots: {
         Row: {
           data: Json
