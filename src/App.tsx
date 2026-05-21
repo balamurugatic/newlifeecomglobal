@@ -154,6 +154,9 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/webinars" element={<Webinars />} />
+            <Route path="/webinars/:id" element={<WebinarRegister />} />
+            <Route path="/admin/webinars" element={<AdminWebinars />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
