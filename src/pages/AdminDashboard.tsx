@@ -9,7 +9,7 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import {
   Users, UserPlus, Wallet, TrendingUp, ShoppingBag, IndianRupee,
   Clock, Activity, Bell, ArrowUpRight, Sparkles, ShieldCheck,
-  Network, Package, Crown, ChevronRight,
+  Network, Package, Crown, ChevronRight, Video,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -129,6 +129,7 @@ const AdminDashboard = () => {
     { label: "Packages", icon: Package, href: "/admin/packages", grad: "from-cyan-500 to-blue-600" },
     { label: "Ranks", icon: Crown, href: "/admin/ranks", grad: "from-amber-500 to-orange-600" },
     { label: "Reports", icon: Activity, href: "/admin/reports", grad: "from-indigo-500 to-purple-600" },
+    { label: "Webinars", icon: Video, href: "/admin/webinars", grad: "from-red-500 to-rose-600" },
   ];
 
   return (
