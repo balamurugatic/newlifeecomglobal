@@ -1354,6 +1354,7 @@ export type Database = {
           order_number: string
           order_status: string
           payment_status: string
+          pv_credited: boolean
           razorpay_amount: number
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
@@ -1366,6 +1367,7 @@ export type Database = {
           shipping_state: string
           subtotal: number
           total: number
+          total_pv: number
           updated_at: string
           user_id: string | null
         }
@@ -1379,6 +1381,7 @@ export type Database = {
           order_number?: string
           order_status?: string
           payment_status?: string
+          pv_credited?: boolean
           razorpay_amount?: number
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -1391,6 +1394,7 @@ export type Database = {
           shipping_state: string
           subtotal?: number
           total?: number
+          total_pv?: number
           updated_at?: string
           user_id?: string | null
         }
@@ -1404,6 +1408,7 @@ export type Database = {
           order_number?: string
           order_status?: string
           payment_status?: string
+          pv_credited?: boolean
           razorpay_amount?: number
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -1416,6 +1421,7 @@ export type Database = {
           shipping_state?: string
           subtotal?: number
           total?: number
+          total_pv?: number
           updated_at?: string
           user_id?: string | null
         }
@@ -1697,11 +1703,13 @@ export type Database = {
       }
       products: {
         Row: {
+          active: boolean
           category: string
           created_at: string
           created_by: string | null
           description: string | null
           discount_price: number
+          distributor_price: number
           gst_percent: number
           hsn_code: string | null
           id: string
@@ -1709,14 +1717,19 @@ export type Database = {
           mrp: number
           name: string
           price: number
+          pv: number
+          repurchase_pv: number
+          stock_quantity: number
           unit: string
         }
         Insert: {
+          active?: boolean
           category?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           discount_price?: number
+          distributor_price?: number
           gst_percent?: number
           hsn_code?: string | null
           id?: string
@@ -1724,14 +1737,19 @@ export type Database = {
           mrp?: number
           name: string
           price?: number
+          pv?: number
+          repurchase_pv?: number
+          stock_quantity?: number
           unit?: string
         }
         Update: {
+          active?: boolean
           category?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           discount_price?: number
+          distributor_price?: number
           gst_percent?: number
           hsn_code?: string | null
           id?: string
@@ -1739,6 +1757,9 @@ export type Database = {
           mrp?: number
           name?: string
           price?: number
+          pv?: number
+          repurchase_pv?: number
+          stock_quantity?: number
           unit?: string
         }
         Relationships: []
@@ -2906,6 +2927,7 @@ export type Database = {
         }
         Returns: Json
       }
+      credit_order_pv: { Args: { p_order_id: string }; Returns: Json }
       current_week_tag: { Args: never; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
