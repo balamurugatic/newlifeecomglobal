@@ -42,23 +42,38 @@ const Shop = () => {
   const [active, setActive] = useState("All");
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<string[]>(["All"]);
+  const [isDistributor, setIsDistributor] = useState(false);
   const { addItem, count } = useCart();
 
   useEffect(() => {
     (async () => {
-      const [prodRes, catRes] = await Promise.all([
+      const [prodRes, catRes, userRes] = await Promise.all([
         supabase.from("products").select("*").order("created_at", { ascending: false }),
         supabase.from("product_categories").select("*").order("sort_order"),
+        supabase.auth.getUser(),
       ]);
-      if (prodRes.data) setProducts(prodRes.data);
+      if (prodRes.data) setProducts(prodRes.data.filter((p: any) => p.active !== false));
       if (catRes.data) setCategories(["All", ...catRes.data.map((c: any) => c.name)]);
+      const uid = userRes.data.user?.id;
+      if (uid) {
+        const { data: m } = await supabase
+          .from("mlm_members")
+          .select("status")
+          .eq("user_id", uid)
+          .eq("status", "active")
+          .maybeSingle();
+        setIsDistributor(!!m);
+      }
     })();
   }, []);
 
   const filtered = active === "All" ? products : products.filter((p) => p.category === active);
 
   const getImage = (p: any) => p.image_url || fallbackImages[p.name] || "/placeholder.svg";
-  const getPrice = (p: any) => Number(p.discount_price || p.price);
+  const getPrice = (p: any) => {
+    if (isDistributor && Number(p.distributor_price) > 0) return Number(p.distributor_price);
+    return Number(p.discount_price || p.price);
+  };
   const getMrp = (p: any) => Number(p.mrp || 0);
   const discPct = (p: any) => {
     const mrp = getMrp(p), dp = getPrice(p);
@@ -105,6 +120,12 @@ const Shop = () => {
           </p>
         </div>
 
+        {isDistributor && (
+          <div className="mb-6 max-w-2xl mx-auto bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl px-4 py-3 text-center font-medium">
+            ✨ Distributor pricing unlocked — your purchases earn PV in your binary tree.
+          </div>
+        )}
+
         <div className="flex items-center justify-center gap-3 mb-10 flex-wrap">
           <Filter className="w-4 h-4 text-muted-foreground" />
           {categories.map((cat) => (
@@ -137,10 +158,15 @@ const Shop = () => {
                       {p.category}
                     </span>
                     <h3 className="font-display text-base font-bold text-foreground mb-2 line-clamp-2">{p.name}</h3>
-                    <div className="flex items-baseline gap-2 mb-4 mt-auto">
+                    <div className="flex items-baseline gap-2 mb-2 mt-auto">
                       <p className="text-xl font-bold text-primary">₹{price}</p>
                       {mrp > price && <p className="text-sm text-muted-foreground line-through">₹{mrp}</p>}
                     </div>
+                    {isDistributor && Number(p.pv) > 0 && (
+                      <span className="inline-block w-fit text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full mb-3">
+                        +{Number(p.pv)} PV
+                      </span>
+                    )}
                     <Button size="sm" onClick={() => handleAdd(p)} className="w-full btn-gold rounded-full text-xs">
                       <Plus className="w-3 h-3 mr-1" /> Add to Cart
                     </Button>

@@ -59,6 +59,17 @@ Deno.serve(async (req) => {
       return json({ error: error.message }, 500);
     }
 
+    // Credit PV to upline binary tree (no-op for guests / non-distributors / zero PV)
+    try {
+      const { data: pvResult, error: pvErr } = await admin.rpc("credit_order_pv", {
+        p_order_id: order_id,
+      });
+      if (pvErr) console.error("credit_order_pv error:", pvErr);
+      else console.log("credit_order_pv:", pvResult);
+    } catch (e) {
+      console.error("credit_order_pv exception:", e);
+    }
+
     return json({ success: true, order: data });
   } catch (e: any) {
     console.error("Unhandled verify error:", e);
