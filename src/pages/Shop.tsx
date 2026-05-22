@@ -158,10 +158,15 @@ const Shop = () => {
                       {p.category}
                     </span>
                     <h3 className="font-display text-base font-bold text-foreground mb-2 line-clamp-2">{p.name}</h3>
-                    <div className="flex items-baseline gap-2 mb-4 mt-auto">
+                    <div className="flex items-baseline gap-2 mb-2 mt-auto">
                       <p className="text-xl font-bold text-primary">₹{price}</p>
                       {mrp > price && <p className="text-sm text-muted-foreground line-through">₹{mrp}</p>}
                     </div>
+                    {isDistributor && Number(p.pv) > 0 && (
+                      <span className="inline-block w-fit text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full mb-3">
+                        +{Number(p.pv)} PV
+                      </span>
+                    )}
                     <Button size="sm" onClick={() => handleAdd(p)} className="w-full btn-gold rounded-full text-xs">
                       <Plus className="w-3 h-3 mr-1" /> Add to Cart
                     </Button>
