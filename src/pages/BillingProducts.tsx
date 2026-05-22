@@ -19,7 +19,11 @@ const BillingProducts = () => {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", category: "Health Care", mrp: "", discount_price: "", description: "" });
+  const [form, setForm] = useState({
+    name: "", category: "Health Care", mrp: "", discount_price: "",
+    distributor_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
+    active: true, description: "",
+  });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -62,6 +66,11 @@ const BillingProducts = () => {
       mrp: Number(form.mrp),
       discount_price: Number(form.discount_price) || 0,
       price: Number(form.discount_price) || Number(form.mrp),
+      distributor_price: Number(form.distributor_price) || 0,
+      pv: Number(form.pv) || 0,
+      repurchase_pv: Number(form.repurchase_pv) || 0,
+      stock_quantity: Number(form.stock_quantity) || 0,
+      active: form.active,
       category: form.category,
       description: form.description || null,
     };
@@ -91,7 +100,11 @@ const BillingProducts = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "", category: "Health Care", mrp: "", discount_price: "", description: "" });
+    setForm({
+      name: "", category: "Health Care", mrp: "", discount_price: "",
+      distributor_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
+      active: true, description: "",
+    });
     setEditId(null);
     setImageFile(null);
     setImagePreview(null);
@@ -104,6 +117,11 @@ const BillingProducts = () => {
       category: p.category || "Health Care",
       mrp: String(p.mrp || ""),
       discount_price: String(p.discount_price || ""),
+      distributor_price: String(p.distributor_price || ""),
+      pv: String(p.pv || ""),
+      repurchase_pv: String(p.repurchase_pv || ""),
+      stock_quantity: String(p.stock_quantity ?? ""),
+      active: p.active !== false,
       description: p.description || "",
     });
     setImagePreview(p.image_url || null);
