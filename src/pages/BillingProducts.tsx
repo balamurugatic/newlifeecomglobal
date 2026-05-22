@@ -260,6 +260,21 @@ const BillingProducts = () => {
                   </p>
                 )}
 
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Distributor Price (₹)</Label><Input type="number" value={form.distributor_price} onChange={e => setForm(f => ({ ...f, distributor_price: e.target.value }))} placeholder="Price shown to distributors" /></div>
+                  <div><Label>Stock Qty</Label><Input type="number" value={form.stock_quantity} onChange={e => setForm(f => ({ ...f, stock_quantity: e.target.value }))} placeholder="0" /></div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>PV (Point Value)</Label><Input type="number" value={form.pv} onChange={e => setForm(f => ({ ...f, pv: e.target.value }))} placeholder="BV credited per unit" /></div>
+                  <div><Label>Repurchase PV</Label><Input type="number" value={form.repurchase_pv} onChange={e => setForm(f => ({ ...f, repurchase_pv: e.target.value }))} placeholder="Optional" /></div>
+                </div>
+
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
+                  Active (visible in shop)
+                </label>
+
                 <div><Label>Description</Label><Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Short product description" /></div>
 
                 <Button onClick={handleSubmit} className="w-full" disabled={uploading}>
@@ -281,7 +296,10 @@ const BillingProducts = () => {
                     <TableHead>Name</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>MRP</TableHead>
-                    <TableHead>Discount Price</TableHead>
+                    <TableHead>Dist. Price</TableHead>
+                    <TableHead>PV</TableHead>
+                    <TableHead>Stock</TableHead>
+                    <TableHead>Active</TableHead>
                     <TableHead className="w-24">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -301,7 +319,14 @@ const BillingProducts = () => {
                       <TableCell><span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{p.category}</span></TableCell>
                       <TableCell>₹{Number(p.mrp).toFixed(0)}</TableCell>
                       <TableCell className="font-semibold">
-                        {p.discount_price && Number(p.discount_price) > 0 ? `₹${Number(p.discount_price).toFixed(0)}` : '-'}
+                        {p.distributor_price && Number(p.distributor_price) > 0 ? `₹${Number(p.distributor_price).toFixed(0)}` : '-'}
+                      </TableCell>
+                      <TableCell className="text-primary font-bold">{Number(p.pv || 0)}</TableCell>
+                      <TableCell>{p.stock_quantity ?? 0}</TableCell>
+                      <TableCell>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${p.active !== false ? 'bg-green-500/10 text-green-600' : 'bg-muted text-muted-foreground'}`}>
+                          {p.active !== false ? 'Yes' : 'No'}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-1">
