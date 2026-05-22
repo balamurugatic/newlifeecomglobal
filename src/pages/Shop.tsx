@@ -42,23 +42,38 @@ const Shop = () => {
   const [active, setActive] = useState("All");
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<string[]>(["All"]);
+  const [isDistributor, setIsDistributor] = useState(false);
   const { addItem, count } = useCart();
 
   useEffect(() => {
     (async () => {
-      const [prodRes, catRes] = await Promise.all([
+      const [prodRes, catRes, userRes] = await Promise.all([
         supabase.from("products").select("*").order("created_at", { ascending: false }),
         supabase.from("product_categories").select("*").order("sort_order"),
+        supabase.auth.getUser(),
       ]);
-      if (prodRes.data) setProducts(prodRes.data);
+      if (prodRes.data) setProducts(prodRes.data.filter((p: any) => p.active !== false));
       if (catRes.data) setCategories(["All", ...catRes.data.map((c: any) => c.name)]);
+      const uid = userRes.data.user?.id;
+      if (uid) {
+        const { data: m } = await supabase
+          .from("mlm_members")
+          .select("status")
+          .eq("user_id", uid)
+          .eq("status", "active")
+          .maybeSingle();
+        setIsDistributor(!!m);
+      }
     })();
   }, []);
 
   const filtered = active === "All" ? products : products.filter((p) => p.category === active);
 
   const getImage = (p: any) => p.image_url || fallbackImages[p.name] || "/placeholder.svg";
-  const getPrice = (p: any) => Number(p.discount_price || p.price);
+  const getPrice = (p: any) => {
+    if (isDistributor && Number(p.distributor_price) > 0) return Number(p.distributor_price);
+    return Number(p.discount_price || p.price);
+  };
   const getMrp = (p: any) => Number(p.mrp || 0);
   const discPct = (p: any) => {
     const mrp = getMrp(p), dp = getPrice(p);
