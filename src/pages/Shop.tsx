@@ -120,6 +120,12 @@ const Shop = () => {
           </p>
         </div>
 
+        {isDistributor && (
+          <div className="mb-6 max-w-2xl mx-auto bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl px-4 py-3 text-center font-medium">
+            ✨ Distributor pricing unlocked — your purchases earn PV in your binary tree.
+          </div>
+        )}
+
         <div className="flex items-center justify-center gap-3 mb-10 flex-wrap">
           <Filter className="w-4 h-4 text-muted-foreground" />
           {categories.map((cat) => (
