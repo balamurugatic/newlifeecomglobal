@@ -159,6 +159,7 @@ const App = () => (
             <Route path="/webinars" element={<Webinars />} />
             <Route path="/webinars/:id" element={<WebinarRegister />} />
             <Route path="/admin/webinars" element={<AdminWebinars />} />
+            <Route path="/admin/pv-history" element={<AdminPVHistory />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
