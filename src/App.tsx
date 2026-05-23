@@ -101,6 +101,7 @@ const UserAffiliateTransactions = lazy(() => import("./pages/UserAffiliateTransa
 const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
 const AdminRepurchaseWallet = lazy(() => import("./pages/AdminRepurchaseWallet"));
 const UserReports = lazy(() => import("./pages/UserReports"));
+const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
 const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminRanks = lazy(() => import("./pages/AdminRanks"));
