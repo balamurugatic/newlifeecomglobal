@@ -110,6 +110,7 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Webinars = lazy(() => import("./pages/Webinars"));
 const WebinarRegister = lazy(() => import("./pages/WebinarRegister"));
 const AdminWebinars = lazy(() => import("./pages/AdminWebinars"));
+const AdminPVHistory = lazy(() => import("./pages/AdminPVHistory"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
 const queryClient = new QueryClient({
@@ -158,6 +159,7 @@ const App = () => (
             <Route path="/webinars" element={<Webinars />} />
             <Route path="/webinars/:id" element={<WebinarRegister />} />
             <Route path="/admin/webinars" element={<AdminWebinars />} />
+            <Route path="/admin/pv-history" element={<AdminPVHistory />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />

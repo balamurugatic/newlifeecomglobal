@@ -26,6 +26,7 @@ const navItems = [
   { label: "Repurchase Wallet", icon: Wallet, href: "/admin/repurchase-wallet" },
   { label: "Rank Eligibility", icon: Crown, href: "/admin/ranks" },
   { label: "Reports Center", icon: Crown, href: "/admin/reports" },
+  { label: "PV / BV History", icon: Crown, href: "/admin/pv-history" },
   { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },
   { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
   { label: "E-PIN Transfer", icon: Send, href: "/admin/epins/transfer" },
