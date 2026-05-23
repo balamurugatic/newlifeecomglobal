@@ -20,6 +20,7 @@ const navItems = [
   { label: "My Network", icon: Network, href: "/dashboard/network" },
   { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
   { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
+  { label: "PV / BV History", icon: Network, href: "/dashboard/pv-history" },
   { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
   { label: "Affiliate Wallet", icon: Gift, href: "/dashboard/direct-wallet" },
   { label: "Repurchase Wallet", icon: ShoppingCart, href: "/dashboard/repurchase-wallet" },
