@@ -179,6 +179,7 @@ const App = () => (
             <Route path="/dashboard/affiliate-transactions" element={<UserAffiliateTransactions />} />
             <Route path="/dashboard/repurchase-wallet" element={<UserRepurchaseWallet />} />
             <Route path="/dashboard/reports" element={<UserReports />} />
+            <Route path="/dashboard/pv-history" element={<UserPVHistory />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
