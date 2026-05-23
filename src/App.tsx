@@ -110,6 +110,7 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Webinars = lazy(() => import("./pages/Webinars"));
 const WebinarRegister = lazy(() => import("./pages/WebinarRegister"));
 const AdminWebinars = lazy(() => import("./pages/AdminWebinars"));
+const AdminPVHistory = lazy(() => import("./pages/AdminPVHistory"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
 const queryClient = new QueryClient({
