@@ -24,6 +24,7 @@ const navItems = [
   { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
   { label: "Affiliate Wallet", icon: Gift, href: "/dashboard/direct-wallet" },
   { label: "Repurchase Wallet", icon: ShoppingCart, href: "/dashboard/repurchase-wallet" },
+  { label: "Wallet Shop", icon: ShoppingBag, href: "/dashboard/repurchase-shop" },
   { label: "Affiliate Transactions", icon: IndianRupee, href: "/dashboard/affiliate-transactions" },
   { label: "Payout History", icon: IndianRupee, href: "/dashboard/payouts" },
   { label: "Weekly Reports", icon: Crown, href: "/dashboard/reports" },

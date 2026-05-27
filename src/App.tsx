@@ -99,6 +99,7 @@ const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 const UserDirectWallet = lazy(() => import("./pages/UserDirectWallet"));
 const UserAffiliateTransactions = lazy(() => import("./pages/UserAffiliateTransactions"));
 const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
+const UserRepurchaseShop = lazy(() => import("./pages/UserRepurchaseShop"));
 const AdminRepurchaseWallet = lazy(() => import("./pages/AdminRepurchaseWallet"));
 const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
@@ -180,6 +181,7 @@ const App = () => (
             <Route path="/dashboard/direct-wallet" element={<UserDirectWallet />} />
             <Route path="/dashboard/affiliate-transactions" element={<UserAffiliateTransactions />} />
             <Route path="/dashboard/repurchase-wallet" element={<UserRepurchaseWallet />} />
+            <Route path="/dashboard/repurchase-shop" element={<UserRepurchaseShop />} />
             <Route path="/dashboard/reports" element={<UserReports />} />
             <Route path="/dashboard/pv-history" element={<UserPVHistory />} />
             {/* Admin */}
