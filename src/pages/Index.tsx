@@ -21,6 +21,7 @@ import Footer from "@/components/Footer";
 import TrainingGallery from "@/components/TrainingGallery";
 import TestimonialVideos from "@/components/TestimonialVideos";
 import DailyPopup from "@/components/popups/DailyPopup";
+import NewLifeChatBot from "@/components/NewLifeChatBot";
 
 interface SectionConfig {
   section: string;
@@ -83,6 +84,7 @@ const Index = () => {
       <HomeLeadForm />
       <Footer />
       <DailyPopup />
+      <NewLifeChatBot />
     </div>
   );
 };
