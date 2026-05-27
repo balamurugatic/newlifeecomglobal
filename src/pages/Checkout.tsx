@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +32,8 @@ const Checkout = () => {
   const { items, subtotal, clear } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const autoRepurchase = searchParams.get("autoRepurchase") === "1";
   const [loading, setLoading] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [form, setForm] = useState({
@@ -50,7 +52,14 @@ const Checkout = () => {
       });
       supabase.rpc("ensure_repurchase_wallet", { p_user_id: user.id }).then(() => {
         supabase.from("repurchase_wallets").select("balance").eq("user_id", user.id).maybeSingle().then(({ data }) => {
-          if (data) setRepurchaseBalance(Number(data.balance));
+          if (data) {
+            const bal = Number(data.balance);
+            setRepurchaseBalance(bal);
+            if (autoRepurchase && bal > 0) {
+              setUseRepurchase(true);
+              setRepurchaseAmount(String(Math.min(bal, subtotal + SHIPPING_CHARGE)));
+            }
+          }
         });
       });
     }
