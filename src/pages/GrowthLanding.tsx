@@ -4,9 +4,14 @@ import {
   GraduationCap, Users, MessageSquare, Briefcase, ShoppingBag, Home, Heart,
   Sparkles, TrendingUp, Award, Rocket, Target, Globe, Phone, Mail, MapPin,
   Facebook, Instagram, Youtube, ArrowRight, CheckCircle2, Play, Star,
-  Lightbulb, Network, Wallet, BookOpen
+  Lightbulb, Network, Wallet, BookOpen, Loader2
 } from "lucide-react";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
 
 /* ---------- Animated Counter ---------- */
@@ -102,6 +107,175 @@ const testimonials = [
   { name: "Divya M.", role: "Madurai", text: "As a homemaker, NEWLIFE gave me independence and a community that genuinely supports growth." },
   { name: "Surya P.", role: "Chennai", text: "Communication and leadership workshops transformed how I pitch and lead my team today." },
 ];
+
+/* ---------- Lead Capture ---------- */
+const leadSchema = z.object({
+  full_name: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name too long"),
+  mobile: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
+  interest: z.string().trim().min(1, "Please select a goal").max(80),
+});
+
+const GOAL_OPTIONS = [
+  "Start My Own Business",
+  "Earn Extra Income",
+  "Learn Digital Skills",
+  "Become a Leader",
+  "Explore Products",
+];
+
+const LeadCaptureSection = () => {
+  const { toast } = useToast();
+  const [form, setForm] = useState({ full_name: "", mobile: "", interest: "" });
+  const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = leadSchema.safeParse(form);
+    if (!parsed.success) {
+      const fe: any = {};
+      parsed.error.issues.forEach(i => { fe[i.path[0] as string] = i.message; });
+      setErrors(fe);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    const { error } = await supabase.from("distributor_leads").insert({
+      full_name: parsed.data.full_name,
+      mobile: parsed.data.mobile,
+      interest: parsed.data.interest,
+      state: "Tamil Nadu",
+      source: "GrowthLanding",
+      status: "new",
+    });
+    setSubmitting(false);
+    if (error) {
+      toast({ title: "Couldn't submit", description: error.message, variant: "destructive" });
+      return;
+    }
+    setDone(true);
+    setForm({ full_name: "", mobile: "", interest: "" });
+    toast({ title: "Thank you!", description: "Our team will reach out to you shortly." });
+  };
+
+  return (
+    <section id="get-started" className="py-24 px-6 bg-gradient-to-br from-emerald-50 via-white to-sky-50">
+      <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+        <Reveal>
+          <div>
+            <span className="text-emerald-700 text-xs font-bold uppercase tracking-widest">Get Started</span>
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold mt-3 text-slate-900 leading-tight">
+              Tell us your <span className="text-emerald-700">goal</span> — we'll guide the rest.
+            </h2>
+            <p className="mt-4 text-slate-600 leading-relaxed">
+              Share a few details and our mentors will reach out with a free orientation matched to your goal.
+            </p>
+            <div className="mt-6 space-y-3">
+              {["100% free orientation call", "No spam — only what's relevant", "Local Tamil-speaking mentors"].map(t => (
+                <div key={t} className="flex items-center gap-2 text-slate-700">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600" /> {t}
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={150}>
+          <form
+            onSubmit={submit}
+            className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 md:p-8 border border-emerald-100 shadow-2xl shadow-emerald-500/10"
+          >
+            {done ? (
+              <div className="text-center py-10">
+                <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+                </div>
+                <h3 className="font-display font-bold text-2xl mt-4 text-slate-900">You're in!</h3>
+                <p className="mt-2 text-slate-600">We'll call you very soon. Talk to you on WhatsApp meanwhile?</p>
+                <a href="https://wa.me/919087843077" target="_blank" rel="noopener noreferrer">
+                  <Button className="mt-5 bg-gradient-to-r from-emerald-600 to-sky-600 text-white rounded-full">
+                    Open WhatsApp
+                  </Button>
+                </a>
+                <button type="button" onClick={() => setDone(false)} className="block mx-auto mt-4 text-sm text-slate-500 hover:text-emerald-700">
+                  Submit another response
+                </button>
+              </div>
+            ) : (
+              <>
+                <h3 className="font-display font-bold text-xl text-slate-900">Free Orientation Signup</h3>
+                <p className="text-sm text-slate-500 mt-1">Takes less than 30 seconds.</p>
+
+                <div className="mt-5 space-y-4">
+                  <div>
+                    <Label htmlFor="lead-name" className="text-slate-700">Your Name</Label>
+                    <Input
+                      id="lead-name"
+                      placeholder="Full name"
+                      value={form.full_name}
+                      onChange={e => setForm({ ...form, full_name: e.target.value })}
+                      className="mt-1.5 bg-white border-slate-200 focus-visible:ring-emerald-500"
+                      maxLength={100}
+                    />
+                    {errors.full_name && <p className="text-xs text-red-600 mt-1">{errors.full_name}</p>}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="lead-phone" className="text-slate-700">Phone Number</Label>
+                    <Input
+                      id="lead-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      placeholder="10-digit mobile"
+                      value={form.mobile}
+                      onChange={e => setForm({ ...form, mobile: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+                      className="mt-1.5 bg-white border-slate-200 focus-visible:ring-emerald-500"
+                    />
+                    {errors.mobile && <p className="text-xs text-red-600 mt-1">{errors.mobile}</p>}
+                  </div>
+
+                  <div>
+                    <Label className="text-slate-700">Preferred Goal</Label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {GOAL_OPTIONS.map(g => {
+                        const active = form.interest === g;
+                        return (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() => setForm({ ...form, interest: g })}
+                            className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
+                              active
+                                ? "bg-gradient-to-r from-emerald-600 to-sky-600 text-white border-transparent shadow-md shadow-emerald-500/30"
+                                : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-emerald-700"
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {errors.interest && <p className="text-xs text-red-600 mt-1">{errors.interest}</p>}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-gradient-to-r from-emerald-600 to-sky-600 hover:shadow-2xl hover:shadow-emerald-500/40 text-white rounded-full h-12 font-semibold"
+                  >
+                    {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending…</> : <>Get Free Orientation <ArrowRight className="w-4 h-4 ml-1" /></>}
+                  </Button>
+                  <p className="text-[11px] text-slate-400 text-center">By submitting you agree to be contacted by NEWLIFE about your goal.</p>
+                </div>
+              </>
+            )}
+          </form>
+        </Reveal>
+      </div>
+    </section>
+  );
+};
 
 const GrowthLanding = () => {
   return (
@@ -454,6 +628,9 @@ const GrowthLanding = () => {
           </div>
         </div>
       </section>
+
+      {/* LEAD CAPTURE */}
+      <LeadCaptureSection />
 
       {/* CTA BANNER */}
       <section className="py-20 px-6">
