@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+const GrowthLanding = lazy(() => import("./pages/GrowthLanding"));
 import SignInQuotePopup from "@/components/popups/SignInQuotePopup";
 
 // Route-level code splitting: every non-landing page is lazy-loaded so
@@ -143,6 +144,7 @@ const App = () => (
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/growth" element={<GrowthLanding />} />
             <Route path="/install" element={<Install />} />
             <Route path="/welcome" element={<Welcome />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
