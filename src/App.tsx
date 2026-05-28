@@ -143,6 +143,7 @@ const App = () => (
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/growth" element={<GrowthLanding />} />
             <Route path="/install" element={<Install />} />
             <Route path="/welcome" element={<Welcome />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
