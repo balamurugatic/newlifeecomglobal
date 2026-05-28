@@ -4,9 +4,14 @@ import {
   GraduationCap, Users, MessageSquare, Briefcase, ShoppingBag, Home, Heart,
   Sparkles, TrendingUp, Award, Rocket, Target, Globe, Phone, Mail, MapPin,
   Facebook, Instagram, Youtube, ArrowRight, CheckCircle2, Play, Star,
-  Lightbulb, Network, Wallet, BookOpen
+  Lightbulb, Network, Wallet, BookOpen, Loader2
 } from "lucide-react";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
 
 /* ---------- Animated Counter ---------- */
