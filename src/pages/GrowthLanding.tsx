@@ -460,6 +460,9 @@ const GrowthLanding = () => {
         </div>
       </section>
 
+      {/* LEAD CAPTURE */}
+      <LeadCaptureSection />
+
       {/* CTA BANNER */}
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-sky-700 p-10 md:p-16 text-white shadow-2xl shadow-emerald-500/30">
