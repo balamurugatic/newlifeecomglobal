@@ -3282,6 +3282,10 @@ export type Database = {
             }
             Returns: string
           }
+      auto_upgrade_position: {
+        Args: { p_pair_count: number; p_user_id: string }
+        Returns: Json
+      }
       check_position_available: {
         Args: { p_position: string; p_sponsor_member_id: string }
         Returns: boolean
