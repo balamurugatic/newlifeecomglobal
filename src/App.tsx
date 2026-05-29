@@ -113,6 +113,11 @@ const Webinars = lazy(() => import("./pages/Webinars"));
 const WebinarRegister = lazy(() => import("./pages/WebinarRegister"));
 const AdminWebinars = lazy(() => import("./pages/AdminWebinars"));
 const AdminPVHistory = lazy(() => import("./pages/AdminPVHistory"));
+const AdminMlmPackages = lazy(() => import("./pages/AdminMlmPackages"));
+const AdminMlmPositions = lazy(() => import("./pages/AdminMlmPositions"));
+const AdminMlmSlabs = lazy(() => import("./pages/AdminMlmSlabs"));
+const AdminMlmCommission = lazy(() => import("./pages/AdminMlmCommission"));
+const AdminMlmReports = lazy(() => import("./pages/AdminMlmReports"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
 const queryClient = new QueryClient({
@@ -220,6 +225,11 @@ const App = () => (
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/ranks" element={<AdminRanks />} />
+            <Route path="/admin/mlm/packages" element={<AdminMlmPackages />} />
+            <Route path="/admin/mlm/positions" element={<AdminMlmPositions />} />
+            <Route path="/admin/mlm/slabs" element={<AdminMlmSlabs />} />
+            <Route path="/admin/mlm/commission" element={<AdminMlmCommission />} />
+            <Route path="/admin/mlm/reports" element={<AdminMlmReports />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
