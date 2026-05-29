@@ -1119,6 +1119,54 @@ export type Database = {
           },
         ]
       }
+      mlm_commission_settings: {
+        Row: {
+          admin_charge_percent: number
+          binary_capping_type: string
+          binary_ceiling_pair: number
+          daily_cap_amount: number
+          delivery_charge: number
+          id: string
+          min_withdrawal: number
+          monthly_cap_amount: number
+          repurchase_deduct_percent: number
+          tds_percent: number
+          updated_at: string
+          updated_by: string | null
+          weekly_cap_amount: number
+        }
+        Insert: {
+          admin_charge_percent?: number
+          binary_capping_type?: string
+          binary_ceiling_pair?: number
+          daily_cap_amount?: number
+          delivery_charge?: number
+          id?: string
+          min_withdrawal?: number
+          monthly_cap_amount?: number
+          repurchase_deduct_percent?: number
+          tds_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+          weekly_cap_amount?: number
+        }
+        Update: {
+          admin_charge_percent?: number
+          binary_capping_type?: string
+          binary_ceiling_pair?: number
+          daily_cap_amount?: number
+          delivery_charge?: number
+          id?: string
+          min_withdrawal?: number
+          monthly_cap_amount?: number
+          repurchase_deduct_percent?: number
+          tds_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+          weekly_cap_amount?: number
+        }
+        Relationships: []
+      }
       mlm_income: {
         Row: {
           amount: number
@@ -1154,6 +1202,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      mlm_matching_income_logs: {
+        Row: {
+          admin_charge: number
+          created_at: string
+          description: string | null
+          gross_amount: number
+          id: string
+          matching_pv: number
+          net_amount: number
+          pairs_matched: number
+          slab_id: string | null
+          tds_amount: number
+          user_id: string
+        }
+        Insert: {
+          admin_charge?: number
+          created_at?: string
+          description?: string | null
+          gross_amount?: number
+          id?: string
+          matching_pv?: number
+          net_amount?: number
+          pairs_matched?: number
+          slab_id?: string | null
+          tds_amount?: number
+          user_id: string
+        }
+        Update: {
+          admin_charge?: number
+          created_at?: string
+          description?: string | null
+          gross_amount?: number
+          id?: string
+          matching_pv?: number
+          net_amount?: number
+          pairs_matched?: number
+          slab_id?: string | null
+          tds_amount?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mlm_matching_income_logs_slab_id_fkey"
+            columns: ["slab_id"]
+            isOneToOne: false
+            referencedRelation: "mlm_pair_matching_slabs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mlm_members: {
         Row: {
@@ -1275,6 +1373,244 @@ export type Database = {
           },
         ]
       }
+      mlm_package_products: {
+        Row: {
+          created_at: string
+          id: string
+          package_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          package_id: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          package_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mlm_package_products_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "mlm_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mlm_package_purchases: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          notes: string | null
+          package_id: string | null
+          package_name: string
+          payment_method: string | null
+          payment_status: string
+          pv: number
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          package_id?: string | null
+          package_name: string
+          payment_method?: string | null
+          payment_status?: string
+          pv?: number
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          package_id?: string | null
+          package_name?: string
+          payment_method?: string | null
+          payment_status?: string
+          pv?: number
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mlm_package_purchases_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "mlm_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mlm_packages: {
+        Row: {
+          active: boolean
+          amount: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          pv: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          pv?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          pv?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mlm_pair_matching_slabs: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          matching_pv: number
+          pair_income: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          matching_pv: number
+          pair_income: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          matching_pv?: number
+          pair_income?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mlm_position_history: {
+        Row: {
+          from_position: string | null
+          id: string
+          notes: string | null
+          pair_count: number
+          reward_paid: number
+          to_position: string
+          upgraded_at: string
+          user_id: string
+        }
+        Insert: {
+          from_position?: string | null
+          id?: string
+          notes?: string | null
+          pair_count?: number
+          reward_paid?: number
+          to_position: string
+          upgraded_at?: string
+          user_id: string
+        }
+        Update: {
+          from_position?: string | null
+          id?: string
+          notes?: string | null
+          pair_count?: number
+          reward_paid?: number
+          to_position?: string
+          upgraded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mlm_positions: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          is_top_position: boolean
+          name: string
+          pair_count: number
+          required_self_pv: number
+          required_team_pv: number
+          reward: number
+          reward_description: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          is_top_position?: boolean
+          name: string
+          pair_count?: number
+          required_self_pv?: number
+          required_team_pv?: number
+          reward?: number
+          reward_description?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          is_top_position?: boolean
+          name?: string
+          pair_count?: number
+          required_self_pv?: number
+          required_team_pv?: number
+          reward?: number
+          reward_description?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mlm_settings: {
         Row: {
           description: string | null
@@ -1296,6 +1632,39 @@ export type Database = {
           setting_key?: string
           setting_value?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      mlm_withdrawal_settings: {
+        Row: {
+          allowed_days: string
+          id: string
+          is_enabled: boolean
+          max_amount: number
+          min_amount: number
+          processing_days: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          allowed_days?: string
+          id?: string
+          is_enabled?: boolean
+          max_amount?: number
+          min_amount?: number
+          processing_days?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allowed_days?: string
+          id?: string
+          is_enabled?: boolean
+          max_amount?: number
+          min_amount?: number
+          processing_days?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
