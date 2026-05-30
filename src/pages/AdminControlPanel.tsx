@@ -328,7 +328,7 @@ const AdminControlPanel = () => {
                   <Toggle k="inc_salary" label="Salary Income" />
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Percent values and per-rank caps live in <Link to="/admin/mlm/settings" className="text-primary underline">MLM Plan Settings</Link>.
+                  Percent values and per-rank caps live in <Link to="/admin/mlm/commission" className="text-primary underline">Commission Settings</Link>.
                 </p>
               </CardContent></Card>
             </TabsContent>
