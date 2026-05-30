@@ -33,7 +33,7 @@ const AdminCreateUser = lazy(() => import("./pages/AdminCreateUser"));
 const AdminUserDetail = lazy(() => import("./pages/AdminUserDetail"));
 const AdminUserTrash = lazy(() => import("./pages/AdminUserTrash"));
 const AdminMLMTree = lazy(() => import("./pages/AdminMLMTree"));
-const AdminMLMSettings = lazy(() => import("./pages/AdminMLMSettings"));
+
 const AdminControlPanel = lazy(() => import("./pages/AdminControlPanel"));
 const AdminPayouts = lazy(() => import("./pages/AdminPayouts"));
 const AdminOrders = lazy(() => import("./pages/AdminOrders"));
