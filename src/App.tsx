@@ -203,7 +203,7 @@ const App = () => (
             <Route path="/admin/kyc" element={<AdminKYC />} />
             <Route path="/admin/bank-approvals" element={<AdminBankApprovals />} />
             <Route path="/admin/mlm/tree" element={<AdminMLMTree />} />
-            <Route path="/admin/mlm/settings" element={<AdminMLMSettings />} />
+            
             <Route path="/admin/control-panel" element={<AdminControlPanel />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
             <Route path="/admin/payouts" element={<AdminPayouts />} />
