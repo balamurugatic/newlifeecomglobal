@@ -246,7 +246,7 @@ const AdminControlPanel = () => {
                 </div>
                 <Toggle k="bin_carry_forward" label="Carry Forward BV" hint="Unused weaker-leg BV rolls to next cycle." />
                 <p className="text-[11px] text-muted-foreground">
-                  Per-rank daily/weekly ceilings can be edited in <Link to="/admin/mlm/settings" className="text-primary underline">MLM Plan Settings</Link>.
+                  Per-rank daily/weekly ceilings can be edited in <Link to="/admin/mlm/commission" className="text-primary underline">Commission Settings</Link>.
                 </p>
               </CardContent></Card>
             </TabsContent>
@@ -328,7 +328,7 @@ const AdminControlPanel = () => {
                   <Toggle k="inc_salary" label="Salary Income" />
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Percent values and per-rank caps live in <Link to="/admin/mlm/settings" className="text-primary underline">MLM Plan Settings</Link>.
+                  Percent values and per-rank caps live in <Link to="/admin/mlm/commission" className="text-primary underline">Commission Settings</Link>.
                 </p>
               </CardContent></Card>
             </TabsContent>
