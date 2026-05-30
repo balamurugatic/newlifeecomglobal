@@ -22,7 +22,7 @@ const navItems = [
   { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
   { label: "Commission Settings", icon: Settings, href: "/admin/mlm/commission" },
   { label: "MLM Reports", icon: Crown, href: "/admin/mlm/reports" },
-  { label: "MLM Settings (legacy)", icon: Sliders, href: "/admin/mlm/settings" },
+  
   { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
