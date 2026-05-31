@@ -3472,6 +3472,10 @@ export type Database = {
         Returns: boolean
       }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
+      process_repurchase_matching: {
+        Args: { p_member_id: string }
+        Returns: Json
+      }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
     Enums: {
