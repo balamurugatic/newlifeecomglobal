@@ -29,7 +29,7 @@ const navItems = [
   { label: "Payout Requests", icon: Wallet, href: "/admin/payout-management" },
   { label: "Direct Referral", icon: Gift, href: "/admin/direct-referral" },
   { label: "Repurchase Wallet", icon: Wallet, href: "/admin/repurchase-wallet" },
-  { label: "Rank Eligibility", icon: Crown, href: "/admin/ranks" },
+  
   { label: "Reports Center", icon: Crown, href: "/admin/reports" },
   { label: "PV / BV History", icon: Crown, href: "/admin/pv-history" },
   { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },

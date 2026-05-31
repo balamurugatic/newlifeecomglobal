@@ -127,7 +127,7 @@ const AdminDashboard = () => {
     { label: "Orders", icon: ShoppingBag, href: "/admin/orders", grad: "from-orange-500 to-rose-600" },
     { label: "MLM Tree", icon: Network, href: "/admin/mlm/tree", grad: "from-purple-500 to-fuchsia-600" },
     { label: "Packages", icon: Package, href: "/admin/packages", grad: "from-cyan-500 to-blue-600" },
-    { label: "Ranks", icon: Crown, href: "/admin/ranks", grad: "from-amber-500 to-orange-600" },
+    
     { label: "Reports", icon: Activity, href: "/admin/reports", grad: "from-indigo-500 to-purple-600" },
     { label: "Webinars", icon: Video, href: "/admin/webinars", grad: "from-red-500 to-rose-600" },
   ];
