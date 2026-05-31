@@ -106,7 +106,7 @@ const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
 const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
-const AdminRanks = lazy(() => import("./pages/AdminRanks"));
+
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Webinars = lazy(() => import("./pages/Webinars"));
