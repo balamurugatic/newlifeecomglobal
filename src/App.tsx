@@ -224,7 +224,7 @@ const App = () => (
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
-            <Route path="/admin/ranks" element={<AdminRanks />} />
+            
             <Route path="/admin/mlm/packages" element={<AdminMlmPackages />} />
             <Route path="/admin/mlm/positions" element={<AdminMlmPositions />} />
             <Route path="/admin/mlm/slabs" element={<AdminMlmSlabs />} />
