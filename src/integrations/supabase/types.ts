@@ -3452,6 +3452,10 @@ export type Database = {
         Returns: Json
       }
       credit_order_pv: { Args: { p_order_id: string }; Returns: Json }
+      credit_order_repurchase_pv: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
       current_week_tag: { Args: never; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
