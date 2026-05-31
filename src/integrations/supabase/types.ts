@@ -3403,6 +3403,10 @@ export type Database = {
         Args: { p_bv: number; p_member_id: string }
         Returns: undefined
       }
+      add_repurchase_pv_to_tree: {
+        Args: { p_member_id: string; p_pv: number }
+        Returns: undefined
+      }
       admin_adjust_direct_wallet: {
         Args: { p_amount: number; p_note: string; p_user_id: string }
         Returns: Json
