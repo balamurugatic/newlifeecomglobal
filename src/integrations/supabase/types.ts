@@ -1258,6 +1258,8 @@ export type Database = {
           admin_notes: string | null
           carry_forward_left_bv: number
           carry_forward_right_bv: number
+          cf_repurchase_left_pv: number
+          cf_repurchase_right_pv: number
           created_at: string
           daily_income: number
           eligible_rank: string | null
@@ -1265,6 +1267,8 @@ export type Database = {
           join_package: string | null
           last_income_date: string | null
           last_income_week: string | null
+          last_repurchase_income_date: string | null
+          last_repurchase_income_week: string | null
           left_bv: number
           member_code: string | null
           payment_method: string | null
@@ -1277,12 +1281,18 @@ export type Database = {
           rank_status: string
           rank_updated_at: string | null
           registration_status: string
+          repurchase_daily_income: number
+          repurchase_left_pv: number
+          repurchase_right_pv: number
+          repurchase_weekly_income: number
           right_bv: number
           sponsor_id: string | null
           status: string
           today_pairs: number
+          today_repurchase_pairs: number
           total_left_bv: number
           total_pairs: number
+          total_repurchase_pairs: number
           total_right_bv: number
           updated_at: string
           user_id: string
@@ -1292,6 +1302,8 @@ export type Database = {
           admin_notes?: string | null
           carry_forward_left_bv?: number
           carry_forward_right_bv?: number
+          cf_repurchase_left_pv?: number
+          cf_repurchase_right_pv?: number
           created_at?: string
           daily_income?: number
           eligible_rank?: string | null
@@ -1299,6 +1311,8 @@ export type Database = {
           join_package?: string | null
           last_income_date?: string | null
           last_income_week?: string | null
+          last_repurchase_income_date?: string | null
+          last_repurchase_income_week?: string | null
           left_bv?: number
           member_code?: string | null
           payment_method?: string | null
@@ -1311,12 +1325,18 @@ export type Database = {
           rank_status?: string
           rank_updated_at?: string | null
           registration_status?: string
+          repurchase_daily_income?: number
+          repurchase_left_pv?: number
+          repurchase_right_pv?: number
+          repurchase_weekly_income?: number
           right_bv?: number
           sponsor_id?: string | null
           status?: string
           today_pairs?: number
+          today_repurchase_pairs?: number
           total_left_bv?: number
           total_pairs?: number
+          total_repurchase_pairs?: number
           total_right_bv?: number
           updated_at?: string
           user_id: string
@@ -1326,6 +1346,8 @@ export type Database = {
           admin_notes?: string | null
           carry_forward_left_bv?: number
           carry_forward_right_bv?: number
+          cf_repurchase_left_pv?: number
+          cf_repurchase_right_pv?: number
           created_at?: string
           daily_income?: number
           eligible_rank?: string | null
@@ -1333,6 +1355,8 @@ export type Database = {
           join_package?: string | null
           last_income_date?: string | null
           last_income_week?: string | null
+          last_repurchase_income_date?: string | null
+          last_repurchase_income_week?: string | null
           left_bv?: number
           member_code?: string | null
           payment_method?: string | null
@@ -1345,12 +1369,18 @@ export type Database = {
           rank_status?: string
           rank_updated_at?: string | null
           registration_status?: string
+          repurchase_daily_income?: number
+          repurchase_left_pv?: number
+          repurchase_right_pv?: number
+          repurchase_weekly_income?: number
           right_bv?: number
           sponsor_id?: string | null
           status?: string
           today_pairs?: number
+          today_repurchase_pairs?: number
           total_left_bv?: number
           total_pairs?: number
+          total_repurchase_pairs?: number
           total_right_bv?: number
           updated_at?: string
           user_id?: string
@@ -1719,6 +1749,7 @@ export type Database = {
           guest_mobile: string | null
           guest_name: string | null
           id: string
+          is_repurchase: boolean
           notes: string | null
           order_number: string
           order_status: string
@@ -1746,6 +1777,7 @@ export type Database = {
           guest_mobile?: string | null
           guest_name?: string | null
           id?: string
+          is_repurchase?: boolean
           notes?: string | null
           order_number?: string
           order_status?: string
@@ -1773,6 +1805,7 @@ export type Database = {
           guest_mobile?: string | null
           guest_name?: string | null
           id?: string
+          is_repurchase?: boolean
           notes?: string | null
           order_number?: string
           order_status?: string
@@ -2083,6 +2116,7 @@ export type Database = {
           hsn_code: string | null
           id: string
           image_url: string | null
+          is_repurchase: boolean
           mrp: number
           name: string
           price: number
@@ -2103,6 +2137,7 @@ export type Database = {
           hsn_code?: string | null
           id?: string
           image_url?: string | null
+          is_repurchase?: boolean
           mrp?: number
           name: string
           price?: number
@@ -2123,6 +2158,7 @@ export type Database = {
           hsn_code?: string | null
           id?: string
           image_url?: string | null
+          is_repurchase?: boolean
           mrp?: number
           name?: string
           price?: number
@@ -2361,6 +2397,117 @@ export type Database = {
           min_right_bv?: number
           name?: string
           reward?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      repurchase_commission_settings: {
+        Row: {
+          admin_charge_percent: number
+          binary_capping_type: string
+          daily_cap_amount: number
+          enabled: boolean
+          id: string
+          monthly_cap_amount: number
+          tds_percent: number
+          updated_at: string
+          updated_by: string | null
+          weekly_cap_amount: number
+        }
+        Insert: {
+          admin_charge_percent?: number
+          binary_capping_type?: string
+          daily_cap_amount?: number
+          enabled?: boolean
+          id?: string
+          monthly_cap_amount?: number
+          tds_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+          weekly_cap_amount?: number
+        }
+        Update: {
+          admin_charge_percent?: number
+          binary_capping_type?: string
+          daily_cap_amount?: number
+          enabled?: boolean
+          id?: string
+          monthly_cap_amount?: number
+          tds_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+          weekly_cap_amount?: number
+        }
+        Relationships: []
+      }
+      repurchase_matching_income_logs: {
+        Row: {
+          admin_charge: number
+          created_at: string
+          description: string | null
+          gross_amount: number
+          id: string
+          matching_pv: number
+          net_amount: number
+          pairs_matched: number
+          slab_id: string | null
+          tds_amount: number
+          user_id: string
+        }
+        Insert: {
+          admin_charge?: number
+          created_at?: string
+          description?: string | null
+          gross_amount?: number
+          id?: string
+          matching_pv?: number
+          net_amount?: number
+          pairs_matched?: number
+          slab_id?: string | null
+          tds_amount?: number
+          user_id: string
+        }
+        Update: {
+          admin_charge?: number
+          created_at?: string
+          description?: string | null
+          gross_amount?: number
+          id?: string
+          matching_pv?: number
+          net_amount?: number
+          pairs_matched?: number
+          slab_id?: string | null
+          tds_amount?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      repurchase_matching_slabs: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          matching_pv: number
+          pair_income: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          matching_pv: number
+          pair_income: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          matching_pv?: number
+          pair_income?: number
+          sort_order?: number
           updated_at?: string
         }
         Relationships: []
@@ -3256,6 +3403,10 @@ export type Database = {
         Args: { p_bv: number; p_member_id: string }
         Returns: undefined
       }
+      add_repurchase_pv_to_tree: {
+        Args: { p_member_id: string; p_pv: number }
+        Returns: undefined
+      }
       admin_adjust_direct_wallet: {
         Args: { p_amount: number; p_note: string; p_user_id: string }
         Returns: Json
@@ -3301,6 +3452,10 @@ export type Database = {
         Returns: Json
       }
       credit_order_pv: { Args: { p_order_id: string }; Returns: Json }
+      credit_order_repurchase_pv: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
       current_week_tag: { Args: never; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
@@ -3321,6 +3476,10 @@ export type Database = {
         Returns: boolean
       }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
+      process_repurchase_matching: {
+        Args: { p_member_id: string }
+        Returns: Json
+      }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
     Enums: {
