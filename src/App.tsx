@@ -157,6 +157,9 @@ const App = () => (
             <Route path="/welcome" element={<Welcome />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/shop/p/:id" element={<ProductDetail />} />
+            <Route path="/dashboard/affiliate-wallet" element={<UserAffiliateWallet />} />
+            <Route path="/admin/affiliate-settings" element={<AdminAffiliateSettings />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
