@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Check, ArrowLeft, Filter, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ShoppingCart, ArrowLeft, Filter, Plus, Share2, Copy, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import { useAffiliateCapture } from "@/hooks/useAffiliateRef";
 
 import prodBhringraj from "@/assets/prod-bhringraj-oil.jpg";
 import prodFaceSerum from "@/assets/prod-face-serum.jpg";
@@ -39,10 +42,13 @@ const fallbackImages: Record<string, string> = {
 };
 
 const Shop = () => {
+  useAffiliateCapture();
   const [active, setActive] = useState("All");
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<string[]>(["All"]);
   const [isDistributor, setIsDistributor] = useState(false);
+  const [memberCode, setMemberCode] = useState<string>("");
+  const [shareProduct, setShareProduct] = useState<any | null>(null);
   const { addItem, count } = useCart();
 
   useEffect(() => {
@@ -58,11 +64,12 @@ const Shop = () => {
       if (uid) {
         const { data: m } = await supabase
           .from("mlm_members")
-          .select("status")
+          .select("status, member_code")
           .eq("user_id", uid)
           .eq("status", "active")
           .maybeSingle();
         setIsDistributor(!!m);
+        if (m?.member_code) setMemberCode(m.member_code);
       }
     })();
   }, []);
@@ -70,9 +77,13 @@ const Shop = () => {
   const filtered = active === "All" ? products : products.filter((p) => p.category === active);
 
   const getImage = (p: any) => p.image_url || fallbackImages[p.name] || "/placeholder.svg";
+  const getCustomerPrice = (p: any) => {
+    if (Number(p.customer_price) > 0) return Number(p.customer_price);
+    return Number(p.discount_price || p.price);
+  };
   const getPrice = (p: any) => {
     if (isDistributor && Number(p.distributor_price) > 0) return Number(p.distributor_price);
-    return Number(p.discount_price || p.price);
+    return getCustomerPrice(p);
   };
   const getMrp = (p: any) => Number(p.mrp || 0);
   const discPct = (p: any) => {
@@ -83,6 +94,21 @@ const Shop = () => {
   const handleAdd = (p: any) => {
     addItem({ id: p.id, name: p.name, price: getPrice(p), image: getImage(p) });
     toast.success(`${p.name} added to cart`);
+  };
+
+  const shareLink = (p: any) =>
+    `${window.location.origin}/shop/p/${p.id}${memberCode ? `?aff=${memberCode}` : ""}`;
+
+  const copyShare = (p: any) => {
+    navigator.clipboard.writeText(shareLink(p));
+    toast.success("Affiliate link copied!");
+  };
+  const waShare = (p: any) => {
+    const earn = Math.round(getCustomerPrice(p) * Number(p.affiliate_percent || 0) / 100);
+    const msg = encodeURIComponent(
+      `🌿 ${p.name} — ₹${getCustomerPrice(p)}\n\nBuy here: ${shareLink(p)}`
+    );
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
   };
 
   return (
@@ -122,7 +148,7 @@ const Shop = () => {
 
         {isDistributor && (
           <div className="mb-6 max-w-2xl mx-auto bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl px-4 py-3 text-center font-medium">
-            ✨ Distributor pricing unlocked — your purchases earn PV in your binary tree.
+            ✨ Distributor pricing unlocked — your purchases earn PV, and you can share any product to earn affiliate commission.
           </div>
         )}
 
@@ -150,14 +176,16 @@ const Shop = () => {
                       {pct}% OFF
                     </Badge>
                   )}
-                  <div className="aspect-square overflow-hidden bg-card flex items-center justify-center">
+                  <Link to={`/shop/p/${p.id}`} className="aspect-square overflow-hidden bg-card flex items-center justify-center">
                     <img src={getImage(p)} alt={p.name} className="w-full h-full object-contain p-4" loading="lazy" />
-                  </div>
+                  </Link>
                   <div className="p-5 flex flex-col flex-1">
                     <span className="inline-block w-fit text-[10px] font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full mb-2">
                       {p.category}
                     </span>
-                    <h3 className="font-display text-base font-bold text-foreground mb-2 line-clamp-2">{p.name}</h3>
+                    <Link to={`/shop/p/${p.id}`}>
+                      <h3 className="font-display text-base font-bold text-foreground mb-2 line-clamp-2 hover:text-primary transition-colors">{p.name}</h3>
+                    </Link>
                     <div className="flex items-baseline gap-2 mb-2 mt-auto">
                       <p className="text-xl font-bold text-primary">₹{price}</p>
                       {mrp > price && <p className="text-sm text-muted-foreground line-through">₹{mrp}</p>}
@@ -167,9 +195,21 @@ const Shop = () => {
                         +{Number(p.pv)} PV
                       </span>
                     )}
-                    <Button size="sm" onClick={() => handleAdd(p)} className="w-full btn-gold rounded-full text-xs">
-                      <Plus className="w-3 h-3 mr-1" /> Add to Cart
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={() => handleAdd(p)} className="flex-1 btn-gold rounded-full text-xs">
+                        <Plus className="w-3 h-3 mr-1" /> Add to Cart
+                      </Button>
+                      {isDistributor && p.affiliate_enabled !== false && Number(p.affiliate_percent) > 0 && (
+                        <Button size="sm" variant="outline" onClick={() => setShareProduct(p)} className="rounded-full" title="Share & Earn">
+                          <Share2 className="w-3 h-3" />
+                        </Button>
+                      )}
+                    </div>
+                    {isDistributor && Number(p.affiliate_percent) > 0 && (
+                      <p className="text-[10px] text-muted-foreground mt-2 text-center">
+                        Share & earn ~₹{Math.round(getCustomerPrice(p) * Number(p.affiliate_percent) / 100)} per sale ({Number(p.affiliate_percent)}%)
+                      </p>
+                    )}
                   </div>
                 </div>
               );
@@ -177,6 +217,33 @@ const Shop = () => {
           </div>
         )}
       </div>
+
+      <Dialog open={!!shareProduct} onOpenChange={(v) => !v && setShareProduct(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share & Earn — {shareProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {shareProduct && (
+            <div className="space-y-4">
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-sm">
+                <p className="font-semibold text-primary">
+                  Earn {Number(shareProduct.affiliate_percent)}% (~₹{Math.round(getCustomerPrice(shareProduct) * Number(shareProduct.affiliate_percent) / 100)}) per sale
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  When anyone buys via your link, commission is credited to your Affiliate Wallet.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Input value={shareLink(shareProduct)} readOnly className="text-xs" />
+                <Button onClick={() => copyShare(shareProduct)} variant="outline" size="icon"><Copy className="w-4 h-4" /></Button>
+              </div>
+              <Button onClick={() => waShare(shareProduct)} className="w-full btn-gold rounded-full">
+                <MessageCircle className="w-4 h-4 mr-1" /> Share on WhatsApp
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
