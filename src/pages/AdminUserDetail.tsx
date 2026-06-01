@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
   Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX, Download,
-  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye,
+  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye, Pencil, Save,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
 import {
@@ -17,7 +17,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Section = ({ title, icon: Icon, children }: any) => (
   <Card>
@@ -44,6 +48,79 @@ const AdminUserDetail = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({});
   const [revealedPw, setRevealedPw] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [edit, setEdit] = useState<any>({});
+  const [saving, setSaving] = useState(false);
+
+  const openEdit = () => {
+    setEdit({
+      full_name: data.profile?.full_name || "",
+      mobile: data.profile?.mobile || "",
+      address: data.profile?.address || "",
+      date_of_birth: data.profile?.date_of_birth || "",
+      join_package: data.member?.join_package || "",
+      rank: data.member?.rank || "",
+      position: data.member?.position || "",
+      status: data.member?.status || "active",
+      member_code: data.member?.member_code || "",
+      bank_account_holder: data.bank?.account_holder_name || "",
+      bank_name: data.bank?.bank_name || "",
+      bank_account_number: data.bank?.account_number || "",
+      bank_ifsc: data.bank?.ifsc_code || "",
+      bank_upi: data.bank?.upi_id || "",
+      bank_status: data.bank?.status || "pending",
+      kyc_pan: data.kyc?.pan_number || "",
+      kyc_aadhaar: data.kyc?.aadhaar_number || "",
+      kyc_status: data.kyc?.status || "pending",
+    });
+    setEditOpen(true);
+  };
+
+  const saveEdit = async () => {
+    if (!userId) return;
+    setSaving(true);
+    try {
+      const profileUpd: any = {
+        full_name: edit.full_name, mobile: edit.mobile,
+        address: edit.address, date_of_birth: edit.date_of_birth || null,
+      };
+      const memberUpd: any = {
+        join_package: edit.join_package || null, rank: edit.rank || "Starter",
+        position: edit.position || null, status: edit.status || "active",
+        member_code: edit.member_code || null,
+      };
+      const bankUpd: any = {
+        account_holder_name: edit.bank_account_holder, bank_name: edit.bank_name,
+        account_number: edit.bank_account_number, ifsc_code: edit.bank_ifsc,
+        upi_id: edit.bank_upi || null, status: edit.bank_status,
+      };
+      const kycUpd: any = {
+        pan_number: edit.kyc_pan || null, aadhaar_number: edit.kyc_aadhaar || null,
+        status: edit.kyc_status,
+      };
+
+      const ops: any[] = [
+        supabase.from("profiles").update(profileUpd).eq("user_id", userId),
+        supabase.from("mlm_members").update(memberUpd).eq("user_id", userId),
+      ];
+      if (data.bank) ops.push(supabase.from("user_bank_details").update(bankUpd).eq("user_id", userId));
+      else if (edit.bank_account_number) ops.push(supabase.from("user_bank_details").insert({ user_id: userId, ...bankUpd }));
+      if (data.kyc) ops.push(supabase.from("user_kyc").update(kycUpd).eq("user_id", userId));
+      else if (edit.kyc_pan || edit.kyc_aadhaar) ops.push(supabase.from("user_kyc").insert({ user_id: userId, ...kycUpd }));
+
+      const results = await Promise.all(ops);
+      const firstErr = results.find((r: any) => r?.error);
+      if (firstErr?.error) throw firstErr.error;
+      await logAction("admin_edit_user", { fields: Object.keys(edit) });
+      toast({ title: "Saved" });
+      setEditOpen(false);
+      fetchAll();
+    } catch (e: any) {
+      toast({ title: "Save failed", description: e.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const fetchAll = async () => {
     if (!userId) return;
@@ -238,6 +315,9 @@ const AdminUserDetail = () => {
             </Button>
             <Button size="sm" variant="outline" onClick={openWhatsApp}>
               <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp
+            </Button>
+            <Button size="sm" variant="default" onClick={openEdit}>
+              <Pencil className="w-4 h-4 mr-1" /> Edit Details
             </Button>
             <Button size="sm" variant="outline" onClick={resetPassword}>
               <KeyRound className="w-4 h-4 mr-1" /> Reset (Email Link)
@@ -471,6 +551,109 @@ const AdminUserDetail = () => {
               <MessageCircle className="w-4 h-4 mr-1" /> Send via WhatsApp
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit user dialog */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="w-5 h-5" /> Edit User Details
+            </DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="profile" className="mt-2">
+            <TabsList className="grid grid-cols-4 w-full">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="placement">Placement</TabsTrigger>
+              <TabsTrigger value="bank">Bank</TabsTrigger>
+              <TabsTrigger value="kyc">KYC</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="profile" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Full Name</Label><Input value={edit.full_name || ""} onChange={e => setEdit({ ...edit, full_name: e.target.value })} /></div>
+                <div><Label>Mobile</Label><Input value={edit.mobile || ""} onChange={e => setEdit({ ...edit, mobile: e.target.value })} /></div>
+                <div><Label>Date of Birth</Label><Input type="date" value={edit.date_of_birth || ""} onChange={e => setEdit({ ...edit, date_of_birth: e.target.value })} /></div>
+                <div><Label>Member ID</Label><Input value={edit.member_code || ""} onChange={e => setEdit({ ...edit, member_code: e.target.value })} /></div>
+                <div className="col-span-2"><Label>Address</Label><Input value={edit.address || ""} onChange={e => setEdit({ ...edit, address: e.target.value })} /></div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="placement" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Position (Left / Right)</Label>
+                  <Select value={edit.position || ""} onValueChange={v => setEdit({ ...edit, position: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select position" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="left">Left</SelectItem>
+                      <SelectItem value="right">Right</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Status</Label>
+                  <Select value={edit.status || "active"} onValueChange={v => setEdit({ ...edit, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="blocked">Blocked</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Join Package</Label><Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} /></div>
+                <div><Label>Rank</Label><Input value={edit.rank || ""} onChange={e => setEdit({ ...edit, rank: e.target.value })} /></div>
+              </div>
+              <p className="text-xs text-muted-foreground">Sponsor: {data.sponsorMember?.member_code || "—"} · {data.sponsorProfile?.full_name || "—"}</p>
+            </TabsContent>
+
+            <TabsContent value="bank" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Account Holder</Label><Input value={edit.bank_account_holder || ""} onChange={e => setEdit({ ...edit, bank_account_holder: e.target.value })} /></div>
+                <div><Label>Bank Name</Label><Input value={edit.bank_name || ""} onChange={e => setEdit({ ...edit, bank_name: e.target.value })} /></div>
+                <div><Label>Account Number</Label><Input value={edit.bank_account_number || ""} onChange={e => setEdit({ ...edit, bank_account_number: e.target.value })} /></div>
+                <div><Label>IFSC</Label><Input value={edit.bank_ifsc || ""} onChange={e => setEdit({ ...edit, bank_ifsc: e.target.value })} /></div>
+                <div><Label>UPI ID</Label><Input value={edit.bank_upi || ""} onChange={e => setEdit({ ...edit, bank_upi: e.target.value })} /></div>
+                <div>
+                  <Label>Status</Label>
+                  <Select value={edit.bank_status || "pending"} onValueChange={v => setEdit({ ...edit, bank_status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="kyc" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>PAN Number</Label><Input value={edit.kyc_pan || ""} onChange={e => setEdit({ ...edit, kyc_pan: e.target.value })} /></div>
+                <div><Label>Aadhaar Number</Label><Input value={edit.kyc_aadhaar || ""} onChange={e => setEdit({ ...edit, kyc_aadhaar: e.target.value })} /></div>
+                <div>
+                  <Label>KYC Status</Label>
+                  <Select value={edit.kyc_status || "pending"} onValueChange={v => setEdit({ ...edit, kyc_status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={saveEdit} disabled={saving}>
+              <Save className="w-4 h-4 mr-1" /> {saving ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </AdminLayout>
