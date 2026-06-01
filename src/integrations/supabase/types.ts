@@ -44,6 +44,102 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_settings: {
+        Row: {
+          cookie_days: number
+          default_percent: number
+          enabled: boolean
+          id: string
+          min_transfer: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cookie_days?: number
+          default_percent?: number
+          enabled?: boolean
+          id?: string
+          min_transfer?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cookie_days?: number
+          default_percent?: number
+          enabled?: boolean
+          id?: string
+          min_transfer?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      affiliate_wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          direction: string
+          id: string
+          order_id: string | null
+          product_snapshot: Json | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          id?: string
+          order_id?: string | null
+          product_snapshot?: Json | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          direction?: string
+          id?: string
+          order_id?: string | null
+          product_snapshot?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      affiliate_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          total_earned: number
+          total_transferred: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_earned?: number
+          total_transferred?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          total_earned?: number
+          total_transferred?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           content: string
@@ -1744,6 +1840,9 @@ export type Database = {
       }
       orders: {
         Row: {
+          affiliate_commission: number
+          affiliate_member_code: string | null
+          affiliate_user_id: string | null
           created_at: string
           guest_email: string | null
           guest_mobile: string | null
@@ -1772,6 +1871,9 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          affiliate_commission?: number
+          affiliate_member_code?: string | null
+          affiliate_user_id?: string | null
           created_at?: string
           guest_email?: string | null
           guest_mobile?: string | null
@@ -1800,6 +1902,9 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          affiliate_commission?: number
+          affiliate_member_code?: string | null
+          affiliate_user_id?: string | null
           created_at?: string
           guest_email?: string | null
           guest_mobile?: string | null
@@ -2106,9 +2211,12 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          affiliate_enabled: boolean
+          affiliate_percent: number
           category: string
           created_at: string
           created_by: string | null
+          customer_price: number
           description: string | null
           discount_price: number
           distributor_price: number
@@ -2127,9 +2235,12 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          affiliate_enabled?: boolean
+          affiliate_percent?: number
           category?: string
           created_at?: string
           created_by?: string | null
+          customer_price?: number
           description?: string | null
           discount_price?: number
           distributor_price?: number
@@ -2148,9 +2259,12 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          affiliate_enabled?: boolean
+          affiliate_percent?: number
           category?: string
           created_at?: string
           created_by?: string | null
+          customer_price?: number
           description?: string | null
           discount_price?: number
           distributor_price?: number
@@ -3407,6 +3521,10 @@ export type Database = {
         Args: { p_member_id: string; p_pv: number }
         Returns: undefined
       }
+      admin_adjust_affiliate_wallet: {
+        Args: { p_amount: number; p_note: string; p_user_id: string }
+        Returns: Json
+      }
       admin_adjust_direct_wallet: {
         Args: { p_amount: number; p_note: string; p_user_id: string }
         Returns: Json
@@ -3451,12 +3569,14 @@ export type Database = {
         }
         Returns: Json
       }
+      credit_order_affiliate: { Args: { p_order_id: string }; Returns: Json }
       credit_order_pv: { Args: { p_order_id: string }; Returns: Json }
       credit_order_repurchase_pv: {
         Args: { p_order_id: string }
         Returns: Json
       }
       current_week_tag: { Args: never; Returns: string }
+      ensure_affiliate_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
       generate_center_code: { Args: never; Returns: string }
@@ -3480,6 +3600,7 @@ export type Database = {
         Args: { p_member_id: string }
         Returns: Json
       }
+      transfer_affiliate_to_main: { Args: { p_amount: number }; Returns: Json }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
     Enums: {

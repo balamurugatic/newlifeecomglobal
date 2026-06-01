@@ -1,45 +1,90 @@
-## Repurchase Shop + Separate Binary Plan
+## Goal
 
-Distributor login பண்ணினப்புறம் repurchase products purchase பண்ணி, அதுக்கான PV separate-ஆ track ஆகி, அதுக்கான independent binary matching payout (admin slabs) கொடுக்கிற முழு system.
+1. **Public Shop** — any visitor (no login) can browse and buy all products at **Customer Price**.
+2. **Distributor Shop** — logged-in distributor sees **Distributor Price** + earns **PV** on purchases (already working — verify only).
+3. **Per-Product Affiliate Sharing** — any distributor can share an individual product link. When a customer/visitor buys via that link, an admin-defined **profit %** of that product is credited to the sharer's **Affiliate Wallet**.
+
+---
+
+## Current State (verified)
+
+- `products` already has `price`, `discount_price` (customer price) and `distributor_price` + `pv`.
+- `/shop` (`Shop.tsx`) already shows correct price by login state; PV credits work via `credit_order_pv`.
+- "Affiliate Wallet" page today reads from `direct_wallets` (sponsor signup commission). This is misleading and will be **kept as is** (renamed in UI to "Sponsor Commission") — a new dedicated affiliate wallet will be built for per-product sharing.
+- No per-product affiliate system exists.
+
+---
+
+## Changes
 
 ### 1. Database (single migration)
 
-**Schema additions**
-- `products` → `is_repurchase boolean default false`
-- `orders` → `is_repurchase boolean default false`
-- `mlm_members` → `repurchase_left_pv`, `repurchase_right_pv`, `cf_repurchase_left_pv`, `cf_repurchase_right_pv`, `repurchase_daily_income`, `repurchase_weekly_income`, `last_repurchase_income_date`, `last_repurchase_income_week`, `today_repurchase_pairs`, `total_repurchase_pairs`
+**`products` — add:**
+- `customer_price numeric default 0` (explicit; if 0, fall back to `discount_price || price`)
+- `affiliate_percent numeric default 0` (per-product commission %)
+- `affiliate_enabled boolean default true`
 
-**New tables** (admin-configurable, RLS + grants)
-- `repurchase_matching_slabs` (matching_pv, pair_income, active, sort_order)
-- `repurchase_commission_settings` (binary_capping_type, daily_cap, weekly_cap, monthly_cap, admin_charge_percent, tds_percent, enabled)
-- `repurchase_matching_income_logs` (user_id, pairs, slab_id, gross, admin_charge, tds, net)
+**`orders` — add:**
+- `affiliate_user_id uuid` (the sharer who earned the commission)
+- `affiliate_member_code text` (snapshot)
+- `affiliate_commission numeric default 0` (snapshot of credited amount)
 
-**New functions**
-- `add_repurchase_pv_to_tree(member_id, pv)` — walks placement tree, adds to `repurchase_left_pv` / `repurchase_right_pv`
-- `process_repurchase_matching(member_id)` — finds best slab, applies caps, deducts BV, credits wallet, logs income (`type='repurchase_matching'`)
-- `credit_order_repurchase_pv(order_id)` — runs for `orders.is_repurchase=true`, sums PV, calls `add_repurchase_pv_to_tree`, then matches up the tree
+**New tables:**
+- `affiliate_wallets` (`user_id`, `balance`, `total_earned`, `total_withdrawn`)
+- `affiliate_wallet_transactions` (`user_id`, `order_id`, `product_snapshot jsonb`, `amount`, `direction`, `description`, `created_at`)
+- `affiliate_settings` (singleton: `enabled`, `default_percent`, `min_payout`, `cookie_days`)
 
-**Seed**: 1 default slab `50 PV → ₹500`, default settings (₹5000/day, 10% admin, 5% TDS — admin can edit).
+**New functions:**
+- `ensure_affiliate_wallet(uuid)`
+- `credit_order_affiliate(p_order_id uuid)` — runs on paid order; if `affiliate_user_id` set and sharer ≠ buyer, computes `sum(line_total * product.affiliate_percent/100)` and credits.
 
-### 2. Edge function update
-`verify-shop-payment` (and any order-paid path) — when `order.is_repurchase = true`, call `credit_order_repurchase_pv` instead of `credit_order_pv`.
+All tables get GRANTs + RLS (users read own; service_role full).
 
-### 3. User UI
-- `UserRepurchaseShop.tsx` rewrite: list all `products.is_repurchase=true` (not gated by wallet balance). Show `+PV` badge. **Shop Now** (Buy Now → checkout) + **Add to Cart** buttons. Mark cart as repurchase mode (sessionStorage `cart_mode=repurchase`).
-- `Checkout.tsx`: if repurchase mode, set `orders.is_repurchase=true`, auto-apply repurchase wallet balance toward total, remaining via Razorpay.
-- User dashboard income page: show new "Repurchase Matching" income type + repurchase PV totals card.
+### 2. Edge Functions
 
-### 4. Admin UI
-- `AdminPackages.tsx` / `BillingProducts.tsx`: add **Repurchase eligible** toggle.
-- New page `/admin/mlm/repurchase-matching` (`AdminRepurchaseMatching.tsx`): CRUD slabs + commission settings (caps, admin charge, TDS, enable/disable). Sidebar entry under MLM section.
-- `AdminMlmReports.tsx`: add repurchase matching income summary.
+- `create-shop-order` — accept new field `affiliate_ref` (member_code). Resolve to `affiliate_user_id`; reject if it equals buyer; store on order.
+- `verify-shop-payment` — after marking paid, call `credit_order_affiliate` in addition to existing PV credit.
 
-### Technical notes
-- Uses placement tree (same `placement_parent_id`), but a totally separate PV ledger so joining BV remains untouched.
-- Wallet credits go to existing `wallets.balance`; income row tagged `type='repurchase_matching'`.
-- All amounts/caps/slabs come from DB — zero hardcoding.
-- No user IDs / genealogy / existing wallet balances modified.
+### 3. Frontend
 
-### Out of scope
-- Repurchase rank rewards (use existing rank system only).
-- Repurchase-only direct referral commission (existing direct referral applies via `credit_direct_referral` if enabled).
+**Public-facing:**
+- Homepage `Hero`/`Products` — add prominent **Shop Now** CTA to `/shop` (already partially present; ensure visible to guests).
+- `Shop.tsx` — add product detail route `/shop/p/:id` (new `ProductDetail.tsx`) so affiliate links can deep-link. Show "Add to Cart" + "Buy Now". No login required.
+- `Cart.tsx` / `Checkout.tsx` — read affiliate ref from `localStorage.affiliate_ref` (set on link visit) and pass to `create-shop-order`.
+
+**Distributor:**
+- On each product card (when logged-in active distributor), add **Share & Earn** button → opens dialog with:
+  - Affiliate link: `${origin}/shop/p/<id>?aff=<member_code>`
+  - WhatsApp / Copy / Native share buttons
+  - Shows the product's `affiliate_percent` and indicative earning.
+- New page `/dashboard/affiliate-wallet` — shows balance, transactions (from new `affiliate_wallet_transactions`), withdraw → transfer to main wallet.
+- Sidebar: rename existing "Affiliate Wallet" entry to "Sponsor Commission"; add new "Product Affiliate Wallet" entry.
+
+**Admin:**
+- Product editor — add `customer_price`, `affiliate_percent`, `affiliate_enabled` inputs.
+- New page `/admin/affiliate-settings` — edit defaults; view all affiliate transactions with filters and CSV export.
+
+### 4. Affiliate ref capture
+
+`App.tsx` (or new `useAffiliateRef` hook on `/shop/p/:id`): on mount, if `?aff=XXX` is in URL, store `{code, ts}` in `localStorage.affiliate_ref` with `cookie_days` TTL. Cleared after a successful purchase.
+
+---
+
+## Out of Scope
+
+- Tiered/multi-level affiliate (only direct sharer earns).
+- Affiliate self-purchase commission (blocked).
+- Withdrawal directly to bank from affiliate wallet (use existing transfer-to-main flow).
+- Anti-fraud (rate-limit / device fingerprint) — basic only.
+
+---
+
+## Rollout
+
+1. Run migration (tables, columns, functions, GRANTs, RLS).
+2. Update edge functions.
+3. Build `ProductDetail` page + share dialog + affiliate capture.
+4. Build user affiliate wallet page + admin settings.
+5. Verify guest checkout → affiliate credit end-to-end.
+
+Reply **"go"** to start implementation, or tell me what to adjust.
