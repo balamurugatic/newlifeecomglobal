@@ -316,6 +316,9 @@ const AdminUserDetail = () => {
             <Button size="sm" variant="outline" onClick={openWhatsApp}>
               <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp
             </Button>
+            <Button size="sm" variant="default" onClick={openEdit}>
+              <Pencil className="w-4 h-4 mr-1" /> Edit Details
+            </Button>
             <Button size="sm" variant="outline" onClick={resetPassword}>
               <KeyRound className="w-4 h-4 mr-1" /> Reset (Email Link)
             </Button>
