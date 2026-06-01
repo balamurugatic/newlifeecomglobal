@@ -118,6 +118,9 @@ const AdminMlmPositions = lazy(() => import("./pages/AdminMlmPositions"));
 const AdminMlmSlabs = lazy(() => import("./pages/AdminMlmSlabs"));
 const AdminMlmCommission = lazy(() => import("./pages/AdminMlmCommission"));
 const AdminMlmReports = lazy(() => import("./pages/AdminMlmReports"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const UserAffiliateWallet = lazy(() => import("./pages/UserAffiliateWallet"));
+const AdminAffiliateSettings = lazy(() => import("./pages/AdminAffiliateSettings"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
 const queryClient = new QueryClient({
