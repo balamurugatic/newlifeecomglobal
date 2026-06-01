@@ -553,6 +553,109 @@ const AdminUserDetail = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Edit user dialog */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="w-5 h-5" /> Edit User Details
+            </DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="profile" className="mt-2">
+            <TabsList className="grid grid-cols-4 w-full">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="placement">Placement</TabsTrigger>
+              <TabsTrigger value="bank">Bank</TabsTrigger>
+              <TabsTrigger value="kyc">KYC</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="profile" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Full Name</Label><Input value={edit.full_name || ""} onChange={e => setEdit({ ...edit, full_name: e.target.value })} /></div>
+                <div><Label>Mobile</Label><Input value={edit.mobile || ""} onChange={e => setEdit({ ...edit, mobile: e.target.value })} /></div>
+                <div><Label>Date of Birth</Label><Input type="date" value={edit.date_of_birth || ""} onChange={e => setEdit({ ...edit, date_of_birth: e.target.value })} /></div>
+                <div><Label>Member ID</Label><Input value={edit.member_code || ""} onChange={e => setEdit({ ...edit, member_code: e.target.value })} /></div>
+                <div className="col-span-2"><Label>Address</Label><Input value={edit.address || ""} onChange={e => setEdit({ ...edit, address: e.target.value })} /></div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="placement" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Position (Left / Right)</Label>
+                  <Select value={edit.position || ""} onValueChange={v => setEdit({ ...edit, position: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select position" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="left">Left</SelectItem>
+                      <SelectItem value="right">Right</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Status</Label>
+                  <Select value={edit.status || "active"} onValueChange={v => setEdit({ ...edit, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="blocked">Blocked</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Join Package</Label><Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} /></div>
+                <div><Label>Rank</Label><Input value={edit.rank || ""} onChange={e => setEdit({ ...edit, rank: e.target.value })} /></div>
+              </div>
+              <p className="text-xs text-muted-foreground">Sponsor: {data.sponsorMember?.member_code || "—"} · {data.sponsorProfile?.full_name || "—"}</p>
+            </TabsContent>
+
+            <TabsContent value="bank" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Account Holder</Label><Input value={edit.bank_account_holder || ""} onChange={e => setEdit({ ...edit, bank_account_holder: e.target.value })} /></div>
+                <div><Label>Bank Name</Label><Input value={edit.bank_name || ""} onChange={e => setEdit({ ...edit, bank_name: e.target.value })} /></div>
+                <div><Label>Account Number</Label><Input value={edit.bank_account_number || ""} onChange={e => setEdit({ ...edit, bank_account_number: e.target.value })} /></div>
+                <div><Label>IFSC</Label><Input value={edit.bank_ifsc || ""} onChange={e => setEdit({ ...edit, bank_ifsc: e.target.value })} /></div>
+                <div><Label>UPI ID</Label><Input value={edit.bank_upi || ""} onChange={e => setEdit({ ...edit, bank_upi: e.target.value })} /></div>
+                <div>
+                  <Label>Status</Label>
+                  <Select value={edit.bank_status || "pending"} onValueChange={v => setEdit({ ...edit, bank_status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="kyc" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>PAN Number</Label><Input value={edit.kyc_pan || ""} onChange={e => setEdit({ ...edit, kyc_pan: e.target.value })} /></div>
+                <div><Label>Aadhaar Number</Label><Input value={edit.kyc_aadhaar || ""} onChange={e => setEdit({ ...edit, kyc_aadhaar: e.target.value })} /></div>
+                <div>
+                  <Label>KYC Status</Label>
+                  <Select value={edit.kyc_status || "pending"} onValueChange={v => setEdit({ ...edit, kyc_status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={saveEdit} disabled={saving}>
+              <Save className="w-4 h-4 mr-1" /> {saving ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
