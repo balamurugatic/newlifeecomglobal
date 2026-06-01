@@ -99,7 +99,7 @@ const AdminUserDetail = () => {
         status: edit.kyc_status,
       };
 
-      const ops: Promise<any>[] = [
+      const ops: any[] = [
         supabase.from("profiles").update(profileUpd).eq("user_id", userId),
         supabase.from("mlm_members").update(memberUpd).eq("user_id", userId),
       ];
