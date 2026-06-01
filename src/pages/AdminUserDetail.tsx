@@ -48,6 +48,79 @@ const AdminUserDetail = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({});
   const [revealedPw, setRevealedPw] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [edit, setEdit] = useState<any>({});
+  const [saving, setSaving] = useState(false);
+
+  const openEdit = () => {
+    setEdit({
+      full_name: data.profile?.full_name || "",
+      mobile: data.profile?.mobile || "",
+      address: data.profile?.address || "",
+      date_of_birth: data.profile?.date_of_birth || "",
+      join_package: data.member?.join_package || "",
+      rank: data.member?.rank || "",
+      position: data.member?.position || "",
+      status: data.member?.status || "active",
+      member_code: data.member?.member_code || "",
+      bank_account_holder: data.bank?.account_holder_name || "",
+      bank_name: data.bank?.bank_name || "",
+      bank_account_number: data.bank?.account_number || "",
+      bank_ifsc: data.bank?.ifsc_code || "",
+      bank_upi: data.bank?.upi_id || "",
+      bank_status: data.bank?.status || "pending",
+      kyc_pan: data.kyc?.pan_number || "",
+      kyc_aadhaar: data.kyc?.aadhaar_number || "",
+      kyc_status: data.kyc?.status || "pending",
+    });
+    setEditOpen(true);
+  };
+
+  const saveEdit = async () => {
+    if (!userId) return;
+    setSaving(true);
+    try {
+      const profileUpd: any = {
+        full_name: edit.full_name, mobile: edit.mobile,
+        address: edit.address, date_of_birth: edit.date_of_birth || null,
+      };
+      const memberUpd: any = {
+        join_package: edit.join_package || null, rank: edit.rank || "Starter",
+        position: edit.position || null, status: edit.status || "active",
+        member_code: edit.member_code || null,
+      };
+      const bankUpd: any = {
+        account_holder_name: edit.bank_account_holder, bank_name: edit.bank_name,
+        account_number: edit.bank_account_number, ifsc_code: edit.bank_ifsc,
+        upi_id: edit.bank_upi || null, status: edit.bank_status,
+      };
+      const kycUpd: any = {
+        pan_number: edit.kyc_pan || null, aadhaar_number: edit.kyc_aadhaar || null,
+        status: edit.kyc_status,
+      };
+
+      const ops: Promise<any>[] = [
+        supabase.from("profiles").update(profileUpd).eq("user_id", userId),
+        supabase.from("mlm_members").update(memberUpd).eq("user_id", userId),
+      ];
+      if (data.bank) ops.push(supabase.from("user_bank_details").update(bankUpd).eq("user_id", userId));
+      else if (edit.bank_account_number) ops.push(supabase.from("user_bank_details").insert({ user_id: userId, ...bankUpd }));
+      if (data.kyc) ops.push(supabase.from("user_kyc").update(kycUpd).eq("user_id", userId));
+      else if (edit.kyc_pan || edit.kyc_aadhaar) ops.push(supabase.from("user_kyc").insert({ user_id: userId, ...kycUpd }));
+
+      const results = await Promise.all(ops);
+      const firstErr = results.find((r: any) => r?.error);
+      if (firstErr?.error) throw firstErr.error;
+      await logAction("admin_edit_user", { fields: Object.keys(edit) });
+      toast({ title: "Saved" });
+      setEditOpen(false);
+      fetchAll();
+    } catch (e: any) {
+      toast({ title: "Save failed", description: e.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const fetchAll = async () => {
     if (!userId) return;
