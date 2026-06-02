@@ -120,6 +120,7 @@ const AdminMlmCommission = lazy(() => import("./pages/AdminMlmCommission"));
 const AdminMlmReports = lazy(() => import("./pages/AdminMlmReports"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const UserAffiliateWallet = lazy(() => import("./pages/UserAffiliateWallet"));
+const UserAffiliateHistory = lazy(() => import("./pages/UserAffiliateHistory"));
 const AdminAffiliateSettings = lazy(() => import("./pages/AdminAffiliateSettings"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
@@ -159,6 +160,7 @@ const App = () => (
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/p/:id" element={<ProductDetail />} />
             <Route path="/dashboard/affiliate-wallet" element={<UserAffiliateWallet />} />
+            <Route path="/dashboard/affiliate-history" element={<UserAffiliateHistory />} />
             <Route path="/admin/affiliate-settings" element={<AdminAffiliateSettings />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
