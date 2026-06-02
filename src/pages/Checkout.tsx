@@ -150,6 +150,7 @@ const Checkout = () => {
             return;
           }
           clear();
+          clearAffiliateRef();
           toast.success("Order placed successfully!");
           navigate(`/order-success/${data.order_number}`);
         },
