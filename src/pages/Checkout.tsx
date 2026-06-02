@@ -119,6 +119,7 @@ const Checkout = () => {
       // wallet-only path: order is paid
       if ((data as any).wallet_only) {
         clear();
+        clearAffiliateRef();
         toast.success("Order placed using Repurchase Wallet!");
         navigate(`/order-success/${data.order_number}`);
         return;
