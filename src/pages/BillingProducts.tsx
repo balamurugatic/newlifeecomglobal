@@ -120,9 +120,12 @@ const BillingProducts = () => {
       mrp: String(p.mrp || ""),
       discount_price: String(p.discount_price || ""),
       distributor_price: String(p.distributor_price || ""),
+      customer_price: String(p.customer_price || ""),
       pv: String(p.pv || ""),
       repurchase_pv: String(p.repurchase_pv || ""),
       stock_quantity: String(p.stock_quantity ?? ""),
+      affiliate_percent: String(p.affiliate_percent || ""),
+      affiliate_enabled: p.affiliate_enabled !== false,
       active: p.active !== false,
       description: p.description || "",
     });
