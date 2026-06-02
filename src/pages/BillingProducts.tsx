@@ -289,10 +289,6 @@ const BillingProducts = () => {
                 </div>
 
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>PV (Point Value)</Label><Input type="number" value={form.pv} onChange={e => setForm(f => ({ ...f, pv: e.target.value }))} placeholder="BV credited per unit" /></div>
-                  <div><Label>Repurchase PV</Label><Input type="number" value={form.repurchase_pv} onChange={e => setForm(f => ({ ...f, repurchase_pv: e.target.value }))} placeholder="Optional" /></div>
-                </div>
 
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} />
