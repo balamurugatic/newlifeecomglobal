@@ -21,7 +21,8 @@ const BillingProducts = () => {
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "", category: "Health Care", mrp: "", discount_price: "",
-    distributor_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
+    distributor_price: "", customer_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
+    affiliate_percent: "", affiliate_enabled: true,
     active: true, description: "",
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
