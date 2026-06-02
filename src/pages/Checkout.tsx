@@ -102,6 +102,7 @@ const Checkout = () => {
           shipping_charge: SHIPPING_CHARGE,
           notes: form.notes,
           repurchase_amount: requestedRepurchase,
+          affiliate_ref: getAffiliateRef(),
         },
       });
       if (error) {
