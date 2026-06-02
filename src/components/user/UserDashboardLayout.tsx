@@ -23,6 +23,7 @@ const navItems = [
   { label: "PV / BV History", icon: Network, href: "/dashboard/pv-history" },
   { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
   { label: "Affiliate Wallet", icon: Gift, href: "/dashboard/direct-wallet" },
+  { label: "Product Affiliate Wallet", icon: Gift, href: "/dashboard/affiliate-wallet" },
   { label: "Repurchase Wallet", icon: ShoppingCart, href: "/dashboard/repurchase-wallet" },
   { label: "Wallet Shop", icon: ShoppingBag, href: "/dashboard/repurchase-shop" },
   { label: "Affiliate Transactions", icon: IndianRupee, href: "/dashboard/affiliate-transactions" },
