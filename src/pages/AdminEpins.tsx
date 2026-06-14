@@ -129,12 +129,16 @@ const AdminEpins = () => {
             <DialogContent>
               <DialogHeader><DialogTitle>Generate E-PINs</DialogTitle></DialogHeader>
               <div className="space-y-4">
-                <div><Label>Package Type</Label>
+              <div><Label>Package Type</Label>
                   <Select value={genPkg} onValueChange={setGenPkg}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
+                {genPkg === "custom" && (
+                  <div><Label>Custom Amount (₹) *</Label>
+                    <Input type="number" min={1} value={customAmount} onChange={e => setCustomAmount(e.target.value)} placeholder="e.g. 1500" /></div>
+                )}
                 <div><Label>Quantity (1-500)</Label><Input type="number" value={genCount} onChange={e => setGenCount(e.target.value)} min={1} max={500} /></div>
                 <Button className="w-full" onClick={generatePins} disabled={generating}>{generating ? "Generating..." : "Generate E-PINs"}</Button>
               </div>
