@@ -10,7 +10,7 @@ import { Building2 } from "lucide-react";
 import logo from "@/assets/logo.png";
 
 const ServiceCenterLogin = () => {
-  const [email, setEmail] = useState("");
+  const [centerCode, setCenterCode] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -18,37 +18,40 @@ const ServiceCenterLogin = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
-    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+    try {
+      // 1. Resolve center code -> login email
+      const { data: resolved, error: resErr } = await supabase.functions.invoke("service-center-admin", {
+        body: { action: "resolve", center_code: centerCode.trim().toUpperCase() },
+      });
+      if (resErr || !resolved?.login_email) {
+        toast({ title: "Login failed", description: resolved?.error || resErr?.message || "Invalid center code", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+      // 2. Sign in
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
+        email: resolved.login_email, password,
+      });
+      if (error) {
+        toast({ title: "Login failed", description: "Wrong password", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+      // 3. Confirm center linkage
+      const { data: center } = await supabase
+        .from("service_centers").select("id, name, status").eq("user_id", authData.user.id).maybeSingle();
+      if (!center || center.status !== "active") {
+        await supabase.auth.signOut();
+        toast({ title: "Access denied", description: "Center inactive or not linked", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+      toast({ title: `Welcome, ${center.name}!` });
+      navigate("/service-center/dashboard");
+    } catch (err: any) {
+      toast({ title: "Login error", description: err.message, variant: "destructive" });
       setLoading(false);
-      return;
     }
-
-    // Check if this user is linked to a service center
-    const { data: center } = await supabase
-      .from("service_centers")
-      .select("id, name, status")
-      .eq("user_id", authData.user.id)
-      .maybeSingle();
-
-    if (!center) {
-      await supabase.auth.signOut();
-      toast({ title: "Access denied", description: "This account is not linked to any Service Center", variant: "destructive" });
-      setLoading(false);
-      return;
-    }
-
-    if (center.status !== "active") {
-      await supabase.auth.signOut();
-      toast({ title: "Center inactive", description: "Your Service Center has been deactivated. Contact admin.", variant: "destructive" });
-      setLoading(false);
-      return;
-    }
-
-    toast({ title: `Welcome, ${center.name}!` });
-    navigate("/service-center/dashboard");
   };
 
   return (
@@ -60,13 +63,13 @@ const ServiceCenterLogin = () => {
             <Building2 className="w-5 h-5 text-primary" />
             <CardTitle className="text-xl">Service Center Login</CardTitle>
           </div>
-          <CardDescription>Sign in to manage your E-PINs and transactions</CardDescription>
+          <CardDescription>Sign in with your Center Code and password</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <Label>Email</Label>
-              <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="center@example.com" />
+              <Label>Center Code</Label>
+              <Input value={centerCode} onChange={e => setCenterCode(e.target.value)} required placeholder="SC-0001" autoCapitalize="characters" />
             </div>
             <div>
               <Label>Password</Label>
