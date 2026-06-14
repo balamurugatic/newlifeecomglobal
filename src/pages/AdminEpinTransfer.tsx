@@ -9,25 +9,23 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Send, ArrowRight, History } from "lucide-react";
+import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const PACKAGES = [
-  { label: "Starter – ₹999", value: "starter" },
-  { label: "Silver – ₹2999", value: "silver" },
-  { label: "Gold – ₹4999", value: "gold" },
-  { label: "Platinum – ₹9999", value: "platinum" },
+  { label: "Starter", value: "starter" },
+  { label: "Silver", value: "silver" },
+  { label: "Gold", value: "gold" },
+  { label: "Platinum", value: "platinum" },
+  { label: "Custom", value: "custom" },
 ];
 
 type Center = { id: string; name: string; center_code: string };
 type Transfer = {
-  id: string;
-  to_center_id: string;
-  epin_count: number;
-  package_type: string | null;
-  notes: string | null;
-  created_at: string;
+  id: string; to_center_id: string | null; to_user_id: string | null;
+  epin_count: number; package_type: string | null; notes: string | null; created_at: string;
   service_centers?: { name: string; center_code: string } | null;
 };
 
@@ -36,13 +34,16 @@ const AdminEpinTransfer = () => {
   const [centers, setCenters] = useState<Center[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<"center" | "member">("center");
   const [selectedCenter, setSelectedCenter] = useState("");
+  const [memberCode, setMemberCode] = useState("");
   const [selectedPkg, setSelectedPkg] = useState("gold");
-  const [transferCount, setTransferCount] = useState("5");
+  const [transferCount, setTransferCount] = useState("1");
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [transferring, setTransferring] = useState(false);
   const [availableCount, setAvailableCount] = useState(0);
+  const [resolvedMember, setResolvedMember] = useState<{ user_id: string; name: string; code: string } | null>(null);
 
   const fetchData = async () => {
     const [{ data: c }, { data: t }] = await Promise.all([
@@ -63,56 +64,71 @@ const AdminEpinTransfer = () => {
   useEffect(() => { fetchData(); }, []);
   useEffect(() => { fetchAvailable(); }, [selectedPkg]);
 
-  const handleTransfer = async () => {
+  const resolveMember = async () => {
+    const code = memberCode.trim().toUpperCase();
+    if (!code) { setResolvedMember(null); return; }
+    const { data } = await supabase.from("mlm_members")
+      .select("user_id, member_code, profiles:profiles!inner(full_name)")
+      .eq("member_code", code).maybeSingle();
+    if (!data) { setResolvedMember(null); toast({ title: "Member not found", variant: "destructive" }); return; }
+    const profile = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
+    setResolvedMember({ user_id: data.user_id, name: profile?.full_name || "Member", code: data.member_code });
+  };
+
+  const handleTransfer = () => {
     const count = parseInt(transferCount);
-    if (!selectedCenter) { toast({ title: "Select a Service Center", variant: "destructive" }); return; }
-    if (isNaN(count) || count < 1) { toast({ title: "Enter valid count", variant: "destructive" }); return; }
-    if (count > availableCount) { toast({ title: `Only ${availableCount} available`, variant: "destructive" }); return; }
+    if (mode === "center" && !selectedCenter) return toast({ title: "Select a Service Center", variant: "destructive" });
+    if (mode === "member" && !resolvedMember) return toast({ title: "Resolve member first", variant: "destructive" });
+    if (isNaN(count) || count < 1) return toast({ title: "Enter valid count", variant: "destructive" });
+    if (count > availableCount) return toast({ title: `Only ${availableCount} available`, variant: "destructive" });
+    if (mode === "member" && count > 1) return toast({ title: "Transfer 1 PIN per member at a time", variant: "destructive" });
     setConfirmOpen(true);
   };
 
   const confirmTransfer = async () => {
     setTransferring(true);
     const count = parseInt(transferCount);
-    const center = centers.find(c => c.id === selectedCenter);
 
-    // Get available E-PINs
     const { data: pins } = await supabase.from("epins").select("id, pin_code")
-      .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg)
-      .limit(count);
+      .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg).limit(count);
 
     if (!pins || pins.length < count) {
-      toast({ title: "Not enough E-PINs available", variant: "destructive" });
-      setTransferring(false);
-      setConfirmOpen(false);
-      return;
+      toast({ title: "Not enough E-PINs", variant: "destructive" });
+      setTransferring(false); setConfirmOpen(false); return;
     }
 
-    // Update E-PINs
     const ids = pins.map(p => p.id);
-    await supabase.from("epins").update({
-      status: "transferred", assigned_to_center: selectedCenter, transferred_at: new Date().toISOString(),
-    }).in("id", ids);
+    const updates: Record<string, unknown> = {
+      status: "transferred",
+      transferred_at: new Date().toISOString(),
+    };
+    let toEntity = "";
+    if (mode === "center") {
+      updates.assigned_to_center = selectedCenter;
+      const cn = centers.find(c => c.id === selectedCenter);
+      toEntity = `${cn?.name} (${cn?.center_code})`;
+    } else {
+      updates.assigned_to_user = resolvedMember!.user_id;
+      toEntity = `${resolvedMember!.name} (${resolvedMember!.code})`;
+    }
+    await supabase.from("epins").update(updates).in("id", ids);
 
-    // Record transfer
     await supabase.from("epin_transfers").insert({
-      to_center_id: selectedCenter, epin_count: count, package_type: selectedPkg,
+      to_center_id: mode === "center" ? selectedCenter : null,
+      to_user_id: mode === "member" ? resolvedMember!.user_id : null,
+      epin_count: count, package_type: selectedPkg,
       notes: notes || null, transferred_by: user?.id,
     });
 
-    // Log
     await supabase.from("epin_transaction_log").insert({
-      action: "transferred", from_entity: "Admin", to_entity: center?.name || "Service Center",
-      performed_by: user?.id, notes: `Transferred ${count} ${selectedPkg} E-PINs to ${center?.name}`,
+      action: "transferred", from_entity: "Admin", to_entity: toEntity,
+      performed_by: user?.id, notes: `${count} ${selectedPkg} E-PIN(s) to ${toEntity}`,
     });
 
-    toast({ title: "Transfer Successful", description: `${count} E-PINs transferred to ${center?.name}` });
-    setTransferring(false);
-    setConfirmOpen(false);
-    setNotes("");
-    setTransferCount("5");
-    fetchData();
-    fetchAvailable();
+    toast({ title: "Transfer Successful", description: `${count} E-PIN(s) → ${toEntity}` });
+    setTransferring(false); setConfirmOpen(false);
+    setNotes(""); setTransferCount("1"); setMemberCode(""); setResolvedMember(null);
+    fetchData(); fetchAvailable();
   };
 
   return (
@@ -120,20 +136,39 @@ const AdminEpinTransfer = () => {
       <div className="p-4 md:p-6 space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">E-PIN Transfer</h1>
-          <p className="text-sm text-muted-foreground">Transfer E-PINs to Service Centers</p>
+          <p className="text-sm text-muted-foreground">Transfer E-PINs to a Service Center or directly to a Member</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Transfer Form */}
           <Card className="lg:col-span-1">
             <CardHeader><CardTitle className="flex items-center gap-2"><Send className="w-5 h-5" /> New Transfer</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <div><Label>Service Center *</Label>
-                <Select value={selectedCenter} onValueChange={setSelectedCenter}>
-                  <SelectTrigger><SelectValue placeholder="Select center..." /></SelectTrigger>
-                  <SelectContent>{centers.map(c => <SelectItem key={c.id} value={c.id}>{c.name} ({c.center_code})</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
+              <Tabs value={mode} onValueChange={(v) => setMode(v as "center" | "member")}>
+                <TabsList className="grid grid-cols-2 w-full">
+                  <TabsTrigger value="center"><Building2 className="w-4 h-4 mr-1" /> Service Center</TabsTrigger>
+                  <TabsTrigger value="member"><User className="w-4 h-4 mr-1" /> Member</TabsTrigger>
+                </TabsList>
+                <TabsContent value="center" className="pt-3">
+                  <Label>Service Center *</Label>
+                  <Select value={selectedCenter} onValueChange={setSelectedCenter}>
+                    <SelectTrigger><SelectValue placeholder="Select center..." /></SelectTrigger>
+                    <SelectContent>{centers.map(c => <SelectItem key={c.id} value={c.id}>{c.name} ({c.center_code})</SelectItem>)}</SelectContent>
+                  </Select>
+                </TabsContent>
+                <TabsContent value="member" className="pt-3 space-y-2">
+                  <Label>Member Code *</Label>
+                  <div className="flex gap-2">
+                    <Input value={memberCode} onChange={e => setMemberCode(e.target.value)} placeholder="NL1, NL2..." />
+                    <Button type="button" variant="outline" onClick={resolveMember}>Find</Button>
+                  </div>
+                  {resolvedMember && (
+                    <div className="text-xs bg-primary/10 border border-primary/30 rounded p-2">
+                      ✓ <strong>{resolvedMember.name}</strong> ({resolvedMember.code})
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
+
               <div><Label>Package Type</Label>
                 <Select value={selectedPkg} onValueChange={setSelectedPkg}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -155,14 +190,13 @@ const AdminEpinTransfer = () => {
             </CardContent>
           </Card>
 
-          {/* Transfer History */}
           <Card className="lg:col-span-2">
             <CardHeader><CardTitle className="flex items-center gap-2"><History className="w-5 h-5" /> Recent Transfers</CardTitle></CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead><TableHead>Service Center</TableHead><TableHead>Package</TableHead>
+                    <TableHead>Date</TableHead><TableHead>Destination</TableHead><TableHead>Package</TableHead>
                     <TableHead>Count</TableHead><TableHead>Notes</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -175,8 +209,12 @@ const AdminEpinTransfer = () => {
                     <TableRow key={t.id}>
                       <TableCell className="text-xs">{new Date(t.created_at).toLocaleString()}</TableCell>
                       <TableCell>
-                        <span className="font-medium">{t.service_centers?.name || "—"}</span>
-                        <br /><span className="text-xs text-muted-foreground">{t.service_centers?.center_code}</span>
+                        {t.service_centers ? (
+                          <><span className="font-medium flex items-center gap-1"><Building2 className="w-3 h-3" /> {t.service_centers.name}</span>
+                            <span className="text-xs text-muted-foreground">{t.service_centers.center_code}</span></>
+                        ) : t.to_user_id ? (
+                          <span className="font-medium flex items-center gap-1"><User className="w-3 h-3" /> Member</span>
+                        ) : "—"}
                       </TableCell>
                       <TableCell><Badge variant="outline" className="capitalize">{t.package_type || "—"}</Badge></TableCell>
                       <TableCell className="font-bold">{t.epin_count}</TableCell>
@@ -195,8 +233,13 @@ const AdminEpinTransfer = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Transfer</AlertDialogTitle>
             <AlertDialogDescription>
-              Transfer <strong>{transferCount}</strong> <span className="capitalize">{selectedPkg}</span> E-PINs to <strong>{centers.find(c => c.id === selectedCenter)?.name}</strong>?
-              This action cannot be undone.
+              Transfer <strong>{transferCount}</strong> <span className="capitalize">{selectedPkg}</span> E-PIN(s) to{" "}
+              <strong>
+                {mode === "center"
+                  ? centers.find(c => c.id === selectedCenter)?.name
+                  : `${resolvedMember?.name} (${resolvedMember?.code})`}
+              </strong>?
+              This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
