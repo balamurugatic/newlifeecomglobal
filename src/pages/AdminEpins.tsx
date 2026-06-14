@@ -18,6 +18,7 @@ const PACKAGES = [
   { label: "Silver – ₹2999", value: "silver", amount: 2999 },
   { label: "Gold – ₹4999", value: "gold", amount: 4999 },
   { label: "Platinum – ₹9999", value: "platinum", amount: 9999 },
+  { label: "Custom (set your own)", value: "custom", amount: 0 },
 ];
 
 type Epin = {
