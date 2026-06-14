@@ -40,6 +40,7 @@ const AdminEpins = () => {
   const [genOpen, setGenOpen] = useState(false);
   const [genPkg, setGenPkg] = useState("gold");
   const [genCount, setGenCount] = useState("10");
+  const [customAmount, setCustomAmount] = useState("");
   const [generating, setGenerating] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterPkg, setFilterPkg] = useState("all");
@@ -59,13 +60,18 @@ const AdminEpins = () => {
   const generatePins = async () => {
     const count = parseInt(genCount);
     if (isNaN(count) || count < 1 || count > 500) { toast({ title: "Enter 1-500", variant: "destructive" }); return; }
-    setGenerating(true);
     const pkg = PACKAGES.find(p => p.value === genPkg)!;
+    let amount = pkg.amount;
+    if (pkg.value === "custom") {
+      amount = parseFloat(customAmount);
+      if (isNaN(amount) || amount <= 0) { toast({ title: "Enter a valid custom amount", variant: "destructive" }); return; }
+    }
+    setGenerating(true);
     const batchId = `BATCH-${Date.now()}`;
     const pins = Array.from({ length: count }, () => ({
       pin_code: `EP-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
       package_type: pkg.value,
-      package_amount: pkg.amount,
+      package_amount: amount,
       batch_id: batchId,
       generated_by: user?.id,
     }));
@@ -73,14 +79,11 @@ const AdminEpins = () => {
     const { error } = await supabase.from("epins").insert(pins);
     if (error) { toast({ title: "Error generating", description: error.message, variant: "destructive" }); }
     else {
-      // Log generation
-      for (const pin of pins) {
-        await supabase.from("epin_transaction_log").insert({
-          action: "generated", from_entity: "Admin", to_entity: "System",
-          performed_by: user?.id, notes: `Generated ${pkg.label} E-PIN`,
-        });
-      }
-      toast({ title: `${count} E-PINs generated`, description: `Package: ${pkg.label}` });
+      await supabase.from("epin_transaction_log").insert({
+        action: "generated", from_entity: "Admin", to_entity: "System",
+        performed_by: user?.id, notes: `Generated ${count} ${pkg.label} E-PIN(s) @ ₹${amount}`,
+      });
+      toast({ title: `${count} E-PINs generated`, description: `${pkg.label} @ ₹${amount}` });
     }
     setGenerating(false);
     setGenOpen(false);
