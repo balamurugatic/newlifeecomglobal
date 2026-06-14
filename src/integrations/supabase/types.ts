@@ -729,7 +729,8 @@ export type Database = {
           id: string
           notes: string | null
           package_type: string | null
-          to_center_id: string
+          to_center_id: string | null
+          to_user_id: string | null
           transferred_by: string | null
         }
         Insert: {
@@ -738,7 +739,8 @@ export type Database = {
           id?: string
           notes?: string | null
           package_type?: string | null
-          to_center_id: string
+          to_center_id?: string | null
+          to_user_id?: string | null
           transferred_by?: string | null
         }
         Update: {
@@ -747,7 +749,8 @@ export type Database = {
           id?: string
           notes?: string | null
           package_type?: string | null
-          to_center_id?: string
+          to_center_id?: string | null
+          to_user_id?: string | null
           transferred_by?: string | null
         }
         Relationships: [
@@ -763,6 +766,7 @@ export type Database = {
       epins: {
         Row: {
           assigned_to_center: string | null
+          assigned_to_user: string | null
           batch_id: string | null
           created_at: string
           generated_by: string | null
@@ -778,6 +782,7 @@ export type Database = {
         }
         Insert: {
           assigned_to_center?: string | null
+          assigned_to_user?: string | null
           batch_id?: string | null
           created_at?: string
           generated_by?: string | null
@@ -793,6 +798,7 @@ export type Database = {
         }
         Update: {
           assigned_to_center?: string | null
+          assigned_to_user?: string | null
           batch_id?: string | null
           created_at?: string
           generated_by?: string | null
@@ -2725,6 +2731,7 @@ export type Database = {
           created_by: string | null
           email: string | null
           id: string
+          login_email: string | null
           name: string
           status: string
           updated_at: string
@@ -2738,6 +2745,7 @@ export type Database = {
           created_by?: string | null
           email?: string | null
           id?: string
+          login_email?: string | null
           name: string
           status?: string
           updated_at?: string
@@ -2751,6 +2759,7 @@ export type Database = {
           created_by?: string | null
           email?: string | null
           id?: string
+          login_email?: string | null
           name?: string
           status?: string
           updated_at?: string

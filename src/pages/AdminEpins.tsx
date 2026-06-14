@@ -18,6 +18,7 @@ const PACKAGES = [
   { label: "Silver – ₹2999", value: "silver", amount: 2999 },
   { label: "Gold – ₹4999", value: "gold", amount: 4999 },
   { label: "Platinum – ₹9999", value: "platinum", amount: 9999 },
+  { label: "Custom (set your own)", value: "custom", amount: 0 },
 ];
 
 type Epin = {
@@ -39,6 +40,7 @@ const AdminEpins = () => {
   const [genOpen, setGenOpen] = useState(false);
   const [genPkg, setGenPkg] = useState("gold");
   const [genCount, setGenCount] = useState("10");
+  const [customAmount, setCustomAmount] = useState("");
   const [generating, setGenerating] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterPkg, setFilterPkg] = useState("all");
@@ -58,13 +60,18 @@ const AdminEpins = () => {
   const generatePins = async () => {
     const count = parseInt(genCount);
     if (isNaN(count) || count < 1 || count > 500) { toast({ title: "Enter 1-500", variant: "destructive" }); return; }
-    setGenerating(true);
     const pkg = PACKAGES.find(p => p.value === genPkg)!;
+    let amount = pkg.amount;
+    if (pkg.value === "custom") {
+      amount = parseFloat(customAmount);
+      if (isNaN(amount) || amount <= 0) { toast({ title: "Enter a valid custom amount", variant: "destructive" }); return; }
+    }
+    setGenerating(true);
     const batchId = `BATCH-${Date.now()}`;
     const pins = Array.from({ length: count }, () => ({
       pin_code: `EP-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
       package_type: pkg.value,
-      package_amount: pkg.amount,
+      package_amount: amount,
       batch_id: batchId,
       generated_by: user?.id,
     }));
@@ -72,14 +79,11 @@ const AdminEpins = () => {
     const { error } = await supabase.from("epins").insert(pins);
     if (error) { toast({ title: "Error generating", description: error.message, variant: "destructive" }); }
     else {
-      // Log generation
-      for (const pin of pins) {
-        await supabase.from("epin_transaction_log").insert({
-          action: "generated", from_entity: "Admin", to_entity: "System",
-          performed_by: user?.id, notes: `Generated ${pkg.label} E-PIN`,
-        });
-      }
-      toast({ title: `${count} E-PINs generated`, description: `Package: ${pkg.label}` });
+      await supabase.from("epin_transaction_log").insert({
+        action: "generated", from_entity: "Admin", to_entity: "System",
+        performed_by: user?.id, notes: `Generated ${count} ${pkg.label} E-PIN(s) @ ₹${amount}`,
+      });
+      toast({ title: `${count} E-PINs generated`, description: `${pkg.label} @ ₹${amount}` });
     }
     setGenerating(false);
     setGenOpen(false);
@@ -125,12 +129,16 @@ const AdminEpins = () => {
             <DialogContent>
               <DialogHeader><DialogTitle>Generate E-PINs</DialogTitle></DialogHeader>
               <div className="space-y-4">
-                <div><Label>Package Type</Label>
+              <div><Label>Package Type</Label>
                   <Select value={genPkg} onValueChange={setGenPkg}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
+                {genPkg === "custom" && (
+                  <div><Label>Custom Amount (₹) *</Label>
+                    <Input type="number" min={1} value={customAmount} onChange={e => setCustomAmount(e.target.value)} placeholder="e.g. 1500" /></div>
+                )}
                 <div><Label>Quantity (1-500)</Label><Input type="number" value={genCount} onChange={e => setGenCount(e.target.value)} min={1} max={500} /></div>
                 <Button className="w-full" onClick={generatePins} disabled={generating}>{generating ? "Generating..." : "Generate E-PINs"}</Button>
               </div>
