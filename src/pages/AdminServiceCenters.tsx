@@ -7,82 +7,63 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Building2 } from "lucide-react";
+import { Plus, KeyRound, Trash2, Building2, Copy } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 type ServiceCenter = {
-  id: string;
-  center_code: string;
-  name: string;
-  contact_number: string | null;
-  address: string | null;
-  email: string | null;
-  status: string;
-  created_at: string;
+  id: string; center_code: string; name: string;
+  contact_number: string | null; address: string | null;
+  login_email: string | null; status: string; created_at: string;
 };
 
 const AdminServiceCenters = () => {
   const [centers, setCenters] = useState<ServiceCenter[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState<ServiceCenter | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<ServiceCenter | null>(null);
-  const [form, setForm] = useState({ name: "", contact_number: "", address: "", email: "", status: "active", login_email: "", login_password: "" });
+  const [form, setForm] = useState({ name: "", password: "", contact_number: "", address: "" });
+  const [newPassword, setNewPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [createdInfo, setCreatedInfo] = useState<{ code: string; password: string } | null>(null);
 
   const fetchCenters = async () => {
     const { data } = await supabase.from("service_centers").select("*").order("created_at", { ascending: false });
-    setCenters(data || []);
+    setCenters((data || []) as ServiceCenter[]);
     setLoading(false);
   };
-
   useEffect(() => { fetchCenters(); }, []);
 
-  const resetForm = () => {
-    setForm({ name: "", contact_number: "", address: "", email: "", status: "active", login_email: "", login_password: "" });
-    setEditing(null);
-  };
-
-  const handleSave = async () => {
-    if (!form.name.trim()) { toast({ title: "Name is required", variant: "destructive" }); return; }
-
-    if (editing) {
-      const { error } = await supabase.from("service_centers").update({
-        name: form.name, contact_number: form.contact_number, address: form.address, email: form.email, status: form.status,
-      }).eq("id", editing.id);
-      if (error) { toast({ title: "Error updating", description: error.message, variant: "destructive" }); return; }
-      toast({ title: "Service Center updated" });
-    } else {
-      let userId: string | undefined;
-      // Create login account if email/password provided
-      if (form.login_email && form.login_password) {
-        const { data: authData, error: authErr } = await supabase.auth.signUp({
-          email: form.login_email, password: form.login_password,
-          options: { data: { full_name: form.name } },
-        });
-        if (authErr) { toast({ title: "Error creating login", description: authErr.message, variant: "destructive" }); return; }
-        userId = authData.user?.id;
-      }
-      const { data: code } = await supabase.rpc("generate_center_code");
-      const { error } = await supabase.from("service_centers").insert({
-        center_code: code || `SC-${Date.now()}`,
-        name: form.name, contact_number: form.contact_number, address: form.address, email: form.email, status: form.status,
-        ...(userId ? { user_id: userId } : {}),
-      });
-      if (error) { toast({ title: "Error creating", description: error.message, variant: "destructive" }); return; }
-      toast({ title: "Service Center created", description: userId ? "Login account created" : undefined });
+  const handleCreate = async () => {
+    if (!form.name.trim()) return toast({ title: "Name required", variant: "destructive" });
+    if (form.password.length < 6) return toast({ title: "Password min 6 chars", variant: "destructive" });
+    setBusy(true);
+    const { data, error } = await supabase.functions.invoke("service-center-admin", {
+      body: { action: "create", ...form },
+    });
+    setBusy(false);
+    if (error || data?.error) {
+      return toast({ title: "Create failed", description: data?.error || error?.message, variant: "destructive" });
     }
-    setDialogOpen(false);
-    resetForm();
+    setCreatedInfo({ code: data.center.center_code, password: form.password });
+    setForm({ name: "", password: "", contact_number: "", address: "" });
+    setCreateOpen(false);
     fetchCenters();
   };
 
-  const handleEdit = (c: ServiceCenter) => {
-    setEditing(c);
-    setForm({ name: c.name, contact_number: c.contact_number || "", address: c.address || "", email: c.email || "", status: c.status, login_email: "", login_password: "" });
-    setDialogOpen(true);
+  const handleResetPassword = async () => {
+    if (!resetOpen) return;
+    if (newPassword.length < 6) return toast({ title: "Password min 6 chars", variant: "destructive" });
+    setBusy(true);
+    const { data, error } = await supabase.functions.invoke("service-center-admin", {
+      body: { action: "set_password", center_id: resetOpen.id, password: newPassword },
+    });
+    setBusy(false);
+    if (error || data?.error) return toast({ title: "Reset failed", description: data?.error || error?.message, variant: "destructive" });
+    toast({ title: "Password updated", description: `New password for ${resetOpen.center_code}` });
+    setResetOpen(null); setNewPassword("");
   };
 
   const handleDelete = async () => {
@@ -93,6 +74,7 @@ const AdminServiceCenters = () => {
     fetchCenters();
   };
 
+  const copy = (txt: string) => { navigator.clipboard.writeText(txt); toast({ title: "Copied" }); };
   const active = centers.filter(c => c.status === "active").length;
 
   return (
@@ -101,40 +83,25 @@ const AdminServiceCenters = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Service Centers</h1>
-            <p className="text-sm text-muted-foreground">Manage service center network</p>
+            <p className="text-sm text-muted-foreground">Create a service center login (code + password) — no email needed</p>
           </div>
-          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
               <Button><Plus className="w-4 h-4 mr-2" /> Add Center</Button>
             </DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Service Center</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>New Service Center</DialogTitle></DialogHeader>
               <div className="space-y-4">
-                <div><Label>Name *</Label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></div>
-                <div><Label>Contact Number</Label><Input value={form.contact_number} onChange={e => setForm(f => ({ ...f, contact_number: e.target.value }))} /></div>
-                <div><Label>Email</Label><Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} /></div>
-                <div><Label>Address</Label><Input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} /></div>
-                <div><Label>Status</Label>
-                  <Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                {!editing && (
-                  <>
-                    <div className="border-t pt-4">
-                      <p className="text-sm font-medium text-muted-foreground mb-3">Login Account (optional)</p>
-                      <div className="space-y-3">
-                        <div><Label>Login Email</Label><Input type="email" value={form.login_email} onChange={e => setForm(f => ({ ...f, login_email: e.target.value }))} placeholder="center@example.com" /></div>
-                        <div><Label>Login Password</Label><Input type="password" value={form.login_password} onChange={e => setForm(f => ({ ...f, login_password: e.target.value }))} placeholder="Min 6 characters" /></div>
-                      </div>
-                    </div>
-                  </>
-                )}
-                <Button className="w-full" onClick={handleSave}>{editing ? "Update" : "Create"} Service Center</Button>
+                <div><Label>Owner / Center Name *</Label>
+                  <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Ravi Kumar / Trichy Center" /></div>
+                <div><Label>Login Password *</Label>
+                  <Input type="text" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="Min 6 characters" /></div>
+                <div><Label>Contact Number (optional)</Label>
+                  <Input value={form.contact_number} onChange={e => setForm(f => ({ ...f, contact_number: e.target.value }))} /></div>
+                <div><Label>Address (optional)</Label>
+                  <Input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} /></div>
+                <p className="text-xs text-muted-foreground">Center Code (SC-xxxx) is auto-generated. Share Code + Password with the owner — they log in at <code>/service-center/login</code>.</p>
+                <Button className="w-full" onClick={handleCreate} disabled={busy}>{busy ? "Creating..." : "Create Service Center"}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -155,26 +122,29 @@ const AdminServiceCenters = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Code</TableHead><TableHead>Name</TableHead><TableHead>Contact</TableHead>
-                  <TableHead>Email</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
+                  <TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="text-center py-8">Loading...</TableCell></TableRow>
                 ) : centers.length === 0 ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8">
+                  <TableRow><TableCell colSpan={5} className="text-center py-8">
                     <Building2 className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
                     <p className="text-muted-foreground">No service centers yet</p>
                   </TableCell></TableRow>
                 ) : centers.map(c => (
                   <TableRow key={c.id}>
-                    <TableCell className="font-mono text-xs">{c.center_code}</TableCell>
+                    <TableCell className="font-mono">
+                      <button onClick={() => copy(c.center_code)} className="flex items-center gap-1 hover:text-primary">
+                        {c.center_code} <Copy className="w-3 h-3" />
+                      </button>
+                    </TableCell>
                     <TableCell className="font-medium">{c.name}</TableCell>
                     <TableCell>{c.contact_number || "—"}</TableCell>
-                    <TableCell>{c.email || "—"}</TableCell>
                     <TableCell><Badge variant={c.status === "active" ? "default" : "secondary"}>{c.status}</Badge></TableCell>
                     <TableCell className="text-right space-x-1">
-                      <Button size="icon" variant="ghost" onClick={() => handleEdit(c)}><Pencil className="w-4 h-4" /></Button>
+                      <Button size="sm" variant="outline" onClick={() => setResetOpen(c)}><KeyRound className="w-3 h-3 mr-1" />Reset Password</Button>
                       <Button size="icon" variant="ghost" onClick={() => setDeleteId(c.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
                     </TableCell>
                   </TableRow>
@@ -185,11 +155,45 @@ const AdminServiceCenters = () => {
         </Card>
       </div>
 
+      {/* Created credentials popup */}
+      <AlertDialog open={!!createdInfo} onOpenChange={() => setCreatedInfo(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Service Center Created ✅</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-foreground">
+                <p>Share these credentials with the owner:</p>
+                <div className="bg-muted p-3 rounded space-y-2 font-mono text-sm">
+                  <div className="flex items-center justify-between"><span>Code: <strong>{createdInfo?.code}</strong></span>
+                    <Button size="icon" variant="ghost" onClick={() => copy(createdInfo!.code)}><Copy className="w-3 h-3" /></Button></div>
+                  <div className="flex items-center justify-between"><span>Password: <strong>{createdInfo?.password}</strong></span>
+                    <Button size="icon" variant="ghost" onClick={() => copy(createdInfo!.password)}><Copy className="w-3 h-3" /></Button></div>
+                </div>
+                <p className="text-xs text-muted-foreground">Login URL: <code>/service-center/login</code></p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogAction>Done</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Reset password dialog */}
+      <Dialog open={!!resetOpen} onOpenChange={() => { setResetOpen(null); setNewPassword(""); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Reset Password — {resetOpen?.center_code}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div><Label>New Password</Label>
+              <Input type="text" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Min 6 characters" /></div>
+            <Button className="w-full" onClick={handleResetPassword} disabled={busy}>{busy ? "Updating..." : "Update Password"}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Service Center?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone. All associated E-PINs will be unlinked.</AlertDialogDescription>
+            <AlertDialogDescription>This action cannot be undone. The login account will remain but be unlinked.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
