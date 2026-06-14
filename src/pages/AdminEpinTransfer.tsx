@@ -98,20 +98,21 @@ const AdminEpinTransfer = () => {
     }
 
     const ids = pins.map(p => p.id);
-    const updates: Record<string, unknown> = {
-      status: "transferred",
-      transferred_at: new Date().toISOString(),
-    };
     let toEntity = "";
     if (mode === "center") {
-      updates.assigned_to_center = selectedCenter;
       const cn = centers.find(c => c.id === selectedCenter);
       toEntity = `${cn?.name} (${cn?.center_code})`;
+      await supabase.from("epins").update({
+        status: "transferred", transferred_at: new Date().toISOString(),
+        assigned_to_center: selectedCenter,
+      }).in("id", ids);
     } else {
-      updates.assigned_to_user = resolvedMember!.user_id;
       toEntity = `${resolvedMember!.name} (${resolvedMember!.code})`;
+      await supabase.from("epins").update({
+        status: "transferred", transferred_at: new Date().toISOString(),
+        assigned_to_user: resolvedMember!.user_id,
+      }).in("id", ids);
     }
-    await supabase.from("epins").update(updates).in("id", ids);
 
     await supabase.from("epin_transfers").insert({
       to_center_id: mode === "center" ? selectedCenter : null,
