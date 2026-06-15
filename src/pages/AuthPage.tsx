@@ -117,7 +117,31 @@ const AuthPage = () => {
       // 3. Auto-generate Welcome Letter + GST Invoice (fire-and-forget)
       if (signupData.user) {
         const uid = signupData.user.id;
-        const amt = selectedPackage === "Gold" ? 9999 : 4999;
+        const amountMap: Record<string, number> = {
+          "2490": 2490, Starter: 2490,
+          "4990": 4990, "4999": 4999, Silver: 4990,
+          "9999": 9999, Gold: 9999,
+        };
+        const amt = amountMap[selectedPackage] || 2490;
+
+        // If no sponsor selected, fall back to admin root
+        let effectiveSponsorId = sponsorMemberId;
+        if (!effectiveSponsorId) {
+          const { data: adminRoot } = await supabase.rpc("get_admin_root_member");
+          const root: any = Array.isArray(adminRoot) ? adminRoot[0] : adminRoot;
+          if (root?.id) effectiveSponsorId = root.id;
+        }
+
+        // Place into MLM tree under sponsor (or admin)
+        if (effectiveSponsorId) {
+          await supabase.rpc("auto_place_member", {
+            p_sponsor_id: effectiveSponsorId,
+            p_user_id: uid,
+            p_package: selectedPackage,
+            p_preferred_position: position === "auto" ? null : position,
+          });
+        }
+
         Promise.allSettled([
           supabase.functions.invoke("generate-user-document", {
             body: { user_id: uid, document_type: "welcome_letter" },

@@ -39,7 +39,12 @@ const SignupStep4Payment = ({
     });
   }, []);
 
-  const amount = selectedPackage === "Gold" ? "₹9,999" : "₹4,999";
+  const amountMap: Record<string, string> = {
+    "2490": "₹2,490", Starter: "₹2,490",
+    "4990": "₹4,990", "4999": "₹4,999", Silver: "₹4,990",
+    "9999": "₹9,999", Gold: "₹9,999",
+  };
+  const amount = amountMap[selectedPackage] || "₹2,490";
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
