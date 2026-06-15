@@ -61,8 +61,8 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <SEO
-        title="Job & Business Opportunity in India | NEWLIFE E-Commerce"
-        description="Looking for extra income or a business opportunity? Join NEWLIFE E-Commerce — earn from home with wellness products, MLM income plan and proven training."
+        title="NEWLIFE Global E-Commerce | Commerce, Healthcare & Wealth Creation"
+        description="Your Growth Is Our Mission. Premium healthcare, personal care, groceries, garments and DTCP-approved land investment with a proven business opportunity for Indian families."
         path="/"
       />
       <TopBar />
