@@ -177,7 +177,7 @@ const AdminEpinTransfer = () => {
               <div><Label>Package Type</Label>
                 <Select value={selectedPkg} onValueChange={setSelectedPkg}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} (₹{p.amount.toLocaleString()})</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <Card className="bg-muted/50">
