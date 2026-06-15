@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.ai-chat]
 verify_jwt = false
+
+[functions.lead-webhook]
+verify_jwt = false
+
+[functions.admin-ip-check]
+verify_jwt = false
