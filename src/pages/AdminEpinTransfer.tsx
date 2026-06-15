@@ -31,7 +31,8 @@ const AdminEpinTransfer = () => {
   const [mode, setMode] = useState<"center" | "member">("center");
   const [selectedCenter, setSelectedCenter] = useState("");
   const [memberCode, setMemberCode] = useState("");
-  const [selectedPkg, setSelectedPkg] = useState("gold");
+  const [packages, setPackages] = useState<PackageOpt[]>([]);
+  const [selectedPkg, setSelectedPkg] = useState("");
   const [transferCount, setTransferCount] = useState("1");
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
