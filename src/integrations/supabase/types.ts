@@ -3619,6 +3619,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      lookup_sponsor: {
+        Args: { p_token: string }
+        Returns: {
+          id: string
+          member_code: string
+          status: string
+          user_id: string
+        }[]
+      }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
       process_repurchase_matching: {
         Args: { p_member_id: string }
