@@ -1497,24 +1497,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "mlm_members_placement_parent_id_fkey"
-            columns: ["placement_parent_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_tree_public"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "mlm_members_sponsor_id_fkey"
             columns: ["sponsor_id"]
             isOneToOne: false
             referencedRelation: "mlm_members"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mlm_members_sponsor_id_fkey"
-            columns: ["sponsor_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_tree_public"
             referencedColumns: ["id"]
           },
         ]
@@ -3533,95 +3519,7 @@ export type Database = {
       }
     }
     Views: {
-      mlm_tree_public: {
-        Row: {
-          carry_forward_left_bv: number | null
-          carry_forward_right_bv: number | null
-          created_at: string | null
-          daily_income: number | null
-          id: string | null
-          join_package: string | null
-          member_code: string | null
-          placement_parent_id: string | null
-          position: string | null
-          rank: string | null
-          sponsor_id: string | null
-          status: string | null
-          today_pairs: number | null
-          total_left_bv: number | null
-          total_pairs: number | null
-          total_right_bv: number | null
-          user_id: string | null
-        }
-        Insert: {
-          carry_forward_left_bv?: never
-          carry_forward_right_bv?: never
-          created_at?: string | null
-          daily_income?: never
-          id?: string | null
-          join_package?: string | null
-          member_code?: string | null
-          placement_parent_id?: string | null
-          position?: string | null
-          rank?: never
-          sponsor_id?: string | null
-          status?: string | null
-          today_pairs?: never
-          total_left_bv?: never
-          total_pairs?: never
-          total_right_bv?: never
-          user_id?: string | null
-        }
-        Update: {
-          carry_forward_left_bv?: never
-          carry_forward_right_bv?: never
-          created_at?: string | null
-          daily_income?: never
-          id?: string | null
-          join_package?: string | null
-          member_code?: string | null
-          placement_parent_id?: string | null
-          position?: string | null
-          rank?: never
-          sponsor_id?: string | null
-          status?: string | null
-          today_pairs?: never
-          total_left_bv?: never
-          total_pairs?: never
-          total_right_bv?: never
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mlm_members_placement_parent_id_fkey"
-            columns: ["placement_parent_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_members"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mlm_members_placement_parent_id_fkey"
-            columns: ["placement_parent_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_tree_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mlm_members_sponsor_id_fkey"
-            columns: ["sponsor_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_members"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mlm_members_sponsor_id_fkey"
-            columns: ["sponsor_id"]
-            isOneToOne: false
-            referencedRelation: "mlm_tree_public"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       add_bv_to_tree: {
@@ -3695,6 +3593,21 @@ export type Database = {
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
       generate_order_number: { Args: never; Returns: string }
+      get_mlm_tree_public: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          join_package: string
+          member_code: string
+          placement_parent_id: string
+          position: string
+          rank: string
+          sponsor_id: string
+          status: string
+          user_id: string
+        }[]
+      }
       get_sponsor_tree_preview: {
         Args: { p_sponsor_member_id: string }
         Returns: Json
