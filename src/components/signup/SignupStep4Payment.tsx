@@ -34,7 +34,7 @@ const SignupStep4Payment = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from("company_settings").select("upi_id").limit(1).single().then(({ data }) => {
+    supabase.from("company_settings_public" as any).select("upi_id").limit(1).single().then(({ data }: any) => {
       if (data?.upi_id) setUpiId(data.upi_id);
     });
   }, []);

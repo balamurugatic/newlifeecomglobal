@@ -3695,7 +3695,42 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      company_settings_public: {
+        Row: {
+          catalogue_link: string | null
+          company_address: string | null
+          company_name: string | null
+          id: string | null
+          logo_url: string | null
+          training_link: string | null
+          updated_at: string | null
+          upi_id: string | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          catalogue_link?: string | null
+          company_address?: string | null
+          company_name?: string | null
+          id?: string | null
+          logo_url?: string | null
+          training_link?: string | null
+          updated_at?: string | null
+          upi_id?: string | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          catalogue_link?: string | null
+          company_address?: string | null
+          company_name?: string | null
+          id?: string | null
+          logo_url?: string | null
+          training_link?: string | null
+          updated_at?: string | null
+          upi_id?: string | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_bv_to_tree: {
