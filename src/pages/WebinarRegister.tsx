@@ -75,7 +75,7 @@ const WebinarRegister = () => {
       setWebinar(data as Webinar | null);
       setLoading(false);
     });
-    supabase.from("company_settings").select("whatsapp_number").maybeSingle().then(({ data }) => {
+    supabase.from("company_settings_public" as any).select("whatsapp_number").maybeSingle().then(({ data }: any) => {
       if (data?.whatsapp_number) setAdminWa(data.whatsapp_number);
     });
   }, [id]);
