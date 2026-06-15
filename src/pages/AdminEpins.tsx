@@ -189,7 +189,7 @@ const AdminEpins = () => {
                 <SelectTrigger className="w-40"><SelectValue placeholder="Package" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Packages</SelectItem>
-                  {PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  {packages.filter(p => p.value !== "custom").map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Input placeholder="Search PIN..." value={search} onChange={e => setSearch(e.target.value)} className="w-48" />
