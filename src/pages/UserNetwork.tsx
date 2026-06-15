@@ -23,15 +23,25 @@ const UserNetwork = () => {
     if (!user) return;
     const fetchData = async () => {
       setLoading(true);
-      const [{ data: all }, { data: p }, { data: w }, { data: income }] = await Promise.all([
-        supabase.from("mlm_members").select("*").order("created_at"),
+      const [{ data: tree }, { data: ownRow }, { data: p }, { data: w }, { data: income }] = await Promise.all([
+        supabase.rpc("get_mlm_tree_public"),
+        supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("profiles").select("user_id, full_name, mobile"),
         supabase.from("wallets").select("balance, total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("amount").eq("user_id", user.id),
       ]);
-      const allMembers = (all || []) as TreeMember[];
-      setMembers(allMembers);
-      const me = allMembers.find(m => m.user_id === user.id);
+      const baseList = (((tree as any[]) || [])).map((m: any) => ({
+        ...m,
+        total_left_bv: 0, total_right_bv: 0,
+        carry_forward_left_bv: 0, carry_forward_right_bv: 0,
+        daily_income: 0, total_pairs: 0, today_pairs: 0,
+      })) as TreeMember[];
+      // Merge in real own-row data (RPC returns zeros for financial fields)
+      const merged = ownRow
+        ? baseList.map(m => (m.user_id === user.id ? ({ ...m, ...(ownRow as any) } as TreeMember) : m))
+        : baseList;
+      setMembers(merged);
+      const me = merged.find(m => m.user_id === user.id);
       setMyMember(me || null);
       const map: Record<string, TreeProfile> = {};
       (p || []).forEach(pr => { map[pr.user_id] = pr; });
