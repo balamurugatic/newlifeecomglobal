@@ -57,6 +57,12 @@ const AdminLogin = () => {
   };
 
   return (
+    <>
+      <SEO
+        title="Admin Login | NEWLIFE GLOBAL E-Commerce"
+        description="Secure admin login portal for NEWLIFE GLOBAL E-Commerce. Sign in to manage orders, MLM, CRM, payouts and more."
+        path="/admin/login"
+      />
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-gradient-to-br from-[hsl(220,100%,98%)] via-white to-[hsl(260,100%,98%)] overflow-hidden">
       {/* LEFT SECTION (60%) */}
       <div className="relative hidden lg:flex lg:w-3/5 overflow-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563EB] to-[#7C3AED]">
