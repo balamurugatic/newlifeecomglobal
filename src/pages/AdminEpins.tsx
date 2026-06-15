@@ -13,13 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Lock, Unlock, KeyRound, Filter } from "lucide-react";
 
-const PACKAGES = [
-  { label: "Starter – ₹999", value: "starter", amount: 999 },
-  { label: "Silver – ₹2999", value: "silver", amount: 2999 },
-  { label: "Gold – ₹4999", value: "gold", amount: 4999 },
-  { label: "Platinum – ₹9999", value: "platinum", amount: 9999 },
-  { label: "Custom (set your own)", value: "custom", amount: 0 },
-];
+type PackageOpt = { label: string; value: string; amount: number };
+const CUSTOM_OPT: PackageOpt = { label: "Custom (set your own)", value: "custom", amount: 0 };
 
 type Epin = {
   id: string;
@@ -38,7 +33,8 @@ const AdminEpins = () => {
   const [epins, setEpins] = useState<Epin[]>([]);
   const [loading, setLoading] = useState(true);
   const [genOpen, setGenOpen] = useState(false);
-  const [genPkg, setGenPkg] = useState("gold");
+  const [packages, setPackages] = useState<PackageOpt[]>([]);
+  const [genPkg, setGenPkg] = useState("");
   const [genCount, setGenCount] = useState("10");
   const [customAmount, setCustomAmount] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -57,10 +53,29 @@ const AdminEpins = () => {
 
   useEffect(() => { fetchEpins(); }, [filterStatus, filterPkg]);
 
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("mlm_packages")
+        .select("id,name,amount,active")
+        .eq("active", true)
+        .order("sort_order", { ascending: true });
+      const opts: PackageOpt[] = (data || []).map((p: any) => ({
+        label: `${p.name} – ₹${Number(p.amount).toLocaleString()}`,
+        value: p.name,
+        amount: Number(p.amount),
+      }));
+      const all = [...opts, CUSTOM_OPT];
+      setPackages(all);
+      if (!genPkg && all.length > 0) setGenPkg(all[0].value);
+    })();
+  }, []);
+
   const generatePins = async () => {
     const count = parseInt(genCount);
     if (isNaN(count) || count < 1 || count > 500) { toast({ title: "Enter 1-500", variant: "destructive" }); return; }
-    const pkg = PACKAGES.find(p => p.value === genPkg)!;
+    const pkg = packages.find(p => p.value === genPkg);
+    if (!pkg) { toast({ title: "Select a package", variant: "destructive" }); return; }
     let amount = pkg.amount;
     if (pkg.value === "custom") {
       amount = parseFloat(customAmount);
@@ -132,7 +147,7 @@ const AdminEpins = () => {
               <div><Label>Package Type</Label>
                   <Select value={genPkg} onValueChange={setGenPkg}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                    <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 {genPkg === "custom" && (
@@ -174,7 +189,7 @@ const AdminEpins = () => {
                 <SelectTrigger className="w-40"><SelectValue placeholder="Package" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Packages</SelectItem>
-                  {PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  {packages.filter(p => p.value !== "custom").map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Input placeholder="Search PIN..." value={search} onChange={e => setSearch(e.target.value)} className="w-48" />
