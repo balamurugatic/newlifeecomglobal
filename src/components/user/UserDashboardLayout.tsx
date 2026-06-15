@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, User, ShoppingBag, Users, Wallet,
   HeadphonesIcon, LogOut, ArrowLeft, ChevronRight, Menu, X,
-  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText, Gift, Crown, ShoppingCart
+  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText, Gift, Crown, ShoppingCart, UserPlus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -15,6 +15,7 @@ const navItems = [
   { label: "KYC Verification", icon: ShieldCheck, href: "/dashboard/kyc" },
   { label: "Bank Details", icon: Landmark, href: "/dashboard/bank" },
   { label: "ID Card", icon: IdCard, href: "/dashboard/id-card" },
+  { label: "Create Member (E-PIN)", icon: UserPlus, href: "/dashboard/create-member" },
   { label: "Shop Products", icon: ShoppingBag, href: "/dashboard/shop" },
   { label: "My Orders", icon: ShoppingBag, href: "/dashboard/orders" },
   { label: "My Network", icon: Network, href: "/dashboard/network" },
