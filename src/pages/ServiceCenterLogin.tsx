@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Building2 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import SEO from "@/components/SEO";
 
 const ServiceCenterLogin = () => {
   const [centerCode, setCenterCode] = useState("");
@@ -55,10 +56,16 @@ const ServiceCenterLogin = () => {
   };
 
   return (
+    <>
+      <SEO
+        title="Service Center Login | NEWLIFE GLOBAL"
+        description="Service Center login portal for NEWLIFE GLOBAL E-Commerce partners. Sign in with your Center Code to manage E-PINs and customers."
+        path="/service-center/login"
+      />
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <img src={logo} alt="Logo" className="h-12 mx-auto mb-2" />
+          <img src={logo} alt="NEWLIFE Service Center Login" className="h-12 mx-auto mb-2" />
           <div className="flex items-center justify-center gap-2 mb-2">
             <Building2 className="w-5 h-5 text-primary" />
             <CardTitle className="text-xl">Service Center Login</CardTitle>
@@ -66,6 +73,7 @@ const ServiceCenterLogin = () => {
           <CardDescription>Sign in with your Center Code and password</CardDescription>
         </CardHeader>
         <CardContent>
+          <h1 className="sr-only">NEWLIFE Global Service Center Login</h1>
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <Label>Center Code</Label>
@@ -82,6 +90,7 @@ const ServiceCenterLogin = () => {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 };
 
