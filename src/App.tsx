@@ -258,7 +258,9 @@ const App = () => (
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
+            <Route path="/service-center/create-user" element={<ServiceCenterCreateUser />} />
             <Route path="/service-center/history" element={<ServiceCenterHistory />} />
+            <Route path="/dashboard/create-member" element={<UserCreateMember />} />
             {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />
