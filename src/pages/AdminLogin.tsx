@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import heroImg from "@/assets/admin-login-hero.jpg";
+import SEO from "@/components/SEO";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
