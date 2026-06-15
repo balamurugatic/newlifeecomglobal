@@ -54,27 +54,10 @@ const SignupStep2Sponsor = ({
     }
     setSponsorLoading(true);
     try {
-      const trimmed = sponsorId.trim().toUpperCase();
-      let member: any = null;
+      const trimmed = sponsorId.trim();
+      const { data: matches } = await supabase.rpc("lookup_sponsor", { p_token: trimmed });
+      const member: any = Array.isArray(matches) ? matches[0] : matches;
 
-      const { data: byCode } = await supabase
-        .from("mlm_members")
-        .select("id, user_id, status, member_code")
-        .eq("member_code", trimmed)
-        .eq("status", "active")
-        .maybeSingle();
-
-      if (byCode) {
-        member = byCode;
-      } else {
-        const { data: byUserId } = await supabase
-          .from("mlm_members")
-          .select("id, user_id, status, member_code")
-          .eq("user_id", sponsorId.trim())
-          .eq("status", "active")
-          .maybeSingle();
-        member = byUserId;
-      }
 
       if (!member) {
         setSponsorValid(false);
