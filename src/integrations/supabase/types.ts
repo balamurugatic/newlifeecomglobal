@@ -3593,6 +3593,21 @@ export type Database = {
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
       generate_order_number: { Args: never; Returns: string }
+      get_mlm_tree_public: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          join_package: string
+          member_code: string
+          placement_parent_id: string
+          position: string
+          rank: string
+          sponsor_id: string
+          status: string
+          user_id: string
+        }[]
+      }
       get_sponsor_tree_preview: {
         Args: { p_sponsor_member_id: string }
         Returns: Json
@@ -3603,6 +3618,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      lookup_sponsor: {
+        Args: { p_token: string }
+        Returns: {
+          id: string
+          member_code: string
+          status: string
+          user_id: string
+        }[]
       }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
       process_repurchase_matching: {
