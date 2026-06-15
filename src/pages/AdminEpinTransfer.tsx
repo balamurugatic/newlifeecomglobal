@@ -14,13 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-const PACKAGES = [
-  { label: "Starter", value: "starter" },
-  { label: "Silver", value: "silver" },
-  { label: "Gold", value: "gold" },
-  { label: "Platinum", value: "platinum" },
-  { label: "Custom", value: "custom" },
-];
+type PackageOpt = { label: string; value: string; amount: number };
 
 type Center = { id: string; name: string; center_code: string };
 type Transfer = {
