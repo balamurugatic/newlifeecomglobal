@@ -119,6 +119,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </nav>
 
         <div className="p-3 border-t border-border space-y-1">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs text-muted-foreground">Language</span>
+            <LanguageSwitcher compact />
+          </div>
           <Link
             to="/"
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
