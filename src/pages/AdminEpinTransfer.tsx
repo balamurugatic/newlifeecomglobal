@@ -50,13 +50,22 @@ const AdminEpinTransfer = () => {
     setLoading(false);
   };
 
+  const fetchPackages = async () => {
+    const { data } = await supabase.from("mlm_packages")
+      .select("name, amount").eq("active", true).order("sort_order");
+    const opts = (data || []).map(p => ({ label: p.name, value: p.name, amount: Number(p.amount) }));
+    setPackages(opts);
+    if (opts.length && !selectedPkg) setSelectedPkg(opts[0].value);
+  };
+
   const fetchAvailable = async () => {
+    if (!selectedPkg) { setAvailableCount(0); return; }
     const { count } = await supabase.from("epins").select("*", { count: "exact", head: true })
       .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg);
     setAvailableCount(count || 0);
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); fetchPackages(); }, []);
   useEffect(() => { fetchAvailable(); }, [selectedPkg]);
 
   const resolveMember = async () => {
