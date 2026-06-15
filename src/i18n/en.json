@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "products": "Products",
+    "opportunity": "Opportunity",
+    "training": "Training",
+    "contact": "Contact",
+    "login": "Login",
+    "signup": "Sign Up",
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "logout": "Logout"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "submit": "Submit",
+    "search": "Search",
+    "language": "Language",
+    "english": "English",
+    "tamil": "Tamil",
+    "hindi": "Hindi"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "signin": "Sign In",
+    "signup": "Create Account",
+    "forgot": "Forgot password?",
+    "remember": "Remember me",
+    "mobile": "Mobile Number",
+    "fullName": "Full Name"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "memberId": "Member ID",
+    "sponsor": "Sponsor",
+    "package": "Package",
+    "status": "Status",
+    "wallet": "Wallet",
+    "earnings": "Earnings",
+    "withdraw": "Withdraw"
+  },
+  "admin": {
+    "leads": "Leads",
+    "users": "Users",
+    "orders": "Orders",
+    "payouts": "Payouts",
+    "security": "Security",
+    "twoFactor": "Two-Factor Auth",
+    "auditLogs": "Audit Logs",
+    "ipAllowlist": "IP Allowlist"
+  }
+}
