@@ -53,10 +53,29 @@ const AdminEpins = () => {
 
   useEffect(() => { fetchEpins(); }, [filterStatus, filterPkg]);
 
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("mlm_packages")
+        .select("id,name,amount,active")
+        .eq("active", true)
+        .order("sort_order", { ascending: true });
+      const opts: PackageOpt[] = (data || []).map((p: any) => ({
+        label: `${p.name} – ₹${Number(p.amount).toLocaleString()}`,
+        value: p.name,
+        amount: Number(p.amount),
+      }));
+      const all = [...opts, CUSTOM_OPT];
+      setPackages(all);
+      if (!genPkg && all.length > 0) setGenPkg(all[0].value);
+    })();
+  }, []);
+
   const generatePins = async () => {
     const count = parseInt(genCount);
     if (isNaN(count) || count < 1 || count > 500) { toast({ title: "Enter 1-500", variant: "destructive" }); return; }
-    const pkg = PACKAGES.find(p => p.value === genPkg)!;
+    const pkg = packages.find(p => p.value === genPkg);
+    if (!pkg) { toast({ title: "Select a package", variant: "destructive" }); return; }
     let amount = pkg.amount;
     if (pkg.value === "custom") {
       amount = parseFloat(customAmount);
