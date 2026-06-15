@@ -73,6 +73,8 @@ const ServiceCenterLogin = lazy(() => import("./pages/ServiceCenterLogin"));
 const ServiceCenterDashboard = lazy(() => import("./pages/ServiceCenterDashboard"));
 const ServiceCenterEpins = lazy(() => import("./pages/ServiceCenterEpins"));
 const ServiceCenterHistory = lazy(() => import("./pages/ServiceCenterHistory"));
+const ServiceCenterCreateUser = lazy(() => import("./pages/ServiceCenterCreateUser"));
+const UserCreateMember = lazy(() => import("./pages/UserCreateMember"));
 const LeadLanding = lazy(() => import("./pages/LeadLanding"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -256,7 +258,9 @@ const App = () => (
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
+            <Route path="/service-center/create-user" element={<ServiceCenterCreateUser />} />
             <Route path="/service-center/history" element={<ServiceCenterHistory />} />
+            <Route path="/dashboard/create-member" element={<UserCreateMember />} />
             {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
             <Route path="/training/login" element={<TrainingLogin />} />

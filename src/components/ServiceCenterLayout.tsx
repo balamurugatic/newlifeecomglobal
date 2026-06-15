@@ -2,13 +2,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, KeyRound, History, LogOut, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, KeyRound, History, LogOut, ArrowLeft, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/service-center/dashboard" },
   { label: "E-PINs", icon: KeyRound, href: "/service-center/epins" },
+  { label: "Create User", icon: UserPlus, href: "/service-center/create-user" },
   { label: "History", icon: History, href: "/service-center/history" },
 ];
 
