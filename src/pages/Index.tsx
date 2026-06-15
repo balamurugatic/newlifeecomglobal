@@ -9,6 +9,10 @@ import Products from "@/components/Products";
 import GroceriesCatalog from "@/components/GroceriesCatalog";
 import FashionCatalog from "@/components/FashionCatalog";
 import HealthcareCatalog from "@/components/HealthcareCatalog";
+import WhyNewlife from "@/components/WhyNewlife";
+import BusinessCategories from "@/components/BusinessCategories";
+import AssetBuilder from "@/components/AssetBuilder";
+import DownloadApp from "@/components/DownloadApp";
 
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
