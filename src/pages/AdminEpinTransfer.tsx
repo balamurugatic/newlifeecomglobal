@@ -14,13 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-const PACKAGES = [
-  { label: "Starter", value: "starter" },
-  { label: "Silver", value: "silver" },
-  { label: "Gold", value: "gold" },
-  { label: "Platinum", value: "platinum" },
-  { label: "Custom", value: "custom" },
-];
+type PackageOpt = { label: string; value: string; amount: number };
 
 type Center = { id: string; name: string; center_code: string };
 type Transfer = {
@@ -37,7 +31,8 @@ const AdminEpinTransfer = () => {
   const [mode, setMode] = useState<"center" | "member">("center");
   const [selectedCenter, setSelectedCenter] = useState("");
   const [memberCode, setMemberCode] = useState("");
-  const [selectedPkg, setSelectedPkg] = useState("gold");
+  const [packages, setPackages] = useState<PackageOpt[]>([]);
+  const [selectedPkg, setSelectedPkg] = useState("");
   const [transferCount, setTransferCount] = useState("1");
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -55,13 +50,22 @@ const AdminEpinTransfer = () => {
     setLoading(false);
   };
 
+  const fetchPackages = async () => {
+    const { data } = await supabase.from("mlm_packages")
+      .select("name, amount").eq("active", true).order("sort_order");
+    const opts = (data || []).map(p => ({ label: p.name, value: p.name, amount: Number(p.amount) }));
+    setPackages(opts);
+    if (opts.length && !selectedPkg) setSelectedPkg(opts[0].value);
+  };
+
   const fetchAvailable = async () => {
+    if (!selectedPkg) { setAvailableCount(0); return; }
     const { count } = await supabase.from("epins").select("*", { count: "exact", head: true })
       .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg);
     setAvailableCount(count || 0);
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); fetchPackages(); }, []);
   useEffect(() => { fetchAvailable(); }, [selectedPkg]);
 
   const resolveMember = async () => {
@@ -173,7 +177,7 @@ const AdminEpinTransfer = () => {
               <div><Label>Package Type</Label>
                 <Select value={selectedPkg} onValueChange={setSelectedPkg}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{PACKAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} (₹{p.amount.toLocaleString()})</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <Card className="bg-muted/50">
