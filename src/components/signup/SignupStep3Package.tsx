@@ -1,6 +1,6 @@
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Package, Crown } from "lucide-react";
+import { Package, Award, Crown } from "lucide-react";
 
 interface Props {
   selectedPackage: string;
@@ -11,23 +11,33 @@ interface Props {
 
 const packages = [
   {
-    id: "Starter",
+    id: "2490",
     name: "Starter Package",
-    price: "₹4,999",
-    bv: "5,000 BV",
+    price: "₹2,490",
+    bv: "3,000 BV",
     icon: Package,
-    color: "border-blue-500/50 bg-blue-50 dark:bg-blue-950/20",
+    color: "border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/20",
     selectedColor: "border-primary bg-primary/10 ring-2 ring-primary/30",
-    features: ["5,000 Business Volume", "Binary Matching Income", "Starter Rank"],
+    features: ["Entry-level package", "Binary Matching Income", "Starter Rank"],
   },
   {
-    id: "Gold",
+    id: "4990",
+    name: "Silver Package",
+    price: "₹4,990",
+    bv: "5,000 BV",
+    icon: Award,
+    color: "border-blue-500/40 bg-blue-50 dark:bg-blue-950/20",
+    selectedColor: "border-primary bg-primary/10 ring-2 ring-primary/30",
+    features: ["5,000 Business Volume", "Binary Matching Income", "Silver Rank"],
+  },
+  {
+    id: "9999",
     name: "Gold Package",
     price: "₹9,999",
     bv: "10,000 BV",
     icon: Crown,
-    color: "border-yellow-500/50 bg-yellow-50 dark:bg-yellow-950/20",
-    selectedColor: "border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20 ring-2 ring-yellow-500/30",
+    color: "border-yellow-500/40 bg-yellow-50 dark:bg-yellow-950/20",
+    selectedColor: "border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20 ring-2 ring-yellow-500/40",
     features: ["10,000 Business Volume", "Binary Matching Income", "Gold Rank", "2x BV Advantage"],
   },
 ];
