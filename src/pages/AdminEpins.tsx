@@ -13,13 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Lock, Unlock, KeyRound, Filter } from "lucide-react";
 
-const PACKAGES = [
-  { label: "Starter – ₹999", value: "starter", amount: 999 },
-  { label: "Silver – ₹2999", value: "silver", amount: 2999 },
-  { label: "Gold – ₹4999", value: "gold", amount: 4999 },
-  { label: "Platinum – ₹9999", value: "platinum", amount: 9999 },
-  { label: "Custom (set your own)", value: "custom", amount: 0 },
-];
+type PackageOpt = { label: string; value: string; amount: number };
+const CUSTOM_OPT: PackageOpt = { label: "Custom (set your own)", value: "custom", amount: 0 };
 
 type Epin = {
   id: string;
