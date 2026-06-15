@@ -3804,6 +3804,14 @@ export type Database = {
       generate_employee_code: { Args: never; Returns: string }
       generate_invoice_number: { Args: never; Returns: string }
       generate_order_number: { Args: never; Returns: string }
+      get_admin_root_member: {
+        Args: never
+        Returns: {
+          id: string
+          member_code: string
+          user_id: string
+        }[]
+      }
       get_mlm_tree_public: {
         Args: never
         Returns: {
