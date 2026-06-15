@@ -9,6 +9,10 @@ import Products from "@/components/Products";
 import GroceriesCatalog from "@/components/GroceriesCatalog";
 import FashionCatalog from "@/components/FashionCatalog";
 import HealthcareCatalog from "@/components/HealthcareCatalog";
+import WhyNewlife from "@/components/WhyNewlife";
+import BusinessCategories from "@/components/BusinessCategories";
+import AssetBuilder from "@/components/AssetBuilder";
+import DownloadApp from "@/components/DownloadApp";
 
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
@@ -57,19 +61,23 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <SEO
-        title="Job & Business Opportunity in India | NEWLIFE E-Commerce"
-        description="Looking for extra income or a business opportunity? Join NEWLIFE E-Commerce — earn from home with wellness products, MLM income plan and proven training."
+        title="NEWLIFE Global E-Commerce | Commerce, Healthcare & Wealth Creation"
+        description="Your Growth Is Our Mission. Premium healthcare, personal care, groceries, garments and DTCP-approved land investment with a proven business opportunity for Indian families."
         path="/"
       />
       <TopBar />
       <Navbar />
       <Hero />
+      <WhyNewlife />
       {isVisible("about") && <About />}
+      <BusinessCategories />
+      {isVisible("healthcare_catalog") && <HealthcareCatalog />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
-      {isVisible("healthcare_catalog") && <HealthcareCatalog />}
-      
-      {isVisible("opportunity") && <Opportunity />}
+      <AssetBuilder />
+      <section id="opportunity">
+        {isVisible("opportunity") && <Opportunity />}
+      </section>
       {isVisible("join_form") && <DistributorJoinForm />}
       {isVisible("training_gallery") && (
         <TrainingGallery title={galleryContent.title} subtitle={galleryContent.subtitle} />
@@ -78,7 +86,7 @@ const Index = () => {
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
       {isVisible("testimonials") && <Testimonials />}
-      
+      <DownloadApp />
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />

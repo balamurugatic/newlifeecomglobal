@@ -13,7 +13,7 @@ export default {
       },
     },
     fontFamily: {
-      display: ['Outfit', 'sans-serif'],
+      display: ['Poppins', 'Outfit', 'sans-serif'],
       body: ['Inter', 'sans-serif'],
     },
     extend: {
