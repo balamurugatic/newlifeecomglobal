@@ -33,7 +33,8 @@ const AdminEpins = () => {
   const [epins, setEpins] = useState<Epin[]>([]);
   const [loading, setLoading] = useState(true);
   const [genOpen, setGenOpen] = useState(false);
-  const [genPkg, setGenPkg] = useState("gold");
+  const [packages, setPackages] = useState<PackageOpt[]>([]);
+  const [genPkg, setGenPkg] = useState("");
   const [genCount, setGenCount] = useState("10");
   const [customAmount, setCustomAmount] = useState("");
   const [generating, setGenerating] = useState(false);
