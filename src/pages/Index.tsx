@@ -68,12 +68,16 @@ const Index = () => {
       <TopBar />
       <Navbar />
       <Hero />
+      <WhyNewlife />
       {isVisible("about") && <About />}
+      <BusinessCategories />
+      {isVisible("healthcare_catalog") && <HealthcareCatalog />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
-      {isVisible("healthcare_catalog") && <HealthcareCatalog />}
-      
-      {isVisible("opportunity") && <Opportunity />}
+      <AssetBuilder />
+      <section id="opportunity">
+        {isVisible("opportunity") && <Opportunity />}
+      </section>
       {isVisible("join_form") && <DistributorJoinForm />}
       {isVisible("training_gallery") && (
         <TrainingGallery title={galleryContent.title} subtitle={galleryContent.subtitle} />
@@ -82,7 +86,7 @@ const Index = () => {
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
       {isVisible("testimonials") && <Testimonials />}
-      
+      <DownloadApp />
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />
