@@ -1,4 +1,5 @@
 import { Phone, Mail } from "lucide-react";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const TopBar = () => (
   <div className="bg-primary text-primary-foreground text-xs py-2 px-4 hidden md:block">
@@ -12,7 +13,12 @@ const TopBar = () => (
           <Mail className="w-3 h-3" /> contactus@newlifeecom.com
         </a>
       </div>
-      <p className="text-primary-foreground/70">DPIIT Recognized Startup 🇮🇳</p>
+      <div className="flex items-center gap-3">
+        <p className="text-primary-foreground/70">DPIIT Recognized Startup 🇮🇳</p>
+        <div className="[&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/10">
+          <LanguageSwitcher compact />
+        </div>
+      </div>
     </div>
   </div>
 );

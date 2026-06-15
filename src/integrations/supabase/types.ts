@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_2fa: {
+        Row: {
+          backup_codes: string[] | null
+          created_at: string
+          enabled: boolean
+          last_used_at: string | null
+          secret: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          backup_codes?: string[] | null
+          created_at?: string
+          enabled?: boolean
+          last_used_at?: string | null
+          secret: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          backup_codes?: string[] | null
+          created_at?: string
+          enabled?: boolean
+          last_used_at?: string | null
+          secret?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       admin_activity_logs: {
         Row: {
           action: string
@@ -41,6 +74,36 @@ export type Database = {
           id?: string
           ip_address?: string | null
           target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      admin_ip_allowlist: {
+        Row: {
+          cidr: string
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          label: string | null
+          updated_at: string
+        }
+        Insert: {
+          cidr: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          label?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cidr?: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          label?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -335,6 +398,116 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      crm_lead_activities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          lead_id: string
+          payload: Json | null
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id: string
+          payload?: Json | null
+          type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id?: string
+          payload?: Json | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_lead_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_leads: {
+        Row: {
+          assigned_to: string | null
+          city: string | null
+          converted_user_id: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          interest: string
+          last_contacted_at: string | null
+          mobile: string | null
+          name: string
+          next_followup_at: string | null
+          notes: string | null
+          raw_payload: Json | null
+          score: number
+          source: string
+          state: string | null
+          status: string
+          updated_at: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          city?: string | null
+          converted_user_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          interest?: string
+          last_contacted_at?: string | null
+          mobile?: string | null
+          name: string
+          next_followup_at?: string | null
+          notes?: string | null
+          raw_payload?: Json | null
+          score?: number
+          source?: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          city?: string | null
+          converted_user_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          interest?: string
+          last_contacted_at?: string | null
+          mobile?: string | null
+          name?: string
+          next_followup_at?: string | null
+          notes?: string | null
+          raw_payload?: Json | null
+          score?: number
+          source?: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
       }
       customer_care: {
         Row: {
@@ -2299,6 +2472,7 @@ export type Database = {
           deleted_by: string | null
           full_name: string
           id: string
+          language: string | null
           last_login_ip: string | null
           mobile: string | null
           photo_url: string | null
@@ -2315,6 +2489,7 @@ export type Database = {
           deleted_by?: string | null
           full_name: string
           id?: string
+          language?: string | null
           last_login_ip?: string | null
           mobile?: string | null
           photo_url?: string | null
@@ -2331,6 +2506,7 @@ export type Database = {
           deleted_by?: string | null
           full_name?: string
           id?: string
+          language?: string | null
           last_login_ip?: string | null
           mobile?: string | null
           photo_url?: string | null
@@ -3618,6 +3794,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      log_admin_action: {
+        Args: {
+          p_action: string
+          p_meta?: Json
+          p_target_id?: string
+          p_target_type?: string
+        }
+        Returns: string
       }
       lookup_sponsor: {
         Args: { p_token: string }

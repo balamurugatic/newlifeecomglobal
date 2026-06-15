@@ -5,10 +5,12 @@ import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
   Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
-  Building2, Send, History, ShieldCheck, Landmark, GraduationCap, Sparkles, Boxes, Gift, Crown
+  Building2, Send, History, ShieldCheck, Landmark, GraduationCap, Sparkles, Boxes, Gift, Crown, ScrollText, Phone, Lock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { supabase } from "@/integrations/supabase/client";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
@@ -46,6 +48,11 @@ const navItems = [
   { label: "Testimonials", icon: Video, href: "/admin/cms/testimonials" },
   { label: "Media", icon: FolderOpen, href: "/admin/cms/media" },
   { label: "Daily Popups", icon: Sparkles, href: "/admin/popups" },
+  { label: "CRM Leads", icon: Phone, href: "/admin/crm/leads" },
+  { label: "Follow-ups", icon: Phone, href: "/admin/crm/followups" },
+  { label: "2FA Security", icon: Lock, href: "/admin/security/2fa" },
+  { label: "Audit Logs", icon: ScrollText, href: "/admin/security/audit" },
+  { label: "IP Allowlist", icon: ShieldCheck, href: "/admin/security/ip-allowlist" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
@@ -57,6 +64,19 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) navigate("/admin/login");
   }, [user, isAdmin, loading]);
+
+  // 2FA gate
+  useEffect(() => {
+    (async () => {
+      if (!user || !isAdmin) return;
+      if (location.pathname === "/admin/2fa-challenge") return;
+      const { data } = await supabase.from("admin_2fa").select("enabled").eq("user_id", user.id).maybeSingle();
+      if (!data?.enabled) return;
+      const passed = Number(sessionStorage.getItem("admin_2fa_passed_at") || 0);
+      const fresh = Date.now() - passed < 12 * 60 * 60 * 1000;
+      if (!fresh) navigate("/admin/2fa-challenge");
+    })();
+  }, [user, isAdmin, location.pathname, navigate]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center"><p>Loading...</p></div>;
   if (!user || !isAdmin) return null;
@@ -99,6 +119,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </nav>
 
         <div className="p-3 border-t border-border space-y-1">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs text-muted-foreground">Language</span>
+            <LanguageSwitcher compact />
+          </div>
           <Link
             to="/"
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"

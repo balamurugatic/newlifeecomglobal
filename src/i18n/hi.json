@@ -1,0 +1,58 @@
+{
+  "nav": {
+    "home": "होम",
+    "about": "हमारे बारे में",
+    "products": "उत्पाद",
+    "opportunity": "अवसर",
+    "training": "प्रशिक्षण",
+    "contact": "संपर्क",
+    "login": "लॉगिन",
+    "signup": "साइन अप",
+    "dashboard": "डैशबोर्ड",
+    "admin": "एडमिन",
+    "logout": "लॉगआउट"
+  },
+  "common": {
+    "loading": "लोड हो रहा है...",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "submit": "जमा करें",
+    "search": "खोजें",
+    "language": "भाषा",
+    "english": "अंग्रेज़ी",
+    "tamil": "तमिल",
+    "hindi": "हिंदी"
+  },
+  "auth": {
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "signin": "साइन इन",
+    "signup": "खाता बनाएं",
+    "forgot": "पासवर्ड भूल गए?",
+    "remember": "मुझे याद रखें",
+    "mobile": "मोबाइल नंबर",
+    "fullName": "पूरा नाम"
+  },
+  "dashboard": {
+    "welcome": "वापसी पर स्वागत है",
+    "memberId": "सदस्य ID",
+    "sponsor": "स्पॉन्सर",
+    "package": "पैकेज",
+    "status": "स्थिति",
+    "wallet": "वॉलेट",
+    "earnings": "कमाई",
+    "withdraw": "निकालें"
+  },
+  "admin": {
+    "leads": "लीड्स",
+    "users": "उपयोगकर्ता",
+    "orders": "ऑर्डर",
+    "payouts": "पेआउट",
+    "security": "सुरक्षा",
+    "twoFactor": "टू-फैक्टर ऑथ",
+    "auditLogs": "ऑडिट लॉग",
+    "ipAllowlist": "IP अनुमति सूची"
+  }
+}
