@@ -48,13 +48,15 @@ const UserAffiliateTransactions = () => {
       setTxns(list);
       const ids = Array.from(new Set(list.map(x => x.referred_user_id).filter(Boolean))) as string[];
       if (ids.length) {
-        const [{ data: profs }, { data: members }] = await Promise.all([
+        const [{ data: profs }, { data: tree }] = await Promise.all([
           supabase.from("profiles").select("user_id,full_name").in("user_id", ids),
-          supabase.from("mlm_members").select("user_id,member_code").in("user_id", ids),
+          supabase.rpc("get_mlm_tree_public"),
         ]);
+        const idSet = new Set(ids);
+        const members = ((tree as any[]) || []).filter((mm: any) => idSet.has(mm.user_id));
         const m: Record<string, { name: string; code?: string }> = {};
         (profs || []).forEach((p: any) => { m[p.user_id] = { name: p.full_name }; });
-        (members || []).forEach((mm: any) => {
+        members.forEach((mm: any) => {
           m[mm.user_id] = { name: m[mm.user_id]?.name || "Member", code: mm.member_code };
         });
         setRefMap(m);
