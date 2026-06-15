@@ -294,6 +294,7 @@ const AdminLogin = () => {
         }
       `}</style>
     </div>
+    </>
   );
 };
 

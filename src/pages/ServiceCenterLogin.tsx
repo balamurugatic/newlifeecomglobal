@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Building2 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import SEO from "@/components/SEO";
 
 const ServiceCenterLogin = () => {
   const [centerCode, setCenterCode] = useState("");
