@@ -326,13 +326,15 @@ const Checkout = () => {
               </div>
             )}
             <div className="flex justify-between text-lg font-bold pt-2 border-t border-border mt-2">
-              <span>{payable > 0 ? "Pay Online" : "Total"}</span>
+              <span>{payable > 0 ? (paymentMethod === "cod" ? "Pay on Delivery" : "Pay Online") : "Total"}</span>
               <span className="text-primary tabular-nums">₹{payable.toLocaleString()}</span>
             </div>
           </div>
           <Button className="w-full btn-gold rounded-full" onClick={handlePay} disabled={loading}>
             {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
-              : payable > 0 ? `Pay ₹${payable.toLocaleString()}` : `Place Order (Wallet)`}
+              : payable === 0 ? `Place Order (Wallet)`
+              : paymentMethod === "cod" ? `Place COD Order — ₹${payable.toLocaleString()}`
+              : `Pay ₹${payable.toLocaleString()}`}
           </Button>
           <p className="text-[10px] text-muted-foreground text-center flex items-center justify-center gap-1">
             <ShieldCheck className="w-3 h-3" /> Secure payment via Razorpay
