@@ -27,7 +27,23 @@ const AdminCreateUser = () => {
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [position, setPosition] = useState<"auto" | "left" | "right">("auto");
-  const [pkg, setPkg] = useState<"Starter" | "Gold">("Starter");
+  const [pkg, setPkg] = useState<string>("");
+  const [packages, setPackages] = useState<Array<{ id: string; name: string; amount: number; pv: number }>>([]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("mlm_packages")
+        .select("id,name,amount,pv,active,sort_order")
+        .eq("active", true)
+        .order("sort_order", { ascending: true })
+        .order("amount", { ascending: true });
+      const list = (data || []).map((p: any) => ({ id: p.id, name: p.name, amount: Number(p.amount), pv: Number(p.pv) }));
+      setPackages(list);
+      if (list.length && !pkg) setPkg(String(list[0].amount));
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [customPassword, setCustomPassword] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
   const [loading, setLoading] = useState(false);
