@@ -17,6 +17,7 @@ const Shop = lazy(() => import("./pages/Shop"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
+const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const Install = lazy(() => import("./pages/Install"));
 const Welcome = lazy(() => import("./pages/Welcome"));
 const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
@@ -173,6 +174,8 @@ const App = () => (
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
+            <Route path="/track" element={<TrackOrder />} />
+            <Route path="/track/:orderNumber" element={<TrackOrder />} />
             <Route path="/certificate" element={<CertificateGenerator />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/leads" element={<LeadLanding />} />

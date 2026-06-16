@@ -27,14 +27,17 @@ interface Payload {
     email?: string;
     mobile: string;
     address: string;
+    address2?: string;
     city: string;
     state: string;
     pincode: string;
+    country?: string;
   };
   shipping_charge?: number;
   notes?: string;
   repurchase_amount?: number;
   affiliate_ref?: string | null;
+  payment_method?: "online" | "cod";
 }
 
 const isUuid = (v: unknown): v is string =>
@@ -67,6 +70,13 @@ Deno.serve(async (req) => {
     if (!/^[6-9]\d{9}$/.test(s.mobile)) {
       return json({ error: "Invalid mobile number" }, 400);
     }
+    if (!/^\d{6}$/.test(s.pincode)) {
+      return json({ error: "Invalid pincode" }, 400);
+    }
+
+    const paymentMethod: "online" | "cod" = body.payment_method === "cod" ? "cod" : "online";
+
+
 
     // Optional auth
     let userId: string | null = null;
@@ -137,9 +147,12 @@ Deno.serve(async (req) => {
         guest_email: userId ? null : s.email ?? null,
         guest_mobile: userId ? null : s.mobile,
         shipping_address: s.address,
+        shipping_address_line2: s.address2 ?? null,
         shipping_city: s.city,
         shipping_state: s.state,
         shipping_pincode: s.pincode,
+        shipping_country: s.country || "India",
+        payment_method: paymentMethod,
         subtotal,
         shipping_charge,
         total,
@@ -148,6 +161,12 @@ Deno.serve(async (req) => {
         notes: body.notes ?? null,
         affiliate_user_id: affiliateUserId,
         affiliate_member_code: affiliateCode,
+        status_history: [{
+          at: new Date().toISOString(),
+          status: "pending",
+          by: "system",
+          note: "Order created",
+        }],
       })
       .select()
       .single();
@@ -203,6 +222,21 @@ Deno.serve(async (req) => {
         repurchase_used: repurchaseAmount,
       });
     }
+
+    // COD path: skip Razorpay, leave payment pending
+    if (paymentMethod === "cod") {
+      await admin.from("orders").update({
+        order_status: "pending",
+        payment_status: "pending",
+      }).eq("id", order.id);
+      return json({
+        order_id: order.id,
+        order_number: order.order_number,
+        cod: true,
+        amount: razorpayAmount,
+      });
+    }
+
 
     // Razorpay receipt must be <= 40 chars
     const receipt = String(order.order_number).slice(0, 40);
