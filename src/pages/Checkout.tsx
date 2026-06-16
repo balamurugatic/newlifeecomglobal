@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Loader2, ChevronDown, ChevronUp, ShieldCheck, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Loader2, ChevronDown, ChevronUp, ShieldCheck, ShoppingCart, CreditCard, Banknote } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
