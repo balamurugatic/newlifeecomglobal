@@ -88,12 +88,16 @@ const Checkout = () => {
     if (!/^[6-9]\d{9}$/.test(form.mobile)) {
       toast.error("Enter a valid 10-digit Indian mobile"); return;
     }
+    if (!/^\d{6}$/.test(form.pincode)) {
+      toast.error("Enter a valid 6-digit pincode"); return;
+    }
     if (useRepurchase && !user) {
       toast.error("Please log in to use Repurchase Wallet"); return;
     }
     setLoading(true);
     try {
-      const needsRazorpay = payable > 0;
+      const isCOD = paymentMethod === "cod" && payable > 0;
+      const needsRazorpay = payable > 0 && !isCOD;
       if (needsRazorpay) {
         const ok = await loadRazorpay();
         if (!ok) throw new Error("Failed to load payment gateway");
@@ -107,6 +111,7 @@ const Checkout = () => {
           notes: form.notes,
           repurchase_amount: requestedRepurchase,
           affiliate_ref: getAffiliateRef(),
+          payment_method: isCOD ? "cod" : "online",
         },
       });
       if (error) {
@@ -128,6 +133,16 @@ const Checkout = () => {
         navigate(`/order-success/${data.order_number}`);
         return;
       }
+
+      // COD path: order placed, no gateway
+      if ((data as any).cod) {
+        clear();
+        clearAffiliateRef();
+        toast.success("Order placed! Pay cash on delivery.");
+        navigate(`/order-success/${data.order_number}`);
+        return;
+      }
+
 
       const rzp = new window.Razorpay({
         key: data.key_id,
