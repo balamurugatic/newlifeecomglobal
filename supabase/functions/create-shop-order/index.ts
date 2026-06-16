@@ -27,14 +27,17 @@ interface Payload {
     email?: string;
     mobile: string;
     address: string;
+    address2?: string;
     city: string;
     state: string;
     pincode: string;
+    country?: string;
   };
   shipping_charge?: number;
   notes?: string;
   repurchase_amount?: number;
   affiliate_ref?: string | null;
+  payment_method?: "online" | "cod";
 }
 
 const isUuid = (v: unknown): v is string =>
