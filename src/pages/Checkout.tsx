@@ -37,8 +37,12 @@ const Checkout = () => {
   const autoRepurchase = searchParams.get("autoRepurchase") === "1";
   const [loading, setLoading] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [form, setForm] = useState({
-    name: "", email: "", mobile: "", address: "", city: "", state: "Tamil Nadu", pincode: "", notes: "",
+    name: "", email: "", mobile: "",
+    address: "", address2: "",
+    city: "", state: "Tamil Nadu", pincode: "", country: "India",
+    notes: "",
   });
 
   // Repurchase wallet
