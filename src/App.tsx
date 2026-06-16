@@ -17,6 +17,7 @@ const Shop = lazy(() => import("./pages/Shop"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
+const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const Install = lazy(() => import("./pages/Install"));
 const Welcome = lazy(() => import("./pages/Welcome"));
 const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
