@@ -223,6 +223,21 @@ Deno.serve(async (req) => {
       });
     }
 
+    // COD path: skip Razorpay, leave payment pending
+    if (paymentMethod === "cod") {
+      await admin.from("orders").update({
+        order_status: "pending",
+        payment_status: "pending",
+      }).eq("id", order.id);
+      return json({
+        order_id: order.id,
+        order_number: order.order_number,
+        cod: true,
+        amount: razorpayAmount,
+      });
+    }
+
+
     // Razorpay receipt must be <= 40 chars
     const receipt = String(order.order_number).slice(0, 40);
     const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
