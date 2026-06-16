@@ -234,13 +234,42 @@ const Checkout = () => {
               <div><Label>Full Name *</Label><Input value={form.name} onChange={(e) => update("name", e.target.value)} autoComplete="name" /></div>
               <div><Label>Mobile *</Label><Input type="tel" inputMode="numeric" value={form.mobile} onChange={(e) => update("mobile", e.target.value.replace(/\D/g, ""))} maxLength={10} autoComplete="tel" /></div>
               <div className="sm:col-span-2"><Label>Email</Label><Input type="email" inputMode="email" value={form.email} onChange={(e) => update("email", e.target.value)} autoComplete="email" /></div>
-              <div className="sm:col-span-2"><Label>Address *</Label><Textarea value={form.address} onChange={(e) => update("address", e.target.value)} rows={2} autoComplete="street-address" /></div>
+              <div className="sm:col-span-2"><Label>Address Line 1 *</Label><Textarea value={form.address} onChange={(e) => update("address", e.target.value)} rows={2} autoComplete="address-line1" /></div>
+              <div className="sm:col-span-2"><Label>Address Line 2</Label><Input value={form.address2} onChange={(e) => update("address2", e.target.value)} autoComplete="address-line2" placeholder="Apartment, suite, landmark (optional)" /></div>
               <div><Label>City *</Label><Input value={form.city} onChange={(e) => update("city", e.target.value)} autoComplete="address-level2" /></div>
               <div><Label>State *</Label><Input value={form.state} onChange={(e) => update("state", e.target.value)} autoComplete="address-level1" /></div>
               <div><Label>Pincode *</Label><Input inputMode="numeric" value={form.pincode} onChange={(e) => update("pincode", e.target.value.replace(/\D/g, ""))} maxLength={6} autoComplete="postal-code" /></div>
+              <div><Label>Country *</Label><Input value={form.country} onChange={(e) => update("country", e.target.value)} autoComplete="country-name" /></div>
               <div className="sm:col-span-2"><Label>Order Notes (optional)</Label><Textarea value={form.notes} onChange={(e) => update("notes", e.target.value)} rows={2} /></div>
             </div>
           </div>
+
+          {/* Payment method selector */}
+          {payable > 0 && (
+            <div className="glass-card p-4 sm:p-6 space-y-3">
+              <h2 className="font-display font-bold text-foreground flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-primary" /> Payment Method
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <button type="button" onClick={() => setPaymentMethod("online")}
+                  className={`p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "online" ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"}`}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <CreditCard className="w-4 h-4 text-primary" />
+                    <span className="font-semibold text-sm">Pay Online</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">UPI, Cards, Wallets, Net Banking via Razorpay</p>
+                </button>
+                <button type="button" onClick={() => setPaymentMethod("cod")}
+                  className={`p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === "cod" ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"}`}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Banknote className="w-4 h-4 text-amber-600" />
+                    <span className="font-semibold text-sm">Cash on Delivery</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Pay in cash when your order arrives</p>
+                </button>
+              </div>
+            </div>
+          )}
 
           {user && repurchaseBalance > 0 && (
             <div className="glass-card p-4 sm:p-6 space-y-3 border border-amber-500/20">
