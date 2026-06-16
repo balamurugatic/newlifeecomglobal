@@ -70,6 +70,13 @@ Deno.serve(async (req) => {
     if (!/^[6-9]\d{9}$/.test(s.mobile)) {
       return json({ error: "Invalid mobile number" }, 400);
     }
+    if (!/^\d{6}$/.test(s.pincode)) {
+      return json({ error: "Invalid pincode" }, 400);
+    }
+
+    const paymentMethod: "online" | "cod" = body.payment_method === "cod" ? "cod" : "online";
+
+
 
     // Optional auth
     let userId: string | null = null;
