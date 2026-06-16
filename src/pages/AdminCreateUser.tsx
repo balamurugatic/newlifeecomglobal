@@ -229,13 +229,21 @@ const AdminCreateUser = () => {
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
               <Label>Package *</Label>
-              <Select value={pkg} onValueChange={(v: any) => setPkg(v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select value={pkg} onValueChange={(v) => setPkg(v)} disabled={!packages.length}>
+                <SelectTrigger><SelectValue placeholder={packages.length ? "Select package" : "No active packages"} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Starter">Starter — ₹4,999 (5,000 BV)</SelectItem>
-                  <SelectItem value="Gold">Gold — ₹9,999 (10,000 BV)</SelectItem>
+                  {packages.map((p) => (
+                    <SelectItem key={p.id} value={String(p.amount)}>
+                      {p.name} — ₹{p.amount.toLocaleString("en-IN")} ({(p.pv * 100).toLocaleString("en-IN")} BV)
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              {!packages.length && (
+                <p className="text-xs text-muted-foreground">
+                  No active packages found. Add packages in Admin → MLM → Packages.
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label>Password <Badge variant="outline" className="ml-2 text-[10px]">Optional</Badge></Label>
