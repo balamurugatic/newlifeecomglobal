@@ -265,7 +265,7 @@ const AdminCreateUser = () => {
           <Button variant="outline" onClick={() => navigate("/admin/users")} className="flex-1">
             Cancel
           </Button>
-          <Button onClick={submit} disabled={loading || sponsorValid !== true} className="flex-1">
+          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg} className="flex-1">
             {loading ? "Creating..." : "Create & Run Automation"}
           </Button>
         </div>
