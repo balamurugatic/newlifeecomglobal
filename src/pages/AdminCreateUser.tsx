@@ -1,5 +1,5 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,23 @@ const AdminCreateUser = () => {
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [position, setPosition] = useState<"auto" | "left" | "right">("auto");
-  const [pkg, setPkg] = useState<"Starter" | "Gold">("Starter");
+  const [pkg, setPkg] = useState<string>("");
+  const [packages, setPackages] = useState<Array<{ id: string; name: string; amount: number; pv: number }>>([]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("mlm_packages")
+        .select("id,name,amount,pv,active,sort_order")
+        .eq("active", true)
+        .order("sort_order", { ascending: true })
+        .order("amount", { ascending: true });
+      const list = (data || []).map((p: any) => ({ id: p.id, name: p.name, amount: Number(p.amount), pv: Number(p.pv) }));
+      setPackages(list);
+      if (list.length && !pkg) setPkg(String(list[0].amount));
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [customPassword, setCustomPassword] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -213,13 +229,21 @@ const AdminCreateUser = () => {
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
               <Label>Package *</Label>
-              <Select value={pkg} onValueChange={(v: any) => setPkg(v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select value={pkg} onValueChange={(v) => setPkg(v)} disabled={!packages.length}>
+                <SelectTrigger><SelectValue placeholder={packages.length ? "Select package" : "No active packages"} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Starter">Starter — ₹4,999 (5,000 BV)</SelectItem>
-                  <SelectItem value="Gold">Gold — ₹9,999 (10,000 BV)</SelectItem>
+                  {packages.map((p) => (
+                    <SelectItem key={p.id} value={String(p.amount)}>
+                      {p.name} — ₹{p.amount.toLocaleString("en-IN")} ({(p.pv * 100).toLocaleString("en-IN")} BV)
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              {!packages.length && (
+                <p className="text-xs text-muted-foreground">
+                  No active packages found. Add packages in Admin → MLM → Packages.
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label>Password <Badge variant="outline" className="ml-2 text-[10px]">Optional</Badge></Label>
@@ -241,7 +265,7 @@ const AdminCreateUser = () => {
           <Button variant="outline" onClick={() => navigate("/admin/users")} className="flex-1">
             Cancel
           </Button>
-          <Button onClick={submit} disabled={loading || sponsorValid !== true} className="flex-1">
+          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg} className="flex-1">
             {loading ? "Creating..." : "Create & Run Automation"}
           </Button>
         </div>
