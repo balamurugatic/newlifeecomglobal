@@ -2022,6 +2022,7 @@ export type Database = {
           affiliate_commission: number
           affiliate_member_code: string | null
           affiliate_user_id: string | null
+          courier_name: string | null
           created_at: string
           guest_email: string | null
           guest_mobile: string | null
@@ -2031,6 +2032,7 @@ export type Database = {
           notes: string | null
           order_number: string
           order_status: string
+          payment_method: string | null
           payment_status: string
           pv_credited: boolean
           razorpay_amount: number
@@ -2039,13 +2041,18 @@ export type Database = {
           razorpay_signature: string | null
           repurchase_used: number
           shipping_address: string
+          shipping_address_line2: string | null
           shipping_charge: number
           shipping_city: string
+          shipping_country: string | null
           shipping_pincode: string
           shipping_state: string
+          status_history: Json
           subtotal: number
           total: number
           total_pv: number
+          tracking_number: string | null
+          tracking_url: string | null
           updated_at: string
           user_id: string | null
         }
@@ -2053,6 +2060,7 @@ export type Database = {
           affiliate_commission?: number
           affiliate_member_code?: string | null
           affiliate_user_id?: string | null
+          courier_name?: string | null
           created_at?: string
           guest_email?: string | null
           guest_mobile?: string | null
@@ -2062,6 +2070,7 @@ export type Database = {
           notes?: string | null
           order_number?: string
           order_status?: string
+          payment_method?: string | null
           payment_status?: string
           pv_credited?: boolean
           razorpay_amount?: number
@@ -2070,13 +2079,18 @@ export type Database = {
           razorpay_signature?: string | null
           repurchase_used?: number
           shipping_address: string
+          shipping_address_line2?: string | null
           shipping_charge?: number
           shipping_city: string
+          shipping_country?: string | null
           shipping_pincode: string
           shipping_state: string
+          status_history?: Json
           subtotal?: number
           total?: number
           total_pv?: number
+          tracking_number?: string | null
+          tracking_url?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -2084,6 +2098,7 @@ export type Database = {
           affiliate_commission?: number
           affiliate_member_code?: string | null
           affiliate_user_id?: string | null
+          courier_name?: string | null
           created_at?: string
           guest_email?: string | null
           guest_mobile?: string | null
@@ -2093,6 +2108,7 @@ export type Database = {
           notes?: string | null
           order_number?: string
           order_status?: string
+          payment_method?: string | null
           payment_status?: string
           pv_credited?: boolean
           razorpay_amount?: number
@@ -2101,13 +2117,18 @@ export type Database = {
           razorpay_signature?: string | null
           repurchase_used?: number
           shipping_address?: string
+          shipping_address_line2?: string | null
           shipping_charge?: number
           shipping_city?: string
+          shipping_country?: string | null
           shipping_pincode?: string
           shipping_state?: string
+          status_history?: Json
           subtotal?: number
           total?: number
           total_pv?: number
+          tracking_number?: string | null
+          tracking_url?: string | null
           updated_at?: string
           user_id?: string | null
         }
