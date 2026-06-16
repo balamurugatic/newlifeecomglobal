@@ -3848,6 +3848,24 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_order_tracking: {
+        Args: { p_order_number: string }
+        Returns: {
+          courier_name: string
+          created_at: string
+          customer_name: string
+          order_number: string
+          order_status: string
+          payment_method: string
+          payment_status: string
+          shipping_city: string
+          shipping_state: string
+          status_history: Json
+          total: number
+          tracking_number: string
+          tracking_url: string
+        }[]
+      }
       get_sponsor_tree_preview: {
         Args: { p_sponsor_member_id: string }
         Returns: Json
