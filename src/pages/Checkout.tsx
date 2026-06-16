@@ -345,7 +345,9 @@ const Checkout = () => {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button className="w-full btn-gold rounded-full h-12 text-base" onClick={handlePay} disabled={loading}>
           {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
-            : payable > 0 ? <>Pay ₹{payable.toLocaleString()}</> : <>Place Order (Wallet)</>}
+            : payable === 0 ? <>Place Order (Wallet)</>
+            : paymentMethod === "cod" ? <>Place COD Order — ₹{payable.toLocaleString()}</>
+            : <>Pay ₹{payable.toLocaleString()}</>}
         </Button>
         <p className="text-[10px] text-muted-foreground text-center mt-1.5 flex items-center justify-center gap-1">
           <ShieldCheck className="w-3 h-3" /> Secure payment
