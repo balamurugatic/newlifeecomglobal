@@ -147,9 +147,12 @@ Deno.serve(async (req) => {
         guest_email: userId ? null : s.email ?? null,
         guest_mobile: userId ? null : s.mobile,
         shipping_address: s.address,
+        shipping_address_line2: s.address2 ?? null,
         shipping_city: s.city,
         shipping_state: s.state,
         shipping_pincode: s.pincode,
+        shipping_country: s.country || "India",
+        payment_method: paymentMethod,
         subtotal,
         shipping_charge,
         total,
@@ -158,6 +161,12 @@ Deno.serve(async (req) => {
         notes: body.notes ?? null,
         affiliate_user_id: affiliateUserId,
         affiliate_member_code: affiliateCode,
+        status_history: [{
+          at: new Date().toISOString(),
+          status: "pending",
+          by: "system",
+          note: "Order created",
+        }],
       })
       .select()
       .single();
