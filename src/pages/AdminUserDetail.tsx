@@ -416,8 +416,40 @@ const AdminUserDetail = () => {
             <Row label="Sponsor ID" value={data.sponsorMember?.member_code} />
             <Row label="Sponsor Name" value={data.sponsorProfile?.full_name} />
             <Row label="Sponsor Mobile" value={data.sponsorProfile?.mobile} />
+            <Row label="Placement ID" value={m?.placement_parent_id ? "Set" : "—"} />
             <Row label="Position" value={m?.position} />
           </Section>
+
+          <Section title="Business Details" icon={TrendingUp}>
+            <Row label="Current Rank" value={m?.rank || "Starter"} />
+            <Row label="Personal PV" value={m?.join_package ? `Package: ${m.join_package}` : "—"} />
+            <Row label="Left PV (Total)" value={(Number(m?.total_left_bv || 0) + Number(m?.carry_forward_left_bv || 0)).toLocaleString("en-IN")} />
+            <Row label="Right PV (Total)" value={(Number(m?.total_right_bv || 0) + Number(m?.carry_forward_right_bv || 0)).toLocaleString("en-IN")} />
+            <Row label="Left Team Count" value={data.leftCount} />
+            <Row label="Right Team Count" value={data.rightCount} />
+            <Row label="Total Pairs" value={m?.total_pairs || 0} />
+            <Row label="Active Status" value={m?.status} />
+          </Section>
+
+          <Section title="Sales Details" icon={ShoppingCart}>
+            <Row label="Total Paid Orders" value={data.ordersCount} />
+            <Row label="Total Order Value" value={`₹${Number(data.ordersTotal || 0).toLocaleString("en-IN")}`} />
+            <Row label="Package Purchases" value={data.pkgPurchaseCount} />
+            <div className="pt-2">
+              <Link to={`/admin/orders?user=${userId}`} className="text-xs text-primary underline">View all orders →</Link>
+            </div>
+          </Section>
+
+          <Section title="Genealogy" icon={Network}>
+            <Row label="Member Code" value={m?.member_code} />
+            <Row label="Upline (Sponsor)" value={data.sponsorMember?.member_code} />
+            <Row label="Direct Position" value={m?.position} />
+            <Row label="Total Downline" value={Number(data.leftCount || 0) + Number(data.rightCount || 0)} />
+            <div className="pt-2 flex gap-3">
+              <Link to={`/admin/mlm/tree?root=${m?.id || ""}`} className="text-xs text-primary underline">Open Binary Tree →</Link>
+            </div>
+          </Section>
+
 
           <Section title="Bank Details" icon={CreditCard}>
             <Row label="Account Holder" value={b?.account_holder_name} />
