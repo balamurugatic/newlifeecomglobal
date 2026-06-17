@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Search, Users, Shield, ShieldCheck, Trash2, Eye, Power,
   KeyRound, FileSpreadsheet, FileText, ChevronLeft, ChevronRight,
-  UserCheck, UserX, Filter, X,
+  UserCheck, UserX, Filter, X, Undo2,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
