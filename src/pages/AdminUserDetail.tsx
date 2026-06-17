@@ -312,8 +312,9 @@ const AdminUserDetail = () => {
               )}
               <div>
                 <h1 className="font-display text-xl font-bold text-foreground">{p.full_name}</h1>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <span className="text-xs font-mono text-muted-foreground">{m?.member_code || "—"}</span>
+                  {isDeleted && <Badge variant="destructive">Deleted</Badge>}
                   <Badge variant={isSuspended ? "destructive" : (m?.status === "active" ? "default" : "secondary")}>
                     {isSuspended ? "suspended" : (m?.status || "inactive")}
                   </Badge>
