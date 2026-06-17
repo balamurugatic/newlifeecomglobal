@@ -129,6 +129,8 @@ const AdminUserDetail = () => {
       { data: profile }, { data: member }, { data: kyc }, { data: bank },
       { data: nominee }, { data: logs }, { data: actLogs }, { data: roles },
       { data: wallet }, { data: incomes }, { data: settingsRows },
+      { data: packagesList }, { count: ordersCount, data: ordersAgg },
+      { count: pkgPurchaseCount },
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("mlm_members").select("*").eq("user_id", userId).maybeSingle(),
@@ -141,6 +143,9 @@ const AdminUserDetail = () => {
       supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", userId).maybeSingle(),
       supabase.from("mlm_income").select("type, amount, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
       supabase.from("mlm_settings").select("setting_key, setting_value"),
+      supabase.from("mlm_packages").select("id, name, amount, pv, active").order("amount"),
+      supabase.from("orders").select("total", { count: "exact" }).eq("user_id", userId).eq("payment_status", "paid"),
+      supabase.from("mlm_package_purchases").select("id", { count: "exact", head: true }).eq("user_id", userId),
     ]);
 
     let sponsorProfile: any = null;
@@ -154,10 +159,29 @@ const AdminUserDetail = () => {
       }
     }
 
+    // Downline counts (left/right)
+    let leftCount = 0, rightCount = 0;
+    if (member?.id) {
+      const { data: tree } = await supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: member.id });
+      const t: any = tree || {};
+      leftCount = Number(t.left_count || 0);
+      rightCount = Number(t.right_count || 0);
+    }
+
+    const ordersTotal = (ordersAgg || []).reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+
     const settings: Record<string, string> = {};
     (settingsRows || []).forEach((r: any) => { settings[r.setting_key] = r.setting_value; });
 
-    setData({ profile, member, kyc, bank, nominee, logs: logs || [], actLogs: actLogs || [], roles: roles || [], sponsorProfile, sponsorMember, wallet, incomes: incomes || [], settings });
+    setData({
+      profile, member, kyc, bank, nominee,
+      logs: logs || [], actLogs: actLogs || [], roles: roles || [],
+      sponsorProfile, sponsorMember, wallet, incomes: incomes || [], settings,
+      packagesList: (packagesList || []) as any[],
+      ordersCount: ordersCount || 0, ordersTotal,
+      pkgPurchaseCount: pkgPurchaseCount || 0,
+      leftCount, rightCount,
+    });
     setLoading(false);
   };
 
