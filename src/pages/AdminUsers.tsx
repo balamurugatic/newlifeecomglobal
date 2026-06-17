@@ -42,8 +42,10 @@ type Member = {
   registration_status: string;
   sponsor_id: string | null;
   id: string;
+  join_package: string | null;
 };
 type Kyc = { user_id: string; status: string };
+type PkgRow = { id: string; name: string; amount: number; active: boolean };
 
 const PAGE_SIZE = 15;
 
