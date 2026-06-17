@@ -186,6 +186,16 @@ const AdminUsers = () => {
     fetchData();
   };
 
+  const restoreUser = async (userId: string) => {
+    const { error } = await supabase.from("profiles")
+      .update({ deleted_at: null, deleted_by: null })
+      .eq("user_id", userId);
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    await logAction("restore_user", userId);
+    toast({ title: "User restored" });
+    fetchData();
+  };
+
   const toggleSuspend = async (userId: string, currentlySuspended: boolean) => {
     const { error } = await supabase.from("profiles")
       .update({ suspended_at: currentlySuspended ? null : new Date().toISOString() })
