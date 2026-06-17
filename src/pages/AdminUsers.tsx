@@ -492,9 +492,10 @@ const AdminUsers = () => {
                       <td className="p-3 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
                       <td className="p-3">
                         <Badge variant={
+                          u.status === "deleted" ? "destructive" :
                           u.status === "active" ? "default" :
                           u.status === "suspended" ? "destructive" : "secondary"
-                        }>{u.status}</Badge>
+                        }>{u.status === "deleted" ? "Deleted" : u.status}</Badge>
                       </td>
                       <td className="p-3">
                         <Badge variant={
