@@ -364,25 +364,31 @@ const AdminUserDetail = () => {
             <Button size="sm" variant={isSuspended ? "default" : "outline"} onClick={toggleSuspend}>
               <Power className="w-4 h-4 mr-1" /> {isSuspended ? "Reactivate" : "Suspend"}
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button size="sm" variant="destructive">
-                  <Trash2 className="w-4 h-4 mr-1" /> Delete
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    <strong>{p.full_name}</strong> will be moved to the Trash section. You can restore them later.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={softDelete}>Move to Trash</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {isDeleted ? (
+              <Button size="sm" variant="default" onClick={restoreUser}>
+                <Undo2 className="w-4 h-4 mr-1" /> Restore User
+              </Button>
+            ) : (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="sm" variant="destructive">
+                    <Trash2 className="w-4 h-4 mr-1" /> Delete
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      <strong>{p.full_name}</strong> will be marked as Deleted but remain visible everywhere. Genealogy, financial records, payouts, and orders are preserved. You can restore them later.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={softDelete}>Mark as Deleted</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
 
