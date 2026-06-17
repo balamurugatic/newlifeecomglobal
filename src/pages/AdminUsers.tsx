@@ -509,39 +509,47 @@ const AdminUsers = () => {
                           <Button size="icon" variant="ghost" onClick={() => navigate(`/admin/users/${u.user_id}`)} title="View">
                             <Eye className="w-4 h-4" />
                           </Button>
-                          {u.kyc === "pending" && (
-                            <Button size="icon" variant="ghost" onClick={() => approveKyc(u.user_id)} title="Approve KYC">
-                              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          {u.isDeleted ? (
+                            <Button size="icon" variant="ghost" onClick={() => restoreUser(u.user_id)} title="Restore user">
+                              <Undo2 className="w-4 h-4 text-emerald-600" />
                             </Button>
-                          )}
-                          <Button size="icon" variant="ghost" onClick={() => toggleSuspend(u.user_id, !!u.suspended_at)}
-                            title={u.suspended_at ? "Reactivate" : "Suspend"}>
-                            <Power className={`w-4 h-4 ${u.suspended_at ? "text-amber-600" : ""}`} />
-                          </Button>
-                          <Button size="icon" variant="ghost" onClick={() => resetPassword(u.user_id)} title="Reset Password">
-                            <KeyRound className="w-4 h-4" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="icon" variant="ghost" title="Delete">
-                                <Trash2 className="w-4 h-4 text-destructive" />
+                          ) : (
+                            <>
+                              {u.kyc === "pending" && (
+                                <Button size="icon" variant="ghost" onClick={() => approveKyc(u.user_id)} title="Approve KYC">
+                                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                                </Button>
+                              )}
+                              <Button size="icon" variant="ghost" onClick={() => toggleSuspend(u.user_id, !!u.suspended_at)}
+                                title={u.suspended_at ? "Reactivate" : "Suspend"}>
+                                <Power className={`w-4 h-4 ${u.suspended_at ? "text-amber-600" : ""}`} />
                               </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  <strong>{u.full_name}</strong> will be moved to Trash. You can restore them later from the Trash section.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => softDelete(u.user_id)}>
-                                  Move to Trash
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                              <Button size="icon" variant="ghost" onClick={() => resetPassword(u.user_id)} title="Reset Password">
+                                <KeyRound className="w-4 h-4" />
+                              </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button size="icon" variant="ghost" title="Delete">
+                                    <Trash2 className="w-4 h-4 text-destructive" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      <strong>{u.full_name}</strong> will be moved to Trash but kept visible with a "Deleted" badge. Genealogy, financial records, payouts, and orders are preserved. You can restore them later.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => softDelete(u.user_id)}>
+                                      Move to Trash
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
