@@ -454,7 +454,7 @@ const AdminUsers = () => {
                 </thead>
                 <tbody>
                   {pageItems.map(u => (
-                    <tr key={u.user_id} className="border-b border-border hover:bg-muted/30 transition-colors">
+                    <tr key={u.user_id} className={`border-b border-border hover:bg-muted/30 transition-colors ${u.isDeleted ? "opacity-60" : ""}`}>
                       <td className="p-3">
                         <Checkbox
                           checked={selected.has(u.user_id)}
