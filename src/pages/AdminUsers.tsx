@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Search, Users, Shield, ShieldCheck, Trash2, Eye, Power,
   KeyRound, FileSpreadsheet, FileText, ChevronLeft, ChevronRight,
-  UserCheck, UserX, Filter, X,
+  UserCheck, UserX, Filter, X, Undo2,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -42,8 +42,10 @@ type Member = {
   registration_status: string;
   sponsor_id: string | null;
   id: string;
+  join_package: string | null;
 };
 type Kyc = { user_id: string; status: string };
+type PkgRow = { id: string; name: string; amount: number; active: boolean };
 
 const PAGE_SIZE = 15;
 
@@ -55,6 +57,7 @@ const AdminUsers = () => {
   const [kycs, setKycs] = useState<Kyc[]>([]);
   const [emails, setEmails] = useState<Record<string, string>>({});
   const [roles, setRoles] = useState<{ user_id: string; role: string }[]>([]);
+  const [packagesList, setPackagesList] = useState<PkgRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
@@ -63,22 +66,25 @@ const AdminUsers = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [kycFilter, setKycFilter] = useState<string>("all");
+  const [packageFilter, setPackageFilter] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sponsorFilter, setSponsorFilter] = useState("");
 
   const fetchData = async () => {
     setLoading(true);
-    const [{ data: p }, { data: m }, { data: k }, { data: r }] = await Promise.all([
-      supabase.from("profiles").select("*").is("deleted_at", null).order("created_at", { ascending: false }),
-      supabase.from("mlm_members").select("id, user_id, member_code, status, registration_status, sponsor_id"),
+    const [{ data: p }, { data: m }, { data: k }, { data: r }, { data: pk }] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("mlm_members").select("id, user_id, member_code, status, registration_status, sponsor_id, join_package"),
       supabase.from("user_kyc").select("user_id, status"),
       supabase.from("user_roles").select("user_id, role"),
+      supabase.from("mlm_packages").select("id, name, amount, active").order("amount"),
     ]);
     setProfiles((p as Profile[]) || []);
     setMembers((m as Member[]) || []);
     setKycs((k as Kyc[]) || []);
     setRoles(r || []);
+    setPackagesList((pk as PkgRow[]) || []);
     setLoading(false);
   };
 
@@ -110,14 +116,19 @@ const AdminUsers = () => {
     const member = memberByUser.get(p.user_id);
     const sponsorMember = member?.sponsor_id ? memberById.get(member.sponsor_id) : null;
     const sponsorProfile = sponsorMember ? profileByUser.get(sponsorMember.user_id) : null;
+    const isDeleted = !!p.deleted_at;
     return {
       ...p,
       member_code: member?.member_code || "—",
-      status: p.suspended_at ? "suspended" : (member?.status || "inactive"),
+      status: isDeleted
+        ? "deleted"
+        : (p.suspended_at ? "suspended" : (member?.status || "inactive")),
+      isDeleted,
       kyc: kycByUser.get(p.user_id) || "not_submitted",
       sponsor_id: sponsorMember?.member_code || "—",
       sponsor_name: sponsorProfile?.full_name || "—",
       email: emails[p.user_id] || "—",
+      join_package: member?.join_package || "",
     };
   }), [profiles, memberByUser, memberById, profileByUser, kycByUser, emails]);
 
@@ -131,16 +142,17 @@ const AdminUsers = () => {
     }
     if (statusFilter !== "all" && u.status !== statusFilter) return false;
     if (kycFilter !== "all" && u.kyc !== kycFilter) return false;
+    if (packageFilter !== "all" && String(u.join_package) !== packageFilter) return false;
     if (sponsorFilter && !u.sponsor_id?.toLowerCase().includes(sponsorFilter.toLowerCase())) return false;
     if (dateFrom && new Date(u.created_at) < new Date(dateFrom)) return false;
     if (dateTo && new Date(u.created_at) > new Date(dateTo + "T23:59:59")) return false;
     return true;
-  }), [enriched, search, statusFilter, kycFilter, sponsorFilter, dateFrom, dateTo]);
+  }), [enriched, search, statusFilter, kycFilter, packageFilter, sponsorFilter, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search, statusFilter, kycFilter, sponsorFilter, dateFrom, dateTo]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, kycFilter, packageFilter, sponsorFilter, dateFrom, dateTo]);
 
   const logAction = async (action: string, target_user_id: string | null, details: any = {}) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -171,6 +183,16 @@ const AdminUsers = () => {
     await logAction("bulk_soft_delete", null, { count: ids.length, user_ids: ids });
     toast({ title: `${ids.length} users moved to Trash` });
     setSelected(new Set());
+    fetchData();
+  };
+
+  const restoreUser = async (userId: string) => {
+    const { error } = await supabase.from("profiles")
+      .update({ deleted_at: null, deleted_by: null })
+      .eq("user_id", userId);
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    await logAction("restore_user", userId);
+    toast({ title: "User restored" });
     fetchData();
   };
 
@@ -261,7 +283,7 @@ const AdminUsers = () => {
 
   const clearFilters = () => {
     setSearch(""); setStatusFilter("all"); setKycFilter("all");
-    setSponsorFilter(""); setDateFrom(""); setDateTo("");
+    setPackageFilter("all"); setSponsorFilter(""); setDateFrom(""); setDateTo("");
   };
 
   return (
@@ -334,6 +356,7 @@ const AdminUsers = () => {
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
                   <SelectItem value="suspended">Suspended</SelectItem>
+                  <SelectItem value="deleted">Deleted</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={kycFilter} onValueChange={setKycFilter}>
@@ -344,6 +367,17 @@ const AdminUsers = () => {
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
                   <SelectItem value="not_submitted">Not Submitted</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={packageFilter} onValueChange={setPackageFilter}>
+                <SelectTrigger><SelectValue placeholder="Package" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Packages</SelectItem>
+                  {packagesList.filter(p => p.active).map(p => (
+                    <SelectItem key={p.id} value={String(p.amount)}>
+                      {p.name} (₹{p.amount})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <Button variant="ghost" size="sm" onClick={clearFilters}>
@@ -420,7 +454,7 @@ const AdminUsers = () => {
                 </thead>
                 <tbody>
                   {pageItems.map(u => (
-                    <tr key={u.user_id} className="border-b border-border hover:bg-muted/30 transition-colors">
+                    <tr key={u.user_id} className={`border-b border-border hover:bg-muted/30 transition-colors ${u.isDeleted ? "opacity-60" : ""}`}>
                       <td className="p-3">
                         <Checkbox
                           checked={selected.has(u.user_id)}
@@ -458,9 +492,10 @@ const AdminUsers = () => {
                       <td className="p-3 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
                       <td className="p-3">
                         <Badge variant={
+                          u.status === "deleted" ? "destructive" :
                           u.status === "active" ? "default" :
                           u.status === "suspended" ? "destructive" : "secondary"
-                        }>{u.status}</Badge>
+                        }>{u.status === "deleted" ? "Deleted" : u.status}</Badge>
                       </td>
                       <td className="p-3">
                         <Badge variant={
@@ -474,39 +509,47 @@ const AdminUsers = () => {
                           <Button size="icon" variant="ghost" onClick={() => navigate(`/admin/users/${u.user_id}`)} title="View">
                             <Eye className="w-4 h-4" />
                           </Button>
-                          {u.kyc === "pending" && (
-                            <Button size="icon" variant="ghost" onClick={() => approveKyc(u.user_id)} title="Approve KYC">
-                              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          {u.isDeleted ? (
+                            <Button size="icon" variant="ghost" onClick={() => restoreUser(u.user_id)} title="Restore user">
+                              <Undo2 className="w-4 h-4 text-emerald-600" />
                             </Button>
-                          )}
-                          <Button size="icon" variant="ghost" onClick={() => toggleSuspend(u.user_id, !!u.suspended_at)}
-                            title={u.suspended_at ? "Reactivate" : "Suspend"}>
-                            <Power className={`w-4 h-4 ${u.suspended_at ? "text-amber-600" : ""}`} />
-                          </Button>
-                          <Button size="icon" variant="ghost" onClick={() => resetPassword(u.user_id)} title="Reset Password">
-                            <KeyRound className="w-4 h-4" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="icon" variant="ghost" title="Delete">
-                                <Trash2 className="w-4 h-4 text-destructive" />
+                          ) : (
+                            <>
+                              {u.kyc === "pending" && (
+                                <Button size="icon" variant="ghost" onClick={() => approveKyc(u.user_id)} title="Approve KYC">
+                                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                                </Button>
+                              )}
+                              <Button size="icon" variant="ghost" onClick={() => toggleSuspend(u.user_id, !!u.suspended_at)}
+                                title={u.suspended_at ? "Reactivate" : "Suspend"}>
+                                <Power className={`w-4 h-4 ${u.suspended_at ? "text-amber-600" : ""}`} />
                               </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  <strong>{u.full_name}</strong> will be moved to Trash. You can restore them later from the Trash section.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => softDelete(u.user_id)}>
-                                  Move to Trash
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                              <Button size="icon" variant="ghost" onClick={() => resetPassword(u.user_id)} title="Reset Password">
+                                <KeyRound className="w-4 h-4" />
+                              </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button size="icon" variant="ghost" title="Delete">
+                                    <Trash2 className="w-4 h-4 text-destructive" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      <strong>{u.full_name}</strong> will be moved to Trash but kept visible with a "Deleted" badge. Genealogy, financial records, payouts, and orders are preserved. You can restore them later.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => softDelete(u.user_id)}>
+                                      Move to Trash
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -9,7 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
   Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX, Download,
-  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye, Pencil, Save,
+  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye, Pencil, Save, Undo2,
+  TrendingUp, ShoppingCart, Network,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
 import {
@@ -129,6 +130,8 @@ const AdminUserDetail = () => {
       { data: profile }, { data: member }, { data: kyc }, { data: bank },
       { data: nominee }, { data: logs }, { data: actLogs }, { data: roles },
       { data: wallet }, { data: incomes }, { data: settingsRows },
+      { data: packagesList }, { count: ordersCount, data: ordersAgg },
+      { count: pkgPurchaseCount },
     ] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("mlm_members").select("*").eq("user_id", userId).maybeSingle(),
@@ -141,6 +144,9 @@ const AdminUserDetail = () => {
       supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", userId).maybeSingle(),
       supabase.from("mlm_income").select("type, amount, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
       supabase.from("mlm_settings").select("setting_key, setting_value"),
+      supabase.from("mlm_packages").select("id, name, amount, pv, active").order("amount"),
+      supabase.from("orders").select("total", { count: "exact" }).eq("user_id", userId).eq("payment_status", "paid"),
+      supabase.from("mlm_package_purchases").select("id", { count: "exact", head: true }).eq("user_id", userId),
     ]);
 
     let sponsorProfile: any = null;
@@ -154,10 +160,29 @@ const AdminUserDetail = () => {
       }
     }
 
+    // Downline counts (left/right)
+    let leftCount = 0, rightCount = 0;
+    if (member?.id) {
+      const { data: tree } = await supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: member.id });
+      const t: any = tree || {};
+      leftCount = Number(t.left_count || 0);
+      rightCount = Number(t.right_count || 0);
+    }
+
+    const ordersTotal = (ordersAgg || []).reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+
     const settings: Record<string, string> = {};
     (settingsRows || []).forEach((r: any) => { settings[r.setting_key] = r.setting_value; });
 
-    setData({ profile, member, kyc, bank, nominee, logs: logs || [], actLogs: actLogs || [], roles: roles || [], sponsorProfile, sponsorMember, wallet, incomes: incomes || [], settings });
+    setData({
+      profile, member, kyc, bank, nominee,
+      logs: logs || [], actLogs: actLogs || [], roles: roles || [],
+      sponsorProfile, sponsorMember, wallet, incomes: incomes || [], settings,
+      packagesList: (packagesList || []) as any[],
+      ordersCount: ordersCount || 0, ordersTotal,
+      pkgPurchaseCount: pkgPurchaseCount || 0,
+      leftCount, rightCount,
+    });
     setLoading(false);
   };
 
@@ -187,8 +212,17 @@ const AdminUserDetail = () => {
       .update({ deleted_at: new Date().toISOString(), deleted_by: user?.id })
       .eq("user_id", userId);
     await logAction("soft_delete_user");
-    toast({ title: "User moved to Trash" });
-    navigate("/admin/users");
+    toast({ title: "User moved to Trash (records preserved)" });
+    fetchAll();
+  };
+
+  const restoreUser = async () => {
+    await supabase.from("profiles")
+      .update({ deleted_at: null, deleted_by: null })
+      .eq("user_id", userId);
+    await logAction("restore_user");
+    toast({ title: "User restored" });
+    fetchAll();
   };
 
   const setKycStatus = async (status: "approved" | "rejected") => {
@@ -257,6 +291,8 @@ const AdminUserDetail = () => {
 
   const p = data.profile, m = data.member, k = data.kyc, b = data.bank, n = data.nominee;
   const isSuspended = !!p.suspended_at;
+  const isDeleted = !!p.deleted_at;
+  const activePackages = (data.packagesList || []).filter((x: any) => x.active);
 
   return (
     <AdminLayout>
@@ -277,8 +313,9 @@ const AdminUserDetail = () => {
               )}
               <div>
                 <h1 className="font-display text-xl font-bold text-foreground">{p.full_name}</h1>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <span className="text-xs font-mono text-muted-foreground">{m?.member_code || "—"}</span>
+                  {isDeleted && <Badge variant="destructive">Deleted</Badge>}
                   <Badge variant={isSuspended ? "destructive" : (m?.status === "active" ? "default" : "secondary")}>
                     {isSuspended ? "suspended" : (m?.status || "inactive")}
                   </Badge>
@@ -328,25 +365,31 @@ const AdminUserDetail = () => {
             <Button size="sm" variant={isSuspended ? "default" : "outline"} onClick={toggleSuspend}>
               <Power className="w-4 h-4 mr-1" /> {isSuspended ? "Reactivate" : "Suspend"}
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button size="sm" variant="destructive">
-                  <Trash2 className="w-4 h-4 mr-1" /> Delete
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    <strong>{p.full_name}</strong> will be moved to the Trash section. You can restore them later.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={softDelete}>Move to Trash</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {isDeleted ? (
+              <Button size="sm" variant="default" onClick={restoreUser}>
+                <Undo2 className="w-4 h-4 mr-1" /> Restore User
+              </Button>
+            ) : (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="sm" variant="destructive">
+                    <Trash2 className="w-4 h-4 mr-1" /> Delete
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to delete this user?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      <strong>{p.full_name}</strong> will be marked as Deleted but remain visible everywhere. Genealogy, financial records, payouts, and orders are preserved. You can restore them later.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={softDelete}>Mark as Deleted</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
 
@@ -373,8 +416,40 @@ const AdminUserDetail = () => {
             <Row label="Sponsor ID" value={data.sponsorMember?.member_code} />
             <Row label="Sponsor Name" value={data.sponsorProfile?.full_name} />
             <Row label="Sponsor Mobile" value={data.sponsorProfile?.mobile} />
+            <Row label="Placement ID" value={m?.placement_parent_id ? "Set" : "—"} />
             <Row label="Position" value={m?.position} />
           </Section>
+
+          <Section title="Business Details" icon={TrendingUp}>
+            <Row label="Current Rank" value={m?.rank || "Starter"} />
+            <Row label="Personal PV" value={m?.join_package ? `Package: ${m.join_package}` : "—"} />
+            <Row label="Left PV (Total)" value={(Number(m?.total_left_bv || 0) + Number(m?.carry_forward_left_bv || 0)).toLocaleString("en-IN")} />
+            <Row label="Right PV (Total)" value={(Number(m?.total_right_bv || 0) + Number(m?.carry_forward_right_bv || 0)).toLocaleString("en-IN")} />
+            <Row label="Left Team Count" value={data.leftCount} />
+            <Row label="Right Team Count" value={data.rightCount} />
+            <Row label="Total Pairs" value={m?.total_pairs || 0} />
+            <Row label="Active Status" value={m?.status} />
+          </Section>
+
+          <Section title="Sales Details" icon={ShoppingCart}>
+            <Row label="Total Paid Orders" value={data.ordersCount} />
+            <Row label="Total Order Value" value={`₹${Number(data.ordersTotal || 0).toLocaleString("en-IN")}`} />
+            <Row label="Package Purchases" value={data.pkgPurchaseCount} />
+            <div className="pt-2">
+              <Link to={`/admin/orders?user=${userId}`} className="text-xs text-primary underline">View all orders →</Link>
+            </div>
+          </Section>
+
+          <Section title="Genealogy" icon={Network}>
+            <Row label="Member Code" value={m?.member_code} />
+            <Row label="Upline (Sponsor)" value={data.sponsorMember?.member_code} />
+            <Row label="Direct Position" value={m?.position} />
+            <Row label="Total Downline" value={Number(data.leftCount || 0) + Number(data.rightCount || 0)} />
+            <div className="pt-2 flex gap-3">
+              <Link to={`/admin/mlm/tree?root=${m?.id || ""}`} className="text-xs text-primary underline">Open Binary Tree →</Link>
+            </div>
+          </Section>
+
 
           <Section title="Bank Details" icon={CreditCard}>
             <Row label="Account Holder" value={b?.account_holder_name} />
@@ -603,7 +678,23 @@ const AdminUserDetail = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>Join Package</Label><Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} /></div>
+                <div>
+                  <Label>Join Package</Label>
+                  {activePackages.length === 0 ? (
+                    <Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} placeholder="No active packages — type manually" />
+                  ) : (
+                    <Select value={edit.join_package || ""} onValueChange={v => setEdit({ ...edit, join_package: v })}>
+                      <SelectTrigger><SelectValue placeholder="Select package" /></SelectTrigger>
+                      <SelectContent>
+                        {activePackages.map((pk: any) => (
+                          <SelectItem key={pk.id} value={String(pk.amount)}>
+                            {pk.name} (₹{pk.amount}{pk.pv ? ` · ${pk.pv} PV` : ""})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
                 <div><Label>Rank</Label><Input value={edit.rank || ""} onChange={e => setEdit({ ...edit, rank: e.target.value })} /></div>
               </div>
               <p className="text-xs text-muted-foreground">Sponsor: {data.sponsorMember?.member_code || "—"} · {data.sponsorProfile?.full_name || "—"}</p>
