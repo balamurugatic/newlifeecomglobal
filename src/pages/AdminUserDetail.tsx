@@ -211,8 +211,17 @@ const AdminUserDetail = () => {
       .update({ deleted_at: new Date().toISOString(), deleted_by: user?.id })
       .eq("user_id", userId);
     await logAction("soft_delete_user");
-    toast({ title: "User moved to Trash" });
-    navigate("/admin/users");
+    toast({ title: "User moved to Trash (records preserved)" });
+    fetchAll();
+  };
+
+  const restoreUser = async () => {
+    await supabase.from("profiles")
+      .update({ deleted_at: null, deleted_by: null })
+      .eq("user_id", userId);
+    await logAction("restore_user");
+    toast({ title: "User restored" });
+    fetchAll();
   };
 
   const setKycStatus = async (status: "approved" | "rejected") => {
