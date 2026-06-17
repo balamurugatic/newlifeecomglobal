@@ -11,8 +11,6 @@ import FashionCatalog from "@/components/FashionCatalog";
 import HealthcareCatalog from "@/components/HealthcareCatalog";
 import WhyNewlife from "@/components/WhyNewlife";
 import BusinessCategories from "@/components/BusinessCategories";
-import AssetBuilder from "@/components/AssetBuilder";
-import DownloadApp from "@/components/DownloadApp";
 
 import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
@@ -74,7 +72,7 @@ const Index = () => {
       {isVisible("healthcare_catalog") && <HealthcareCatalog />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
-      <AssetBuilder />
+      
       <section id="opportunity">
         {isVisible("opportunity") && <Opportunity />}
       </section>
@@ -86,7 +84,7 @@ const Index = () => {
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
       {isVisible("testimonials") && <Testimonials />}
-      <DownloadApp />
+      
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />
