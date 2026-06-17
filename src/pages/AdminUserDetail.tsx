@@ -678,7 +678,23 @@ const AdminUserDetail = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>Join Package</Label><Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} /></div>
+                <div>
+                  <Label>Join Package</Label>
+                  {activePackages.length === 0 ? (
+                    <Input value={edit.join_package || ""} onChange={e => setEdit({ ...edit, join_package: e.target.value })} placeholder="No active packages — type manually" />
+                  ) : (
+                    <Select value={edit.join_package || ""} onValueChange={v => setEdit({ ...edit, join_package: v })}>
+                      <SelectTrigger><SelectValue placeholder="Select package" /></SelectTrigger>
+                      <SelectContent>
+                        {activePackages.map((pk: any) => (
+                          <SelectItem key={pk.id} value={String(pk.amount)}>
+                            {pk.name} (₹{pk.amount}{pk.pv ? ` · ${pk.pv} PV` : ""})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
                 <div><Label>Rank</Label><Input value={edit.rank || ""} onChange={e => setEdit({ ...edit, rank: e.target.value })} /></div>
               </div>
               <p className="text-xs text-muted-foreground">Sponsor: {data.sponsorMember?.member_code || "—"} · {data.sponsorProfile?.full_name || "—"}</p>
