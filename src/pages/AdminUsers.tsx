@@ -116,14 +116,19 @@ const AdminUsers = () => {
     const member = memberByUser.get(p.user_id);
     const sponsorMember = member?.sponsor_id ? memberById.get(member.sponsor_id) : null;
     const sponsorProfile = sponsorMember ? profileByUser.get(sponsorMember.user_id) : null;
+    const isDeleted = !!p.deleted_at;
     return {
       ...p,
       member_code: member?.member_code || "—",
-      status: p.suspended_at ? "suspended" : (member?.status || "inactive"),
+      status: isDeleted
+        ? "deleted"
+        : (p.suspended_at ? "suspended" : (member?.status || "inactive")),
+      isDeleted,
       kyc: kycByUser.get(p.user_id) || "not_submitted",
       sponsor_id: sponsorMember?.member_code || "—",
       sponsor_name: sponsorProfile?.full_name || "—",
       email: emails[p.user_id] || "—",
+      join_package: member?.join_package || "",
     };
   }), [profiles, memberByUser, memberById, profileByUser, kycByUser, emails]);
 
@@ -137,16 +142,17 @@ const AdminUsers = () => {
     }
     if (statusFilter !== "all" && u.status !== statusFilter) return false;
     if (kycFilter !== "all" && u.kyc !== kycFilter) return false;
+    if (packageFilter !== "all" && String(u.join_package) !== packageFilter) return false;
     if (sponsorFilter && !u.sponsor_id?.toLowerCase().includes(sponsorFilter.toLowerCase())) return false;
     if (dateFrom && new Date(u.created_at) < new Date(dateFrom)) return false;
     if (dateTo && new Date(u.created_at) > new Date(dateTo + "T23:59:59")) return false;
     return true;
-  }), [enriched, search, statusFilter, kycFilter, sponsorFilter, dateFrom, dateTo]);
+  }), [enriched, search, statusFilter, kycFilter, packageFilter, sponsorFilter, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search, statusFilter, kycFilter, sponsorFilter, dateFrom, dateTo]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, kycFilter, packageFilter, sponsorFilter, dateFrom, dateTo]);
 
   const logAction = async (action: string, target_user_id: string | null, details: any = {}) => {
     const { data: { user } } = await supabase.auth.getUser();
