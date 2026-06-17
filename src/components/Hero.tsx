@@ -117,19 +117,6 @@ const Hero = () => {
             </a>
           </div>
 
-          {/* Trust stats strip */}
-          <div className="mt-14 grid grid-cols-3 gap-6 max-w-2xl animate-hero-fade-delay-2">
-            {[
-              { v: "50K+", l: "Active Members" },
-              { v: "100%", l: "GST Registered" },
-              { v: "24/7", l: "Member Support" },
-            ].map((s) => (
-              <div key={s.l} className="border-l-2 border-[hsl(46,65%,52%)]/60 pl-4">
-                <div className="text-2xl md:text-3xl font-display font-bold text-white">{s.v}</div>
-                <div className="text-xs md:text-sm text-white/60 mt-1">{s.l}</div>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
