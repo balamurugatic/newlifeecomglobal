@@ -290,6 +290,8 @@ const AdminUserDetail = () => {
 
   const p = data.profile, m = data.member, k = data.kyc, b = data.bank, n = data.nominee;
   const isSuspended = !!p.suspended_at;
+  const isDeleted = !!p.deleted_at;
+  const activePackages = (data.packagesList || []).filter((x: any) => x.active);
 
   return (
     <AdminLayout>
