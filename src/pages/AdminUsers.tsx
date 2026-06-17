@@ -57,6 +57,7 @@ const AdminUsers = () => {
   const [kycs, setKycs] = useState<Kyc[]>([]);
   const [emails, setEmails] = useState<Record<string, string>>({});
   const [roles, setRoles] = useState<{ user_id: string; role: string }[]>([]);
+  const [packagesList, setPackagesList] = useState<PkgRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
@@ -65,22 +66,25 @@ const AdminUsers = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [kycFilter, setKycFilter] = useState<string>("all");
+  const [packageFilter, setPackageFilter] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sponsorFilter, setSponsorFilter] = useState("");
 
   const fetchData = async () => {
     setLoading(true);
-    const [{ data: p }, { data: m }, { data: k }, { data: r }] = await Promise.all([
-      supabase.from("profiles").select("*").is("deleted_at", null).order("created_at", { ascending: false }),
-      supabase.from("mlm_members").select("id, user_id, member_code, status, registration_status, sponsor_id"),
+    const [{ data: p }, { data: m }, { data: k }, { data: r }, { data: pk }] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("mlm_members").select("id, user_id, member_code, status, registration_status, sponsor_id, join_package"),
       supabase.from("user_kyc").select("user_id, status"),
       supabase.from("user_roles").select("user_id, role"),
+      supabase.from("mlm_packages").select("id, name, amount, active").order("amount"),
     ]);
     setProfiles((p as Profile[]) || []);
     setMembers((m as Member[]) || []);
     setKycs((k as Kyc[]) || []);
     setRoles(r || []);
+    setPackagesList((pk as PkgRow[]) || []);
     setLoading(false);
   };
 
