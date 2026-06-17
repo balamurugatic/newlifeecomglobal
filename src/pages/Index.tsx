@@ -72,7 +72,7 @@ const Index = () => {
       {isVisible("healthcare_catalog") && <HealthcareCatalog />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
-      <AssetBuilder />
+      
       <section id="opportunity">
         {isVisible("opportunity") && <Opportunity />}
       </section>
