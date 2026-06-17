@@ -9,7 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Phone, Mail, MapPin, Building2, CreditCard, Users as UsersIcon,
   Shield, FileText, Clock, Power, KeyRound, Trash2, ShieldCheck, ShieldX, Download,
-  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye, Pencil, Save,
+  MessageCircle, Send, RefreshCw, IndianRupee, Copy, Eye, Pencil, Save, Undo2,
+  TrendingUp, ShoppingCart, Network,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
 import {
