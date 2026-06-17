@@ -356,6 +356,7 @@ const AdminUsers = () => {
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
                   <SelectItem value="suspended">Suspended</SelectItem>
+                  <SelectItem value="deleted">Deleted</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={kycFilter} onValueChange={setKycFilter}>
@@ -366,6 +367,17 @@ const AdminUsers = () => {
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
                   <SelectItem value="not_submitted">Not Submitted</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={packageFilter} onValueChange={setPackageFilter}>
+                <SelectTrigger><SelectValue placeholder="Package" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Packages</SelectItem>
+                  {packagesList.filter(p => p.active).map(p => (
+                    <SelectItem key={p.id} value={String(p.amount)}>
+                      {p.name} (₹{p.amount})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <Button variant="ghost" size="sm" onClick={clearFilters}>
