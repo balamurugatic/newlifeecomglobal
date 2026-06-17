@@ -227,22 +227,51 @@ const AdminCreateUser = () => {
         <Card>
           <CardHeader><CardTitle className="text-base">Package & Credentials</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>Package *</Label>
-              <Select value={pkg} onValueChange={(v) => setPkg(v)} disabled={!packages.length}>
-                <SelectTrigger><SelectValue placeholder={packages.length ? "Select package" : "No active packages"} /></SelectTrigger>
-                <SelectContent>
-                  {packages.map((p) => (
-                    <SelectItem key={p.id} value={String(p.amount)}>
-                      {p.name} — ₹{p.amount.toLocaleString("en-IN")} ({(p.pv * 100).toLocaleString("en-IN")} BV)
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!packages.length && (
-                <p className="text-xs text-muted-foreground">
-                  No active packages found. Add packages in Admin → MLM → Packages.
-                </p>
+              {!packages.length ? (
+                <div className="rounded-lg border-2 border-dashed border-border p-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    No packages available. Please create a package from{" "}
+                    <button
+                      type="button"
+                      onClick={() => navigate("/admin/mlm/packages")}
+                      className="text-primary underline font-medium"
+                    >
+                      Package Management
+                    </button>
+                    .
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {packages.map((p) => {
+                    const selected = pkg === String(p.amount);
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setPkg(String(p.amount))}
+                        className={`text-left p-4 rounded-lg border-2 transition-all ${
+                          selected
+                            ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                            : "border-border bg-secondary/30 hover:border-primary/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-semibold text-sm">{p.name}</span>
+                          {selected && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                        </div>
+                        <div className="text-lg font-bold text-primary">
+                          ₹{p.amount.toLocaleString("en-IN")}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          PV: {p.pv.toLocaleString("en-IN")} · BV: {(p.pv * 100).toLocaleString("en-IN")}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
             <div className="space-y-1.5">
