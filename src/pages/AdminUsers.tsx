@@ -283,7 +283,7 @@ const AdminUsers = () => {
 
   const clearFilters = () => {
     setSearch(""); setStatusFilter("all"); setKycFilter("all");
-    setSponsorFilter(""); setDateFrom(""); setDateTo("");
+    setPackageFilter("all"); setSponsorFilter(""); setDateFrom(""); setDateTo("");
   };
 
   return (
