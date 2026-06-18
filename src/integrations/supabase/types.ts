@@ -3870,6 +3870,10 @@ export type Database = {
         Args: { p_sponsor_member_id: string }
         Returns: Json
       }
+      get_weekly_team_joinings: {
+        Args: { p_end: string; p_member_id: string; p_start: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
