@@ -8,7 +8,7 @@ import StatusBadge from "@/components/user/StatusBadge";
 import AffiliateLinkCard from "@/components/user/AffiliateLinkCard";
 import RepurchaseWalletCard from "@/components/user/RepurchaseWalletCard";
 
-import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle } from "lucide-react";
+import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle, TrendingUp, Crown } from "lucide-react";
 
 const UserDashboard = () => {
   const { user } = useAuth();
@@ -50,6 +50,8 @@ const UserDashboard = () => {
     { label: "Shop Products", desc: "Browse and buy", icon: Package, href: "/dashboard/shop" },
     { label: "My Orders", desc: "Track your orders", icon: ShoppingBag, href: "/dashboard/orders" },
     { label: "My Network", desc: "View your team", icon: Users, href: "/dashboard/referrals" },
+    { label: "Weekly Team Report", desc: "Left/right joinings + export", icon: TrendingUp, href: "/dashboard/weekly-team-report" },
+    { label: "Weekly Reports", desc: "Income & sales statements", icon: Crown, href: "/dashboard/reports" },
     { label: "Wallet", desc: "Earnings & withdrawals", icon: Wallet, href: "/dashboard/wallet" },
     { label: "Support", desc: "Get help", icon: HeadphonesIcon, href: "/dashboard/support" },
   ];
