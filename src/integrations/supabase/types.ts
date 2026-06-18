@@ -3870,6 +3870,14 @@ export type Database = {
         Args: { p_sponsor_member_id: string }
         Returns: Json
       }
+      get_team_business_summary: {
+        Args: { p_end: string; p_member_id: string; p_start: string }
+        Returns: Json
+      }
+      get_user_income_summary: {
+        Args: { p_end: string; p_start: string; p_user_id: string }
+        Returns: Json
+      }
       get_weekly_team_joinings: {
         Args: { p_end: string; p_member_id: string; p_start: string }
         Returns: Json
