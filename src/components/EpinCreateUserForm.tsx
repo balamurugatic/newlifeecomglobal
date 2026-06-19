@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import {
   KeyRound, Search, CheckCircle2, Copy, MessageCircle, UserPlus, ArrowLeft,
+  Loader2, XCircle, AlertCircle,
 } from "lucide-react";
 
 type Epin = {
@@ -18,10 +19,10 @@ type Epin = {
   status: string; locked: boolean;
 };
 
-type Props = {
-  /** Determines which E-PINs are visible & which back link is used. */
-  source: "service-center" | "user";
-};
+type Props = { source: "service-center" | "user" };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_RE = /^[6-9]\d{9}$/;
 
 const EpinCreateUserForm = ({ source }: Props) => {
   const { user } = useAuth();
@@ -33,79 +34,156 @@ const EpinCreateUserForm = ({ source }: Props) => {
 
   const [sponsorInput, setSponsorInput] = useState("");
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorMemberId, setSponsorMemberId] = useState<string | null>(null);
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
+  const [sponsorChecking, setSponsorChecking] = useState(false);
   const [position, setPosition] = useState<"auto" | "left" | "right">("auto");
+  const [positionAvail, setPositionAvail] = useState<{ left: boolean; right: boolean } | null>(null);
 
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
+  const [emailTaken, setEmailTaken] = useState<boolean | null>(null);
+  const [mobileTaken, setMobileTaken] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const submittingRef = useRef(false);
 
-  // Fetch available E-PINs for picker
+  // Fetch available E-PINs
   useEffect(() => {
     if (!user) return;
     (async () => {
-      if (source === "service-center") {
-        const { data: c } = await supabase.from("service_centers").select("id").eq("user_id", user.id).maybeSingle();
-        if (!c) return;
-        const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
-          .eq("assigned_to_center", c.id).eq("status", "transferred").eq("locked", false)
-          .order("created_at", { ascending: false });
-        setEpins(data || []);
-      } else {
-        const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
-          .eq("assigned_to_user", user.id).eq("locked", false).neq("status", "used")
-          .order("created_at", { ascending: false });
-        setEpins(data || []);
-      }
+      try {
+        if (source === "service-center") {
+          const { data: c } = await supabase.from("service_centers").select("id").eq("user_id", user.id).maybeSingle();
+          if (!c) return;
+          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
+            .eq("assigned_to_center", c.id).eq("status", "transferred").eq("locked", false)
+            .order("created_at", { ascending: false });
+          setEpins(data || []);
+        } else {
+          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
+            .eq("assigned_to_user", user.id).eq("locked", false).neq("status", "used")
+            .order("created_at", { ascending: false });
+          setEpins(data || []);
+        }
+      } catch (err) { console.error("[EpinCreateUser] epin load:", err); }
     })();
   }, [user, source]);
 
-  const pickEpin = (e: Epin) => {
-    setPickedEpin(e); setPinCode(e.pin_code);
-  };
+  // Debounced sponsor lookup
+  useEffect(() => {
+    const token = sponsorInput.trim().toUpperCase();
+    if (!token) { setSponsorValid(null); setSponsorName(""); setSponsorMemberId(null); setPositionAvail(null); return; }
+    setSponsorChecking(true);
+    const t = setTimeout(async () => {
+      try {
+        const { data, error } = await supabase
+          .from("mlm_members").select("id, user_id, member_code, status")
+          .eq("member_code", token).maybeSingle();
+        if (error) console.warn("[EpinCreateUser] sponsor lookup:", error.message);
+        if (!data || data.status !== "active") {
+          setSponsorValid(false); setSponsorName(""); setSponsorMemberId(null); setPositionAvail(null);
+        } else {
+          const { data: p } = await supabase.from("profiles").select("full_name").eq("user_id", data.user_id).maybeSingle();
+          setSponsorValid(true); setSponsorName(p?.full_name || "Sponsor"); setSponsorMemberId(data.id);
+          // position availability
+          const { data: kids } = await supabase.from("mlm_members").select("position").eq("placement_parent_id", data.id);
+          const positions = (kids || []).map(k => k.position);
+          setPositionAvail({ left: !positions.includes("left"), right: !positions.includes("right") });
+        }
+      } catch (err) { console.error("[EpinCreateUser] sponsor:", err); }
+      finally { setSponsorChecking(false); }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [sponsorInput]);
 
-  const lookupSponsor = async () => {
-    if (!sponsorInput.trim()) return;
-    const { data } = await supabase
-      .from("mlm_members").select("id, user_id, member_code")
-      .eq("member_code", sponsorInput.trim().toUpperCase()).maybeSingle();
-    if (!data) { setSponsorValid(false); setSponsorName(""); return; }
-    const { data: p } = await supabase.from("profiles").select("full_name").eq("user_id", data.user_id).maybeSingle();
-    setSponsorValid(true); setSponsorName(p?.full_name || "Sponsor");
-  };
+  // Debounced email uniqueness
+  useEffect(() => {
+    const v = email.trim().toLowerCase();
+    if (!v || !EMAIL_RE.test(v)) { setEmailTaken(null); return; }
+    const t = setTimeout(async () => {
+      const { data } = await supabase.from("profiles").select("user_id").ilike("full_name", "___never___").limit(1);
+      // can't query auth.users directly — use mlm_members join via profiles isn't reliable.
+      // Best-effort: check if any profile has this email is not available; rely on backend rejection.
+      // Use a known RPC if exists; otherwise leave null (no false negatives).
+      void data;
+      setEmailTaken(null);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [email]);
+
+  // Debounced mobile uniqueness via profiles table
+  useEffect(() => {
+    const v = mobile.replace(/\D/g, "");
+    if (!MOBILE_RE.test(v)) { setMobileTaken(null); return; }
+    const t = setTimeout(async () => {
+      const { data } = await supabase.from("profiles").select("user_id").eq("mobile", v).limit(1);
+      setMobileTaken(!!(data && data.length > 0));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [mobile]);
+
+  const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); };
+
+  // Real-time checks
+  const cleanMobile = mobile.replace(/\D/g, "");
+  const checks = useMemo(() => {
+    const positionOk = position === "auto"
+      ? (positionAvail ? (positionAvail.left || positionAvail.right) : true)
+      : (positionAvail ? positionAvail[position] : true);
+    return [
+      { key: "pin", label: "E-PIN selected", ok: !!pinCode.trim() },
+      { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
+      { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
+      { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
+      { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
+      { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
+      { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()), error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : undefined },
+      { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
+      { key: "terms", label: "Terms & Conditions accepted", ok: terms },
+    ];
+  }, [pinCode, sponsorValid, position, positionAvail, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
+
+  const allOk = checks.every(c => c.ok);
+  const firstError = checks.find(c => !c.ok);
 
   const submit = async () => {
-    if (!terms) { toast({ title: "Please accept the Terms & Conditions", variant: "destructive" }); return; }
-    if (!pinCode) { toast({ title: "Select an E-PIN", variant: "destructive" }); return; }
-    if (!fullName || !email || !mobile) { toast({ title: "Name, mobile and email required", variant: "destructive" }); return; }
-    if (sponsorValid !== true) { toast({ title: "Verify sponsor first", variant: "destructive" }); return; }
-
+    if (submittingRef.current) return;
+    if (!allOk) {
+      toast({ title: "Cannot create member", description: firstError?.error || `Missing: ${firstError?.label}`, variant: "destructive" });
+      return;
+    }
+    submittingRef.current = true;
     setLoading(true);
+    const payload = {
+      pin_code: pinCode.trim().toUpperCase(),
+      sponsor_id_input: sponsorInput.trim().toUpperCase(),
+      position,
+      full_name: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      mobile: cleanMobile,
+      password: password.trim() || undefined,
+      terms_accepted: true,
+    };
+    console.log("[EpinCreateUser] submitting:", { ...payload, password: payload.password ? "***" : undefined });
     try {
-      const { data, error } = await supabase.functions.invoke("epin-create-user", {
-        body: {
-          pin_code: pinCode.trim().toUpperCase(),
-          sponsor_id_input: sponsorInput.trim().toUpperCase(),
-          position,
-          full_name: fullName.trim(),
-          email: email.trim(),
-          mobile: mobile.trim(),
-          password: password.trim() || undefined,
-          terms_accepted: true,
-        },
-      });
+      const { data, error } = await supabase.functions.invoke("epin-create-user", { body: payload });
+      console.log("[EpinCreateUser] response:", { data, error });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setResult(data);
-      toast({ title: "User created!", description: `Member ID: ${data.member_code}` });
+      toast({ title: "✅ Member created!", description: `Member ID: ${data.member_code}` });
     } catch (e: any) {
-      toast({ title: "Failed", description: e.message, variant: "destructive" });
-    } finally { setLoading(false); }
+      console.error("[EpinCreateUser] submit failed:", e);
+      toast({ title: "Failed to create member", description: e?.message || "Unknown error", variant: "destructive" });
+    } finally {
+      submittingRef.current = false;
+      setLoading(false);
+    }
   };
 
   const copy = (t: string, l: string) => { navigator.clipboard.writeText(t); toast({ title: `${l} copied` }); };
@@ -139,8 +217,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
           </Button>
           <Button variant="outline" onClick={() => {
             setResult(null); setFullName(""); setEmail(""); setMobile(""); setPassword("");
-            setSponsorInput(""); setSponsorName(""); setSponsorValid(null);
-            setPickedEpin(null); setPinCode(""); setTerms(false);
+            setSponsorInput(""); setSponsorName(""); setSponsorValid(null); setSponsorMemberId(null);
+            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null);
           }}>
             <UserPlus className="w-4 h-4 mr-1" /> Create another
           </Button>
@@ -195,7 +273,9 @@ const EpinCreateUserForm = ({ source }: Props) => {
             </div>
           )}
           {epins.length === 0 && (
-            <p className="text-xs text-muted-foreground">No available E-PINs found. You can still enter one manually above.</p>
+            <p className="text-xs text-amber-600 flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5" /> No available E-PINs found. You can still enter one manually above.
+            </p>
           )}
         </CardContent>
       </Card>
@@ -206,31 +286,38 @@ const EpinCreateUserForm = ({ source }: Props) => {
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
             <Label>Sponsor ID *</Label>
-            <div className="flex gap-2">
+            <div className="relative">
               <Input value={sponsorInput}
-                onChange={e => { setSponsorInput(e.target.value); setSponsorValid(null); setSponsorName(""); }}
-                placeholder="e.g. NL123456151226" />
-              <Button variant="outline" type="button" onClick={lookupSponsor} disabled={!sponsorInput.trim()}>
-                <Search className="w-4 h-4" />
-              </Button>
+                onChange={e => setSponsorInput(e.target.value.toUpperCase())}
+                placeholder="e.g. NL123456151226" className="pr-10" />
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                {sponsorChecking ? <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                  : sponsorValid === true ? <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  : sponsorValid === false ? <XCircle className="w-4 h-4 text-destructive" />
+                  : <Search className="w-4 h-4 text-muted-foreground" />}
+              </div>
             </div>
             {sponsorValid === true && (
               <p className="text-xs text-emerald-600 font-medium">✓ {sponsorName} ({sponsorInput.toUpperCase()})</p>
             )}
-            {sponsorValid === false && <p className="text-xs text-destructive">Sponsor not found.</p>}
+            {sponsorValid === false && <p className="text-xs text-destructive">Sponsor not found or inactive.</p>}
           </div>
           <div className="space-y-1.5">
             <Label>Position</Label>
             <div className="flex gap-2">
-              {(["auto", "left", "right"] as const).map(opt => (
-                <button key={opt} type="button" onClick={() => setPosition(opt)}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition-all ${
-                    position === opt ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-secondary/50 text-muted-foreground hover:border-primary/50"
-                  }`}>
-                  {opt === "auto" ? "🤖 Auto" : opt === "left" ? "⬅ Left" : "Right ➡"}
-                </button>
-              ))}
+              {(["auto", "left", "right"] as const).map(opt => {
+                const taken = positionAvail && opt !== "auto" && !positionAvail[opt];
+                return (
+                  <button key={opt} type="button" onClick={() => setPosition(opt)}
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold border-2 transition-all ${
+                      position === opt ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-secondary/50 text-muted-foreground hover:border-primary/50"
+                    } ${taken ? "opacity-50" : ""}`}>
+                    {opt === "auto" ? "🤖 Auto" : opt === "left" ? "⬅ Left" : "Right ➡"}
+                    {taken && <span className="block text-[9px] text-destructive mt-0.5">occupied</span>}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </CardContent>
@@ -243,17 +330,39 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <div className="space-y-1.5"><Label>Full Name *</Label>
             <Input value={fullName} onChange={e => setFullName(e.target.value)} maxLength={100} /></div>
           <div className="space-y-1.5"><Label>Mobile *</Label>
-            <Input value={mobile} onChange={e => setMobile(e.target.value)} placeholder="98765 43210" maxLength={15} /></div>
+            <Input value={mobile} onChange={e => setMobile(e.target.value)} placeholder="9876543210" maxLength={15} />
+            {mobile && !MOBILE_RE.test(cleanMobile) && <p className="text-xs text-destructive">Enter a valid 10-digit Indian mobile.</p>}
+            {mobileTaken && <p className="text-xs text-destructive">Mobile already registered.</p>}
+          </div>
           <div className="space-y-1.5 sm:col-span-2"><Label>Email *</Label>
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={255} /></div>
+            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={255} />
+            {email && !EMAIL_RE.test(email.trim()) && <p className="text-xs text-destructive">Invalid email format.</p>}
+          </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Password <Badge variant="outline" className="ml-2 text-[10px]">Optional</Badge></Label>
             <Input value={password} onChange={e => setPassword(e.target.value)}
               placeholder="Leave blank for auto-generated secure password" minLength={6} />
+            {password && password.length < 6 && <p className="text-xs text-destructive">Password must be at least 6 characters.</p>}
           </div>
           <p className="sm:col-span-2 text-xs text-muted-foreground">
             KYC, bank and address details can be added later from the member's dashboard.
           </p>
+        </CardContent>
+      </Card>
+
+      {/* Real-time validation checklist */}
+      <Card>
+        <CardHeader><CardTitle className="text-base">Validation Status</CardTitle></CardHeader>
+        <CardContent className="space-y-1.5">
+          {checks.filter(c => !(c as any).hide).map(c => (
+            <div key={c.key} className="flex items-center gap-2 text-sm">
+              {c.ok
+                ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                : <XCircle className="w-4 h-4 text-muted-foreground shrink-0" />}
+              <span className={c.ok ? "text-foreground" : "text-muted-foreground"}>{c.label}</span>
+              {(c as any).error && <span className="text-xs text-destructive ml-auto">{(c as any).error}</span>}
+            </div>
+          ))}
         </CardContent>
       </Card>
 
@@ -270,11 +379,16 @@ const EpinCreateUserForm = ({ source }: Props) => {
       </Card>
 
       <div className="flex gap-3">
-        <Button variant="outline" onClick={() => navigate(backHref)} className="flex-1">Cancel</Button>
-        <Button onClick={submit} disabled={loading || !terms || sponsorValid !== true || !pinCode} className="flex-1">
-          {loading ? "Creating..." : "Create Member ID"}
+        <Button variant="outline" onClick={() => navigate(backHref)} className="flex-1" disabled={loading}>Cancel</Button>
+        <Button onClick={submit} disabled={loading} className="flex-1">
+          {loading ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating Member...</>) : "Create Member ID"}
         </Button>
       </div>
+      {!allOk && !loading && (
+        <p className="text-center text-xs text-muted-foreground -mt-3">
+          {firstError?.error || `Pending: ${firstError?.label}`}
+        </p>
+      )}
     </div>
   );
 };
