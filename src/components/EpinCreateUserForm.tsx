@@ -81,19 +81,19 @@ const EpinCreateUserForm = ({ source }: Props) => {
     setSponsorChecking(true);
     const t = setTimeout(async () => {
       try {
-        const { data, error } = await supabase
-          .from("mlm_members").select("id, user_id, member_code, status")
-          .eq("member_code", token).maybeSingle();
+        // Use security-definer RPC so RLS doesn't hide other members' rows
+        const { data: rows, error } = await supabase.rpc("lookup_sponsor", { p_token: token });
         if (error) console.warn("[EpinCreateUser] sponsor lookup:", error.message);
+        const data = Array.isArray(rows) ? rows[0] : rows;
         if (!data || data.status !== "active") {
           setSponsorValid(false); setSponsorName(""); setSponsorMemberId(null); setPositionAvail(null);
         } else {
           const { data: p } = await supabase.from("profiles").select("full_name").eq("user_id", data.user_id).maybeSingle();
           setSponsorValid(true); setSponsorName(p?.full_name || "Sponsor"); setSponsorMemberId(data.id);
-          // position availability
-          const { data: kids } = await supabase.from("mlm_members").select("position").eq("placement_parent_id", data.id);
-          const positions = (kids || []).map(k => k.position);
-          setPositionAvail({ left: !positions.includes("left"), right: !positions.includes("right") });
+          // position availability via security-definer preview RPC
+          const { data: preview } = await supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: data.id });
+          const pv: any = preview || {};
+          setPositionAvail({ left: !!pv.left_available, right: !!pv.right_available });
         }
       } catch (err) { console.error("[EpinCreateUser] sponsor:", err); }
       finally { setSponsorChecking(false); }
