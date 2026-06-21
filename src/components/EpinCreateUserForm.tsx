@@ -140,7 +140,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
       { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
-      { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()), error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : undefined },
+      { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()) && emailTaken !== true, error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : (emailTaken ? "Email already registered" : undefined) },
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
