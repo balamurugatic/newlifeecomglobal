@@ -131,6 +131,8 @@ const AdminCrmFollowups = lazy(() => import("./pages/AdminCrmFollowups"));
 const AdminSecurity2FA = lazy(() => import("./pages/AdminSecurity2FA"));
 const AdminSecurityAudit = lazy(() => import("./pages/AdminSecurityAudit"));
 const AdminSecurityIpAllowlist = lazy(() => import("./pages/AdminSecurityIpAllowlist"));
+const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPolicy"));
+const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
 const Admin2FAChallenge = lazy(() => import("./pages/Admin2FAChallenge"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
@@ -258,6 +260,8 @@ const App = () => (
             <Route path="/admin/security/2fa" element={<AdminSecurity2FA />} />
             <Route path="/admin/security/audit" element={<AdminSecurityAudit />} />
             <Route path="/admin/security/ip-allowlist" element={<AdminSecurityIpAllowlist />} />
+            <Route path="/admin/registration-policy" element={<AdminRegistrationPolicy />} />
+            <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />

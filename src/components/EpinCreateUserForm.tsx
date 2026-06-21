@@ -101,31 +101,29 @@ const EpinCreateUserForm = ({ source }: Props) => {
     return () => clearTimeout(t);
   }, [sponsorInput]);
 
-  // Debounced email uniqueness
+  // Debounced duplicate check (email + mobile) via security-definer RPC
   useEffect(() => {
-    const v = email.trim().toLowerCase();
-    if (!v || !EMAIL_RE.test(v)) { setEmailTaken(null); return; }
+    const e = email.trim().toLowerCase();
+    const m = mobile.replace(/\D/g, "");
+    const emailOk = EMAIL_RE.test(e);
+    const mobileOk = MOBILE_RE.test(m);
+    if (!emailOk && !mobileOk) { setEmailTaken(null); setMobileTaken(null); return; }
     const t = setTimeout(async () => {
-      const { data } = await supabase.from("profiles").select("user_id").ilike("full_name", "___never___").limit(1);
-      // can't query auth.users directly — use mlm_members join via profiles isn't reliable.
-      // Best-effort: check if any profile has this email is not available; rely on backend rejection.
-      // Use a known RPC if exists; otherwise leave null (no false negatives).
-      void data;
-      setEmailTaken(null);
+      try {
+        const { data } = await supabase.rpc("check_registration_duplicates", {
+          p_email: emailOk ? e : null,
+          p_mobile: mobileOk ? m : null,
+          p_pan: null,
+          p_aadhaar: null,
+        });
+        const conflicts = ((data as any)?.conflicts || []) as Array<{ field: string }>;
+        setEmailTaken(emailOk ? conflicts.some(c => c.field === "email") : null);
+        setMobileTaken(mobileOk ? conflicts.some(c => c.field === "mobile") : null);
+      } catch { /* ignore */ }
     }, 400);
     return () => clearTimeout(t);
-  }, [email]);
+  }, [email, mobile]);
 
-  // Debounced mobile uniqueness via profiles table
-  useEffect(() => {
-    const v = mobile.replace(/\D/g, "");
-    if (!MOBILE_RE.test(v)) { setMobileTaken(null); return; }
-    const t = setTimeout(async () => {
-      const { data } = await supabase.from("profiles").select("user_id").eq("mobile", v).limit(1);
-      setMobileTaken(!!(data && data.length > 0));
-    }, 400);
-    return () => clearTimeout(t);
-  }, [mobile]);
 
   const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); };
 
@@ -142,7 +140,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
       { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
-      { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()), error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : undefined },
+      { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()) && emailTaken !== true, error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : (emailTaken ? "Email already registered" : undefined) },
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
