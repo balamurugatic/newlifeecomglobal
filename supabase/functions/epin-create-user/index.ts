@@ -47,10 +47,10 @@ Deno.serve(async (req) => {
       terms_accepted,
     } = body || {};
 
-    if (!terms_accepted) return json({ error: "Terms must be accepted" }, 400);
-    if (!pin_code) return json({ error: "E-PIN is required" }, 400);
-    if (!full_name || !email || !mobile) return json({ error: "Name, mobile and email are required" }, 400);
-    if (!sponsor_id_input) return json({ error: "Sponsor ID is required" }, 400);
+    if (!terms_accepted) return fail("Terms must be accepted");
+    if (!pin_code) return fail("E-PIN is required");
+    if (!full_name || !email || !mobile) return fail("Name, mobile and email are required");
+    if (!sponsor_id_input) return fail("Sponsor ID is required");
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -60,9 +60,9 @@ Deno.serve(async (req) => {
     // Auth caller
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
-    if (!token) return json({ error: "Not authenticated" }, 401);
+    if (!token) return fail("Not authenticated");
     const { data: callerUser } = await admin.auth.getUser(token);
-    if (!callerUser?.user) return json({ error: "Unauthorized" }, 401);
+    if (!callerUser?.user) return fail("Unauthorized");
     const callerId = callerUser.user.id;
 
     // Determine caller kind: service center or regular user
@@ -81,16 +81,16 @@ Deno.serve(async (req) => {
       .select("*")
       .eq("pin_code", code)
       .maybeSingle();
-    if (!epin) return json({ error: "Invalid E-PIN" }, 404);
-    if (epin.locked) return json({ error: "E-PIN is locked" }, 400);
-    if (epin.status === "used" || epin.used_by_user) return json({ error: "E-PIN already used" }, 400);
+    if (!epin) return fail("Invalid E-PIN");
+    if (epin.locked) return fail("E-PIN is locked");
+    if (epin.status === "used" || epin.used_by_user) return fail("E-PIN already used");
 
     if (kind === "center") {
       if (epin.assigned_to_center !== center!.id)
-        return json({ error: "E-PIN is not assigned to your center" }, 403);
+        return fail("E-PIN is not assigned to your center");
     } else {
       if (epin.assigned_to_user !== callerId)
-        return json({ error: "E-PIN is not assigned to your account" }, 403);
+        return fail("E-PIN is not assigned to your account");
     }
 
     // Resolve sponsor
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
       .select("id, member_code")
       .eq("member_code", sCode)
       .maybeSingle();
-    if (!sp) return json({ error: "Sponsor not found" }, 400);
+    if (!sp) return fail("Sponsor not found");
 
     const pkg = pkgFromAmount(Number(epin.package_amount) || 0);
     const password = providedPassword || genPassword();
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
       email_confirm: true,
       user_metadata: { full_name, mobile },
     });
-    if (cuErr || !created.user) return json({ error: cuErr?.message || "Failed to create user" }, 400);
+    if (cuErr || !created.user) return fail(cuErr?.message || "Failed to create user");
     const userId = created.user.id;
 
     await admin.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
