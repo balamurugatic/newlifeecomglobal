@@ -45,9 +45,11 @@ const AdminRegistrationPolicy = () => {
   const toggle = (k: keyof Policy) => async (v: boolean) => {
     if (!policy) return;
     setSaving(true);
+    const patch: Record<string, any> = { updated_at: new Date().toISOString(), updated_by: user!.id };
+    patch[k] = v;
     const { error } = await supabase
       .from("registration_policy")
-      .update({ [k]: v, updated_at: new Date().toISOString(), updated_by: user!.id })
+      .update(patch as any)
       .eq("id", policy.id);
     setSaving(false);
     if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
