@@ -102,6 +102,33 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!sp) return fail("Sponsor not found");
 
+    // Centralized duplicate check (mobile/email/pan/aadhaar policy)
+    const { data: dupRes } = await admin.rpc("check_registration_duplicates", {
+      p_email: email,
+      p_mobile: mobile,
+      p_pan: null,
+      p_aadhaar: null,
+    });
+    if (dupRes && (dupRes as any).ok === false) {
+      const conflicts = ((dupRes as any).conflicts || []) as Array<{ field: string; message: string }>;
+      const first = conflicts[0];
+      // audit
+      const ua = req.headers.get("user-agent") || "";
+      const ip = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "";
+      await admin.from("registration_audit_logs").insert({
+        attempted_by: callerId,
+        ip_address: ip,
+        user_agent: ua,
+        duplicate_field: first?.field || "unknown",
+        attempted_email: email,
+        attempted_mobile: mobile,
+        message: first?.message,
+        metadata: { conflicts, source: kind },
+      });
+      return fail(first?.message || "Duplicate registration blocked");
+    }
+
+
     const pkg = pkgFromAmount(Number(epin.package_amount) || 0);
     const password = providedPassword || genPassword();
 
