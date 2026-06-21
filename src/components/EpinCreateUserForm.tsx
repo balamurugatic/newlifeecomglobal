@@ -173,7 +173,18 @@ const EpinCreateUserForm = ({ source }: Props) => {
     try {
       const { data, error } = await supabase.functions.invoke("epin-create-user", { body: payload });
       console.log("[EpinCreateUser] response:", { data, error });
-      if (error) throw error;
+      if (error) {
+        // FunctionsHttpError hides the response body — read it to surface the real reason
+        let detail = error.message;
+        try {
+          const res = (error as any)?.context?.response;
+          if (res && typeof res.clone === "function") {
+            const body = await res.clone().json();
+            if (body?.error) detail = body.error;
+          }
+        } catch { /* ignore */ }
+        throw new Error(detail);
+      }
       if (data?.error) throw new Error(data.error);
       setResult(data);
       toast({ title: "✅ Member created!", description: `Member ID: ${data.member_code}` });
