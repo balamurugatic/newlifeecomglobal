@@ -2718,6 +2718,84 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_audit_logs: {
+        Row: {
+          attempted_aadhaar: string | null
+          attempted_at: string
+          attempted_by: string | null
+          attempted_email: string | null
+          attempted_mobile: string | null
+          attempted_pan: string | null
+          attempted_value_masked: string | null
+          duplicate_field: string
+          id: string
+          ip_address: string | null
+          message: string | null
+          metadata: Json
+          user_agent: string | null
+        }
+        Insert: {
+          attempted_aadhaar?: string | null
+          attempted_at?: string
+          attempted_by?: string | null
+          attempted_email?: string | null
+          attempted_mobile?: string | null
+          attempted_pan?: string | null
+          attempted_value_masked?: string | null
+          duplicate_field: string
+          id?: string
+          ip_address?: string | null
+          message?: string | null
+          metadata?: Json
+          user_agent?: string | null
+        }
+        Update: {
+          attempted_aadhaar?: string | null
+          attempted_at?: string
+          attempted_by?: string | null
+          attempted_email?: string | null
+          attempted_mobile?: string | null
+          attempted_pan?: string | null
+          attempted_value_masked?: string | null
+          duplicate_field?: string
+          id?: string
+          ip_address?: string | null
+          message?: string | null
+          metadata?: Json
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      registration_policy: {
+        Row: {
+          allow_duplicate_aadhaar: boolean
+          allow_duplicate_email: boolean
+          allow_duplicate_mobile: boolean
+          allow_duplicate_pan: boolean
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          allow_duplicate_aadhaar?: boolean
+          allow_duplicate_email?: boolean
+          allow_duplicate_mobile?: boolean
+          allow_duplicate_pan?: boolean
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allow_duplicate_aadhaar?: boolean
+          allow_duplicate_email?: boolean
+          allow_duplicate_mobile?: boolean
+          allow_duplicate_pan?: boolean
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       repurchase_commission_settings: {
         Row: {
           admin_charge_percent: number
@@ -3800,6 +3878,16 @@ export type Database = {
         Args: { p_position: string; p_sponsor_member_id: string }
         Returns: boolean
       }
+      check_registration_duplicates: {
+        Args: {
+          p_aadhaar?: string
+          p_email?: string
+          p_exclude_user_id?: string
+          p_mobile?: string
+          p_pan?: string
+        }
+        Returns: Json
+      }
       credit_direct_referral: {
         Args: {
           p_basis_amount?: number
@@ -3907,6 +3995,8 @@ export type Database = {
           user_id: string
         }[]
       }
+      norm_alnum: { Args: { t: string }; Returns: string }
+      norm_mobile: { Args: { t: string }; Returns: string }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
       process_repurchase_matching: {
         Args: { p_member_id: string }
