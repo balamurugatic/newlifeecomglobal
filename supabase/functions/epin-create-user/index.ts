@@ -14,6 +14,7 @@ const corsHeaders = {
 };
 const json = (b: any, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const fail = (msg: string) => json({ error: msg }, 200);
 
 function genPassword(): string {
   const L = "ABCDEFGHJKMNPQRSTUVWXYZ";
