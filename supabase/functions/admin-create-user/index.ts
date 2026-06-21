@@ -84,7 +84,33 @@ Deno.serve(async (req) => {
       return json({ error: "Sponsor is required" }, 400);
     }
 
+    // Centralized duplicate check (mobile/email/pan/aadhaar policy)
+    const { data: dupRes } = await supabase.rpc("check_registration_duplicates", {
+      p_email: email,
+      p_mobile: mobile,
+      p_pan: null,
+      p_aadhaar: null,
+    });
+    if (dupRes && (dupRes as any).ok === false) {
+      const conflicts = ((dupRes as any).conflicts || []) as Array<{ field: string; message: string }>;
+      const first = conflicts[0];
+      const ua = req.headers.get("user-agent") || "";
+      const ip = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "";
+      await supabase.from("registration_audit_logs").insert({
+        attempted_by: callerUser.user.id,
+        ip_address: ip,
+        user_agent: ua,
+        duplicate_field: first?.field || "unknown",
+        attempted_email: email,
+        attempted_mobile: mobile,
+        message: first?.message,
+        metadata: { conflicts, source: "admin-create-user" },
+      });
+      return json({ error: first?.message || "Duplicate registration blocked" }, 409);
+    }
+
     // Create auth user (auto-confirmed)
+
     const password = providedPassword || genPassword();
     const { data: created, error: cuErr } = await supabase.auth.admin.createUser({
       email,
