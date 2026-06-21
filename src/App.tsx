@@ -260,6 +260,8 @@ const App = () => (
             <Route path="/admin/security/2fa" element={<AdminSecurity2FA />} />
             <Route path="/admin/security/audit" element={<AdminSecurityAudit />} />
             <Route path="/admin/security/ip-allowlist" element={<AdminSecurityIpAllowlist />} />
+            <Route path="/admin/registration-policy" element={<AdminRegistrationPolicy />} />
+            <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
