@@ -131,6 +131,8 @@ const AdminCrmFollowups = lazy(() => import("./pages/AdminCrmFollowups"));
 const AdminSecurity2FA = lazy(() => import("./pages/AdminSecurity2FA"));
 const AdminSecurityAudit = lazy(() => import("./pages/AdminSecurityAudit"));
 const AdminSecurityIpAllowlist = lazy(() => import("./pages/AdminSecurityIpAllowlist"));
+const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPolicy"));
+const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
 const Admin2FAChallenge = lazy(() => import("./pages/Admin2FAChallenge"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
