@@ -62,7 +62,7 @@ const AdminMlmSlabs = () => {
           <Card><CardContent className="p-6 space-y-4">
             <h2 className="font-bold">{editing.id ? "Edit" : "New"} Slab</h2>
             <div className="grid sm:grid-cols-3 gap-4">
-              <div><Label>Matching PV *</Label><Input type="number" value={editing.matching_pv} onChange={(e) => setEditing({ ...editing, matching_pv: Number(e.target.value) })} /></div>
+              <div><Label>Package PV *</Label><Input type="number" value={editing.matching_pv} onChange={(e) => setEditing({ ...editing, matching_pv: Number(e.target.value) })} /></div>
               <div><Label>Pair Income (₹) *</Label><Input type="number" value={editing.pair_income} onChange={(e) => setEditing({ ...editing, pair_income: Number(e.target.value) })} /></div>
               <div className="flex items-end gap-2"><Switch checked={editing.active} onCheckedChange={(v) => setEditing({ ...editing, active: v })} /><Label>Active</Label></div>
             </div>
