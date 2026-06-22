@@ -171,12 +171,12 @@ const UserNetwork = () => {
           </div>
         </div>
 
-        {/* Lifetime BV / pairs strip */}
+        {/* Lifetime pairs strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <SummaryCard icon={Layers} label="Total Left BV" value={inr(totalLeftBV)} accent="text-emerald-600" />
-          <SummaryCard icon={Layers} label="Total Right BV" value={inr(totalRightBV)} accent="text-amber-600" />
-          <SummaryCard icon={TrendingUp} label="Total Pairs (lifetime)" value={String(myMember?.total_pairs || 0)} accent="text-foreground" />
-          <SummaryCard icon={IndianRupee} label="Lifetime Income" value={inr(lifetimeIncome)} accent="text-primary" />
+          <SummaryCard icon={Layers} label="Left Members" value={String(leftCount)} accent="text-emerald-600" />
+          <SummaryCard icon={Layers} label="Right Members" value={String(rightCount)} accent="text-amber-600" />
+          <SummaryCard icon={TrendingUp} label="Matched Pairs" value={String((myMember as any)?.total_matched_pairs || 0)} accent="text-primary" />
+          <SummaryCard icon={IndianRupee} label="Total Pair Commission" value={inr((myMember as any)?.total_pair_commission || 0)} accent="text-primary" />
         </div>
 
         {/* Left vs Right team breakdown */}
