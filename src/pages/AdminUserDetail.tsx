@@ -423,11 +423,12 @@ const AdminUserDetail = () => {
           <Section title="Business Details" icon={TrendingUp}>
             <Row label="Current Rank" value={m?.rank || "Starter"} />
             <Row label="Personal PV" value={m?.join_package ? `Package: ${m.join_package}` : "—"} />
-            <Row label="Left PV (Total)" value={(Number(m?.total_left_bv || 0) + Number(m?.carry_forward_left_bv || 0)).toLocaleString("en-IN")} />
-            <Row label="Right PV (Total)" value={(Number(m?.total_right_bv || 0) + Number(m?.carry_forward_right_bv || 0)).toLocaleString("en-IN")} />
+            <Row label="Left Members" value={Number((m as any)?.left_active_count || 0)} />
+            <Row label="Right Members" value={Number((m as any)?.right_active_count || 0)} />
             <Row label="Left Team Count" value={data.leftCount} />
             <Row label="Right Team Count" value={data.rightCount} />
-            <Row label="Total Pairs" value={m?.total_pairs || 0} />
+            <Row label="Total Pairs" value={Number((m as any)?.total_matched_pairs || 0)} />
+            <Row label="Total Commission" value={`₹${Number((m as any)?.total_pair_commission || 0).toLocaleString("en-IN")}`} />
             <Row label="Active Status" value={m?.status} />
           </Section>
 
