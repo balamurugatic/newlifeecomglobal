@@ -25,10 +25,11 @@ export type TreeMember = {
   sponsor_id: string | null;
   placement_parent_id: string | null;
   position: string | null;
-  total_left_bv: number;
-  total_right_bv: number;
-  carry_forward_left_bv: number;
-  carry_forward_right_bv: number;
+  // Deprecated BV fields (no longer rendered)
+  total_left_bv?: number;
+  total_right_bv?: number;
+  carry_forward_left_bv?: number;
+  carry_forward_right_bv?: number;
   rank: string;
   status: string;
   join_package: string | null;
@@ -36,6 +37,17 @@ export type TreeMember = {
   daily_income: number;
   total_pairs: number;
   today_pairs: number;
+  // v2 member-count pair matching
+  left_active_count?: number;
+  right_active_count?: number;
+  cf_left_count?: number;
+  cf_right_count?: number;
+  total_matched_pairs?: number;
+  today_matched_pairs?: number;
+  today_pair_commission?: number;
+  total_pair_commission?: number;
+  paid_commission?: number;
+  pending_commission?: number;
 };
 
 export type TreeProfile = { full_name: string; mobile: string | null };
