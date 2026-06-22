@@ -147,9 +147,8 @@ const AdminMLMTree = () => {
     setCreating(false);
   };
 
-  const totalPairs = members.reduce((s, m) => s + (m.total_pairs || 0), 0);
-  const totalLeftBV = members.reduce((s, m) => s + Number(m.total_left_bv) + Number(m.carry_forward_left_bv), 0);
-  const totalRightBV = members.reduce((s, m) => s + Number(m.total_right_bv) + Number(m.carry_forward_right_bv), 0);
+  const totalPairs = members.reduce((s, m) => s + ((m as any).total_matched_pairs || 0), 0);
+  const totalCommission = members.reduce((s, m) => s + Number((m as any).total_pair_commission || 0), 0);
   const root = members.find(x => !x.placement_parent_id);
 
   return (
@@ -177,13 +176,12 @@ const AdminMLMTree = () => {
         </div>
 
         {/* Top Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             { label: "Total Members", value: members.length },
             { label: "Active", value: members.filter(m => m.status === "active").length },
             { label: "Total Pairs", value: totalPairs },
-            { label: "Total Left BV", value: `₹${totalLeftBV}` },
-            { label: "Total Right BV", value: `₹${totalRightBV}` },
+            { label: "Total Commission", value: `₹${totalCommission.toLocaleString("en-IN")}` },
           ].map(s => (
             <Card key={s.label}>
               <CardContent className="p-3 text-center">

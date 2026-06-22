@@ -25,10 +25,11 @@ export type TreeMember = {
   sponsor_id: string | null;
   placement_parent_id: string | null;
   position: string | null;
-  total_left_bv: number;
-  total_right_bv: number;
-  carry_forward_left_bv: number;
-  carry_forward_right_bv: number;
+  // Deprecated BV fields (no longer rendered)
+  total_left_bv?: number;
+  total_right_bv?: number;
+  carry_forward_left_bv?: number;
+  carry_forward_right_bv?: number;
   rank: string;
   status: string;
   join_package: string | null;
@@ -36,6 +37,17 @@ export type TreeMember = {
   daily_income: number;
   total_pairs: number;
   today_pairs: number;
+  // v2 member-count pair matching
+  left_active_count?: number;
+  right_active_count?: number;
+  cf_left_count?: number;
+  cf_right_count?: number;
+  total_matched_pairs?: number;
+  today_matched_pairs?: number;
+  today_pair_commission?: number;
+  total_pair_commission?: number;
+  paid_commission?: number;
+  pending_commission?: number;
 };
 
 export type TreeProfile = { full_name: string; mobile: string | null };
@@ -364,8 +376,10 @@ const BinaryTreeView = ({
             }
 
             const profile = profiles[node.user_id];
-            const totalLeftBV = Number(node.total_left_bv) + Number(node.carry_forward_left_bv);
-            const totalRightBV = Number(node.total_right_bv) + Number(node.carry_forward_right_bv);
+            const leftCount  = Number(node.left_active_count ?? 0);
+            const rightCount = Number(node.right_active_count ?? 0);
+            const matched    = Number(node.total_matched_pairs ?? 0);
+            const pv         = node.join_package; // displayed as PV label
             const isHighlighted = highlightedId === node.id;
 
             return (
@@ -404,14 +418,18 @@ const BinaryTreeView = ({
                       {node.status}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 mt-auto">
+                  <div className="grid grid-cols-3 gap-1 mt-auto">
                     <div className="text-center bg-background/50 rounded px-1 py-0.5">
-                      <p className="text-[8px] text-muted-foreground leading-none">L BV</p>
-                      <p className="text-[10px] font-bold text-foreground leading-tight">₹{totalLeftBV}</p>
+                      <p className="text-[8px] text-muted-foreground leading-none">L</p>
+                      <p className="text-[10px] font-bold text-foreground leading-tight">{leftCount}</p>
+                    </div>
+                    <div className="text-center bg-primary/10 rounded px-1 py-0.5">
+                      <p className="text-[8px] text-muted-foreground leading-none">Pair</p>
+                      <p className="text-[10px] font-bold text-primary leading-tight">{matched}</p>
                     </div>
                     <div className="text-center bg-background/50 rounded px-1 py-0.5">
-                      <p className="text-[8px] text-muted-foreground leading-none">R BV</p>
-                      <p className="text-[10px] font-bold text-foreground leading-tight">₹{totalRightBV}</p>
+                      <p className="text-[8px] text-muted-foreground leading-none">R</p>
+                      <p className="text-[10px] font-bold text-foreground leading-tight">{rightCount}</p>
                     </div>
                   </div>
                 </button>
@@ -441,12 +459,18 @@ const BinaryTreeView = ({
                 ({selected?.member_code || "—"})
               </span>
             </DialogTitle>
-            <DialogDescription>Member details and business volume</DialogDescription>
+            <DialogDescription>Member details and pair-matching status</DialogDescription>
           </DialogHeader>
           {selected && (() => {
             const sponsor = selected.sponsor_id ? byId.get(selected.sponsor_id) : null;
-            const totalLeftBV = Number(selected.total_left_bv) + Number(selected.carry_forward_left_bv);
-            const totalRightBV = Number(selected.total_right_bv) + Number(selected.carry_forward_right_bv);
+            const leftCount  = Number(selected.left_active_count ?? 0);
+            const rightCount = Number(selected.right_active_count ?? 0);
+            const matched    = Number(selected.total_matched_pairs ?? 0);
+            const cfL        = Number(selected.cf_left_count ?? 0);
+            const cfR        = Number(selected.cf_right_count ?? 0);
+            const todayPair  = Number(selected.today_matched_pairs ?? 0);
+            const todayComm  = Number(selected.today_pair_commission ?? 0);
+            const totalComm  = Number(selected.total_pair_commission ?? 0);
             const wallet = walletBalances[selected.user_id] ?? 0;
             return (
               <div className="space-y-3">
@@ -454,34 +478,48 @@ const BinaryTreeView = ({
                   <Stat icon={NetworkIcon} label="Sponsor ID" value={sponsor?.member_code || "—"} />
                   <Stat icon={MapPin} label="Position" value={(selected.position || "ROOT").toUpperCase()} />
                   <Stat icon={Calendar} label="Join Date" value={new Date(selected.created_at).toLocaleDateString()} />
-                  <Stat icon={PackageIcon} label="Package" value={selected.join_package ? `₹${selected.join_package}` : "—"} />
+                  <Stat icon={PackageIcon} label="Package PV" value={selected.join_package || "—"} />
                   <Stat icon={Wallet} label="Wallet Balance" value={`₹${wallet}`} />
                   <Stat icon={ShieldCheck} label="Rank" value={selected.rank} />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <div className="p-3 rounded-lg border-l-4 border-l-green-500 bg-muted/30">
-                    <p className="text-[10px] text-muted-foreground">Left BV (Active + CF)</p>
-                    <p className="text-lg font-bold text-foreground">₹{totalLeftBV}</p>
+                    <p className="text-[10px] text-muted-foreground">Left Members</p>
+                    <p className="text-lg font-bold">{leftCount}</p>
+                  </div>
+                  <div className="p-3 rounded-lg border-l-4 border-l-primary bg-muted/30">
+                    <p className="text-[10px] text-muted-foreground">Matched Pairs</p>
+                    <p className="text-lg font-bold text-primary">{matched}</p>
                   </div>
                   <div className="p-3 rounded-lg border-l-4 border-l-blue-500 bg-muted/30">
-                    <p className="text-[10px] text-muted-foreground">Right BV (Active + CF)</p>
-                    <p className="text-lg font-bold text-foreground">₹{totalRightBV}</p>
+                    <p className="text-[10px] text-muted-foreground">Right Members</p>
+                    <p className="text-lg font-bold">{rightCount}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-4 gap-2 text-center">
                   <div className="p-2 bg-muted/30 rounded-lg">
-                    <p className="text-[10px] text-muted-foreground">Total Pairs</p>
-                    <p className="text-base font-bold">{selected.total_pairs}</p>
+                    <p className="text-[10px] text-muted-foreground">Carry L</p>
+                    <p className="text-base font-bold">{cfL}</p>
                   </div>
                   <div className="p-2 bg-muted/30 rounded-lg">
-                    <p className="text-[10px] text-muted-foreground">Today's Pairs</p>
-                    <p className="text-base font-bold">{selected.today_pairs}</p>
+                    <p className="text-[10px] text-muted-foreground">Carry R</p>
+                    <p className="text-base font-bold">{cfR}</p>
                   </div>
                   <div className="p-2 bg-muted/30 rounded-lg">
-                    <p className="text-[10px] text-muted-foreground">Today Income</p>
-                    <p className="text-base font-bold text-primary">₹{selected.daily_income}</p>
+                    <p className="text-[10px] text-muted-foreground">Today Pair</p>
+                    <p className="text-base font-bold">{todayPair}</p>
+                  </div>
+                  <div className="p-2 bg-muted/30 rounded-lg">
+                    <p className="text-[10px] text-muted-foreground">Today ₹</p>
+                    <p className="text-base font-bold text-primary">₹{todayComm}</p>
                   </div>
                 </div>
+                <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 flex items-center justify-between">
+                  <span className="text-sm font-semibold">Total Pair Commission</span>
+                  <span className="text-lg font-bold text-primary">₹{totalComm}</span>
+                </div>
+
+
 
                 {isAdmin && (
                   <div className="flex gap-2 pt-2 border-t border-border">
