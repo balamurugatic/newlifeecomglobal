@@ -261,14 +261,14 @@ const UserWallet = () => {
 
                 <div className="grid grid-cols-3 gap-3 pt-2 border-t border-border">
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase">Left BV</p>
-                    <p className="text-sm font-semibold">{leftBV.toLocaleString("en-IN")}</p>
-                    <p className="text-[10px] text-muted-foreground">CF: {Number(member.carry_forward_left_bv || 0)}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Left Members</p>
+                    <p className="text-sm font-semibold">{leftCount}</p>
+                    <p className="text-[10px] text-muted-foreground">CF: {Number((member as any).cf_left_count || 0)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase">Right BV</p>
-                    <p className="text-sm font-semibold">{rightBV.toLocaleString("en-IN")}</p>
-                    <p className="text-[10px] text-muted-foreground">CF: {Number(member.carry_forward_right_bv || 0)}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Right Members</p>
+                    <p className="text-sm font-semibold">{rightCount}</p>
+                    <p className="text-[10px] text-muted-foreground">CF: {Number((member as any).cf_right_count || 0)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground uppercase">Pending Pairs</p>
