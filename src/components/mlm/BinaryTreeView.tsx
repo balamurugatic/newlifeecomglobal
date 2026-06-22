@@ -376,8 +376,10 @@ const BinaryTreeView = ({
             }
 
             const profile = profiles[node.user_id];
-            const totalLeftBV = Number(node.total_left_bv) + Number(node.carry_forward_left_bv);
-            const totalRightBV = Number(node.total_right_bv) + Number(node.carry_forward_right_bv);
+            const leftCount  = Number(node.left_active_count ?? 0);
+            const rightCount = Number(node.right_active_count ?? 0);
+            const matched    = Number(node.total_matched_pairs ?? 0);
+            const pv         = node.join_package; // displayed as PV label
             const isHighlighted = highlightedId === node.id;
 
             return (
@@ -416,14 +418,18 @@ const BinaryTreeView = ({
                       {node.status}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 mt-auto">
+                  <div className="grid grid-cols-3 gap-1 mt-auto">
                     <div className="text-center bg-background/50 rounded px-1 py-0.5">
-                      <p className="text-[8px] text-muted-foreground leading-none">L BV</p>
-                      <p className="text-[10px] font-bold text-foreground leading-tight">₹{totalLeftBV}</p>
+                      <p className="text-[8px] text-muted-foreground leading-none">L</p>
+                      <p className="text-[10px] font-bold text-foreground leading-tight">{leftCount}</p>
+                    </div>
+                    <div className="text-center bg-primary/10 rounded px-1 py-0.5">
+                      <p className="text-[8px] text-muted-foreground leading-none">Pair</p>
+                      <p className="text-[10px] font-bold text-primary leading-tight">{matched}</p>
                     </div>
                     <div className="text-center bg-background/50 rounded px-1 py-0.5">
-                      <p className="text-[8px] text-muted-foreground leading-none">R BV</p>
-                      <p className="text-[10px] font-bold text-foreground leading-tight">₹{totalRightBV}</p>
+                      <p className="text-[8px] text-muted-foreground leading-none">R</p>
+                      <p className="text-[10px] font-bold text-foreground leading-tight">{rightCount}</p>
                     </div>
                   </div>
                 </button>
