@@ -56,7 +56,7 @@ const AdminMlmSlabs = () => {
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground">Define dynamic PV→commission slabs. The engine reads the largest slab whose Matching PV ≤ pair PV.</p>
+        <p className="text-sm text-muted-foreground">Each slab maps a member's <strong>Package PV</strong> to the commission paid per matched pair. The engine looks up the slab for the new member's package PV (30, 50, 70, 100) and credits that amount per new pair.</p>
 
         {editing && (
           <Card><CardContent className="p-6 space-y-4">
