@@ -518,8 +518,8 @@ const BinaryTreeView = ({
                   <span className="text-sm font-semibold">Total Pair Commission</span>
                   <span className="text-lg font-bold text-primary">₹{totalComm}</span>
                 </div>
-                  </div>
-                </div>
+
+
 
                 {isAdmin && (
                   <div className="flex gap-2 pt-2 border-t border-border">
