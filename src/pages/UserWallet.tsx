@@ -195,9 +195,9 @@ const UserWallet = () => {
           const weekIncome = isThisWeek ? Number(member.weekly_income || 0) : 0;
           const dailyRemaining = Math.max(dailyCap - todayIncome, 0);
           const weeklyRemaining = Math.max(weeklyCap - weekIncome, 0);
-          const leftBV = Number(member.total_left_bv || 0) + Number(member.carry_forward_left_bv || 0);
-          const rightBV = Number(member.total_right_bv || 0) + Number(member.carry_forward_right_bv || 0);
-          const possiblePairs = Math.floor(Math.min(leftBV, rightBV) / 5000);
+          const leftCount  = Number((member as any).left_active_count || 0);
+          const rightCount = Number((member as any).right_active_count || 0);
+          const possiblePairs = Math.min(leftCount, rightCount) - Number((member as any).total_matched_pairs || 0);
           const eligible = kycStatus === "approved" && bankStatus === "approved" && member.status === "active";
           const dailyPct = Math.min(100, Math.round((todayIncome / Math.max(dailyCap,1)) * 100));
           const weeklyPct = Math.min(100, Math.round((weekIncome / Math.max(weeklyCap,1)) * 100));
