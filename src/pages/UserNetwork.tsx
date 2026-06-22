@@ -116,8 +116,8 @@ const UserNetwork = () => {
     })();
   }, [user, myMember, period]);
 
-  const totalLeftBV = myMember ? Number(myMember.total_left_bv) + Number(myMember.carry_forward_left_bv) : 0;
-  const totalRightBV = myMember ? Number(myMember.total_right_bv) + Number(myMember.carry_forward_right_bv) : 0;
+  const leftCount  = myMember ? Number((myMember as any).left_active_count ?? 0) : 0;
+  const rightCount = myMember ? Number((myMember as any).right_active_count ?? 0) : 0;
 
   const referralLink = `${window.location.origin}/login?tab=signup&ref=${myMember?.member_code || ""}`;
   const copyLink = () => {
