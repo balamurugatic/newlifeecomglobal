@@ -1,99 +1,129 @@
+# Multi-Role Independent Login Sessions
 
-# Binary Matching v2 — Member-Count Pair Engine
+## Problem
 
-Switches the entire MLM pair-matching system from BV (purchase value) accumulation to **active-member counting** on each leg, with commission driven by the matched member's **package PV**.
+Today the whole app uses one Supabase client (`src/integrations/supabase/client.ts`) with one localStorage key. Supabase Auth allows only **one active session per client**, so signing in as Admin in tab A wipes the User/Service Center session in tab B — they share the same token in `localStorage`.
 
-## 1. Database migration
+To let Admin + User + Service Center stay signed in **at the same time in the same browser**, each role needs its own Supabase client instance with its own storage key.
 
-### Schema changes on `mlm_members`
-Add (keep old columns for safety, mark as deprecated, don't read them):
-- `left_active_count int default 0`
-- `right_active_count int default 0`
-- `cf_left_count int default 0`  — carry forward left members
-- `cf_right_count int default 0` — carry forward right members
-- `total_matched_pairs int default 0`
-- `today_matched_pairs int default 0`
-- `today_pair_commission numeric default 0`
-- `total_pair_commission numeric default 0`
-- `paid_commission numeric default 0`
-- `pending_commission numeric default 0`
-- `last_pair_date date`
+## Solution Overview
 
-### Slabs table reseed (`mlm_pair_matching_slabs`)
-Wipe and insert: `(30,300), (50,500), (70,700), (100,1000)` — column `matching_pv` now means "package PV", `pair_income` is commission per matched pair at that PV.
+Introduce **three Supabase clients**, one per role, each persisting to a different storage key:
 
-### Packages reconfigured (`mlm_packages`)
-Update existing packages so `pv` ∈ {30, 50, 70, 100}. Anything else is deactivated. New code uses `mlm_members.join_package` → look up package → `pv`.
+| Role            | Client export      | Storage key                      |
+| --------------- | ------------------ | -------------------------------- |
+| User / Member   | `supabaseUser`     | `user_auth_token`                |
+| Admin           | `supabaseAdmin`    | `admin_auth_token`               |
+| Service Center  | `supabaseCenter`   | `service_center_auth_token`      |
 
-### New RPC: `process_pair_matching_v2(p_member_id uuid)`
-For each ancestor walking up from a newly activated member:
-1. Count **active** descendants on left subtree and right subtree (recursive CTE).
-2. `available_left = left_count + cf_left_count`, same for right.
-3. `pairs = min(available_left, available_right)`.
-4. If `pairs > 0`:
-   - Look up matched member's package PV → slab → commission per pair.
-   - Use the **new member's** package PV (the one triggering the match) to price each new pair, summed across pairs created since last run.
-   - Apply daily/weekly/monthly cap from `mlm_commission_settings` (kept).
-   - Update `cf_left_count`, `cf_right_count` to leftovers.
-   - Increment `today_matched_pairs`, `total_matched_pairs`, `today_pair_commission`, `total_pair_commission`, `pending_commission`.
-   - Insert into `mlm_matching_income_logs` (reuse table, `matching_pv` = package PV, `pairs_matched` = pairs this run).
-   - Credit `wallets` and insert `mlm_income` row with `status='pending'`.
+The existing `supabase` export keeps pointing at the User client so public pages, shop, CRM, training, etc. keep working unchanged. Admin pages and Service Center pages switch to their own clients.
 
-### New RPC: `rebuild_all_pair_matching()`
-Admin-only. Wipes:
-- `mlm_matching_income_logs`
-- `mlm_income` where `type='binary_matching'`
-- reverses wallet balances by reading those `mlm_income` rows first
-Then resets counts on `mlm_members` and walks the tree bottom-up replaying matches with the new engine.
+Each role gets its own React context + provider that wraps only the routes for that role. Logging out of one calls `signOut()` on that role's client only — the other two stay intact.
 
-### New trigger on `mlm_members`
-On INSERT or UPDATE-of-status to `active`: call `process_pair_matching_v2` for every ancestor up the tree.
+## Technical Changes
 
-## 2. Edge function updates
-- `epin-create-user` and `admin-create-user`: replace the existing `process_binary_matching` call chain with `process_pair_matching_v2`.
+### 1. `src/integrations/supabase/client.ts` (extended, not rewritten)
 
-## 3. Frontend
+Add two extra typed clients alongside the existing one. The auto-generated `supabase` export stays as-is (User session) so we do not break the contract Lovable expects:
 
-### `src/components/mlm/BinaryTreeView.tsx` (genealogy card)
-Remove all BV display (`total_left_bv`, `total_right_bv`). Each card shows:
-- User ID (member_code), Name, Package PV, Left Count, Right Count, Matched Pair, Carry Left, Carry Right, Today's Commission, Total Commission.
+```ts
+const make = (storageKey: string) =>
+  createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { storage: localStorage, storageKey, persistSession: true, autoRefreshToken: true },
+  });
 
-### `src/pages/AdminMlmCommission.tsx` → new "Binary Commission Dashboard"
-Columns: User ID, Name, Left Members, Right Members, Matched Pairs, Carry Left, Carry Right, Today's Pair, Today's Commission, Total Pair, Total Commission, Paid Commission, Pending Commission.
-Filters: date range, search by member_code/name. Export Excel/PDF (reuse `exportUtils`).
+export const supabase        = make("user_auth_token");        // default / member
+export const supabaseUser    = supabase;
+export const supabaseAdmin   = make("admin_auth_token");
+export const supabaseCenter  = make("service_center_auth_token");
+```
 
-### New page `src/pages/AdminPairReports.tsx`
-Daily / Weekly / Monthly tabs aggregating `mlm_matching_income_logs`. PDF + Excel export.
+(Note: the file header says auto-generated, but we only extend it; the existing `supabase` export stays as the default User client. If regeneration ever overwrites it we re-apply the patch.)
 
-### `src/pages/AdminMlmSlabs.tsx`
-Update label: "Package PV" instead of "Matching PV". Hint text revised.
+### 2. Three Auth contexts
 
-### User wallet (`src/pages/UserWallet.tsx`)
-Show transaction status badges: Pending / Approved / Paid. No code path change needed beyond label.
+- `src/contexts/AuthContext.tsx` — already exists, keep it pointing at `supabaseUser`. Used by member pages, shop, training, CRM, billing.
+- `src/contexts/AdminAuthContext.tsx` — new. Mirrors `AuthContext` but bound to `supabaseAdmin`, exposes `useAdminAuth()`, including `isAdmin` via `has_role` RPC on the admin client.
+- `src/contexts/ServiceCenterAuthContext.tsx` — new. Bound to `supabaseCenter`, exposes `useCenterAuth()`.
 
-## 4. Admin tools
-Add "Rebuild Pair History" button in `AdminMlmCommission.tsx` that calls `rebuild_all_pair_matching()` after confirmation.
+Each context calls `onAuthStateChange` + `getSession` on its own client only, so a sign-in/sign-out on one client never fires listeners on another.
 
-## 5. Files touched
-**New**
-- `supabase/migrations/<ts>_binary_matching_v2.sql`
-- `src/pages/AdminPairReports.tsx`
+### 3. Route wrapping in `src/App.tsx`
 
-**Edited**
-- `src/components/mlm/BinaryTreeView.tsx`
-- `src/pages/AdminMlmCommission.tsx`
-- `src/pages/AdminMlmSlabs.tsx`
-- `src/App.tsx` (route for AdminPairReports)
-- `supabase/functions/epin-create-user/index.ts`
-- `supabase/functions/admin-create-user/index.ts`
+Wrap subtrees with their own provider:
 
-## 6. Verification
-- Migration runs; slabs table has 4 rows; packages reseeded.
-- Call `rebuild_all_pair_matching()` and confirm root admin shows correct pair count for existing L+R members.
-- Create a new test member via E-PIN flow → check `mlm_matching_income_logs` row + wallet credit.
-- Admin dashboard reflects counts and pending commission.
+```tsx
+<AuthProvider>                              {/* user, default */}
+  <Routes>
+    {/* public + member routes */}
 
-## Notes / trade-offs
-- Old BV columns remain in DB unused (safer than dropping; can be removed later).
-- "Pending → Approved → Paid" flow: new credits inserted as `pending`; existing payout/approval system marks them `paid` when withdrawn — no separate approval queue added unless you want one.
-- Daily/weekly caps kept from existing `mlm_commission_settings`; tell me if you want them removed.
+    <Route path="/admin/*" element={
+      <AdminAuthProvider><AdminRoutes /></AdminAuthProvider>
+    }/>
+
+    <Route path="/service-center/*" element={
+      <ServiceCenterAuthProvider><CenterRoutes /></ServiceCenterAuthProvider>
+    }/>
+  </Routes>
+</AuthProvider>
+```
+
+`AdminAuthProvider` and `ServiceCenterAuthProvider` are nested **inside** the existing `AuthProvider`, so member context still works on shared components (TopBar, etc.) — but admin/center pages read from their own context via `useAdminAuth` / `useCenterAuth`.
+
+### 4. Components that need to switch clients
+
+- `src/pages/AdminLogin.tsx`, `Admin2FAChallenge.tsx`, `AdminLayout.tsx`, all `src/pages/Admin*.tsx` calls that use `supabase.auth.*` or read the current admin user → switch to `supabaseAdmin` / `useAdminAuth`.
+- `src/pages/ServiceCenterLogin.tsx`, `ServiceCenterLayout.tsx`, all `ServiceCenter*.tsx` → switch to `supabaseCenter` / `useCenterAuth`.
+- Admin Edge Function invocations (`supabase.functions.invoke(...)`) must use `supabaseAdmin` so the JWT sent to the function is the admin's token; same for center → `supabaseCenter`.
+- Database queries for admin tooling (RLS-checked) use `supabaseAdmin` so RLS sees the admin's `auth.uid()`.
+
+Member-facing files (Navbar, Dashboard, UserWallet, Shop, Cart, CRM, Billing, Training, etc.) keep using the existing `supabase` import — no change.
+
+### 5. Auth guards
+
+- `AdminLayout.tsx` — reads `useAdminAuth()`. Redirects to `/admin/login` when no admin session, runs `has_role('admin')` on `supabaseAdmin`, redirects to `/admin/2fa` if 2FA pending.
+- `ServiceCenterLayout.tsx` — reads `useCenterAuth()`. Redirects to `/service-center/login` and verifies `service_centers` row on `supabaseCenter`.
+- Member routes (e.g. `UserDashboardLayout`) keep using `useAuth()` (member client).
+
+Because each guard reads its own context, signing out elsewhere can never bounce a different role.
+
+### 6. Logout isolation
+
+- Member `signOut` → `supabaseUser.auth.signOut()` only.
+- Admin `signOut` → `supabaseAdmin.auth.signOut()` only + clears `admin_2fa_passed_at`.
+- Center `signOut` → `supabaseCenter.auth.signOut()` only.
+
+No cross-client calls.
+
+### 7. Edge function compatibility
+
+No backend change. Each edge function still validates the bearer JWT from the Authorization header. Because each role's client sends its own token, the same admin/center functions keep working — they just receive whichever role's JWT was issued by the matching client.
+
+## Files Touched
+
+**Edit:**
+- `src/integrations/supabase/client.ts` (add 2 clients + named exports; keep default `supabase` export)
+- `src/contexts/AuthContext.tsx` (explicitly bind to `supabaseUser` for clarity, otherwise unchanged)
+- `src/App.tsx` (wrap admin & service-center route subtrees)
+- `src/pages/AdminLogin.tsx`, `Admin2FAChallenge.tsx`, `src/components/admin/AdminLayout.tsx` (use admin client/context)
+- `src/pages/ServiceCenterLogin.tsx`, `src/components/ServiceCenterLayout.tsx` (use center client/context)
+
+**Create:**
+- `src/contexts/AdminAuthContext.tsx`
+- `src/contexts/ServiceCenterAuthContext.tsx`
+
+**Not touched:** every member-facing page, every Admin\*.tsx data page that already uses the generic `supabase` import will continue to work, BUT calls that depend on the *current admin user identity* (RLS-restricted writes done from the admin UI) need to use `supabaseAdmin`. We'll sweep `src/pages/Admin*.tsx` and `src/pages/ServiceCenter*.tsx` in one pass and switch the auth-sensitive imports — read-only queries that work under existing RLS for any authenticated user can stay on `supabase`.
+
+## Verification
+
+1. Open Admin Login in tab A, sign in → `localStorage.admin_auth_token` present.
+2. Open User Login in tab B, sign in → `localStorage.user_auth_token` present. Refresh tab A: still admin.
+3. Open Service Center Login in tab C, sign in → `localStorage.service_center_auth_token` present. Refresh tabs A and B: both still signed in.
+4. Logout from any one tab → only that tab's role token is cleared; the other two roles stay signed in across refreshes.
+5. All four combinations (Admin+User, Admin+Center, User+Center, all three) verified via tabs.
+
+## Trade-offs
+
+- Three Supabase clients triple the realtime/auth overhead in a single tab — negligible for this app.
+- A user who is *both* an admin and a member must sign in twice (once on each portal). That's the only way to have truly independent sessions in one browser.
+- The auto-generated header comment on `client.ts` says "do not edit"; we extend it because there's no other way to get a second storage key. If regeneration overwrites it, re-apply the patch (documented inline).
