@@ -76,14 +76,40 @@ const AuthPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await signIn(loginEmail, loginPassword);
-    setLoading(false);
-    if (error) {
-      toast({ title: "Login failed", description: error.message, variant: "destructive" });
-    } else {
-      navigate("/dashboard");
+    const identifier = loginEmail.trim();
+    if (!identifier || !loginPassword) {
+      setLoading(false);
+      toast({ title: "Login failed", description: "Enter your User ID or Email and password", variant: "destructive" });
+      return;
+    }
+    try {
+      let emailToUse = identifier;
+      const looksLikeEmail = identifier.includes("@");
+      if (!looksLikeEmail) {
+        const { data: resolved, error: resErr } = await supabase.rpc("resolve_login_identifier", { p_identifier: identifier });
+        if (resErr || !resolved) {
+          setLoading(false);
+          toast({ title: "Login failed", description: "User ID not found. Check your User ID or use your Email.", variant: "destructive" });
+          return;
+        }
+        emailToUse = resolved as string;
+      }
+      const { error } = await signIn(emailToUse, loginPassword);
+      setLoading(false);
+      if (error) {
+        const msg = looksLikeEmail
+          ? "Invalid Email or password. Please try again."
+          : "Invalid password for this User ID. Please try again.";
+        toast({ title: "Login failed", description: msg, variant: "destructive" });
+      } else {
+        navigate("/dashboard");
+      }
+    } catch (err: any) {
+      setLoading(false);
+      toast({ title: "Login failed", description: err?.message || "Unexpected error", variant: "destructive" });
     }
   };
+
 
   const handleSignup = async () => {
     setLoading(true);
@@ -235,10 +261,10 @@ const AuthPage = () => {
             {tab === "login" ? (
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="login-email" className="text-sm font-medium">Email</Label>
+                  <Label htmlFor="login-email" className="text-sm font-medium">User ID / Email ID</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input id="login-email" type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="you@example.com" className="pl-10" />
+                    <Input id="login-email" type="text" autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required placeholder="Enter User ID or Email ID" className="pl-10" />
                   </div>
                 </div>
                 <div className="space-y-2">
