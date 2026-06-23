@@ -4067,6 +4067,10 @@ export type Database = {
         Returns: Json
       }
       rebuild_all_pair_matching: { Args: never; Returns: Json }
+      resolve_login_identifier: {
+        Args: { p_identifier: string }
+        Returns: string
+      }
       transfer_affiliate_to_main: { Args: { p_amount: number }; Returns: Json }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
     }
