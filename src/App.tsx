@@ -158,12 +158,12 @@ const RouteFallback = () => (
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AuthProvider>
-        <CartProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <CartProvider>
         <Toaster />
         <Sonner />
         <SignInQuotePopup />
-        <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
