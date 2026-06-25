@@ -38,11 +38,7 @@ type BankInfo = {
 };
 
 const AdminBinaryDashboard = () => {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [rebuilding, setRebuilding] = useState(false);
-  const [q, setQ] = useState("");
-  const { toast } = useToast();
+
 
   const [rows, setRows] = useState<Row[]>([]);
   const [banks, setBanks] = useState<Record<string, BankInfo>>({});
