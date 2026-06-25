@@ -53,14 +53,14 @@ const AdminReports = () => {
     user: { name: userLabel, id: userId === "all" ? "GLOBAL" : userId.slice(0, 8) },
     summary: [
       { label: "Direct Referral", value: fmtINR(totals.directIncome) },
-      { label: "Team / MLM", value: fmtINR(totals.teamIncome) },
+      { label: "Team Development", value: fmtINR(totals.teamIncome) },
       { label: "Total", value: fmtINR(totals.directIncome + totals.teamIncome) },
     ],
     sections: [
       { title: "Direct Referral", head: ["Date", "User ID", "Event", "Pkg", "Amount"],
         rows: data.direct.filter(d => d.direction === "credit").map(d => [
           new Date(d.created_at).toLocaleDateString(), d.user_id.slice(0, 8), d.event_type, d.package_type || "-", fmtINR(Number(d.amount))]) },
-      { title: "Team / MLM Income", head: ["Date", "User ID", "Type", "Description", "Amount"],
+      { title: "Team Development Income", head: ["Date", "User ID", "Type", "Description", "Amount"],
         rows: data.income.map(i => [new Date(i.created_at).toLocaleDateString(), i.user_id.slice(0, 8), i.type, i.description || "-", fmtINR(Number(i.amount))]) },
     ],
     fileBaseName: `NewLife-Admin-Income-${from}_${to}`,

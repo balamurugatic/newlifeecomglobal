@@ -251,7 +251,7 @@ const UserWallet = () => {
                   <div className="p-3 rounded-lg bg-muted/40">
                     <p className="text-[10px] text-muted-foreground uppercase">₹ per Pair</p>
                     <p className="text-lg font-bold">₹{matchIncome}</p>
-                    <p className="text-[10px] text-muted-foreground">5000 BV : 5000 BV</p>
+                    <p className="text-[10px] text-muted-foreground">30 PV Package Qualification</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/40">
                     <p className="text-[10px] text-muted-foreground uppercase">Total Pairs</p>
