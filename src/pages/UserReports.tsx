@@ -147,6 +147,18 @@ const UserReports = () => {
             <div><Label>To</Label><Input type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
             <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(0); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>This Week</Button>
             <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(-1); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>Last Week</Button>
+            <div className="ml-auto text-xs text-muted-foreground">Period: <strong className="text-foreground">{periodLabel}</strong></div>
+          </CardContent>
+        </Card>
+
+        {/* Member Details */}
+        <Card>
+          <CardContent className="p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div><p className="text-xs text-muted-foreground">Member Name</p><p className="font-semibold">{memberDetails.name}</p></div>
+            <div><p className="text-xs text-muted-foreground">Member ID</p><p className="font-semibold">{memberDetails.id || "—"}</p></div>
+            <div><p className="text-xs text-muted-foreground">Mobile</p><p className="font-semibold">{memberDetails.mobile || "—"}</p></div>
+            <div><p className="text-xs text-muted-foreground">Email</p><p className="font-semibold break-all">{memberDetails.email || "—"}</p></div>
+            <div className="sm:col-span-2 lg:col-span-2"><p className="text-xs text-muted-foreground">Address</p><p className="font-semibold">{memberDetails.address || "—"}</p></div>
           </CardContent>
         </Card>
 
@@ -156,7 +168,8 @@ const UserReports = () => {
               <h2 className="font-display font-bold text-lg">Income Report</h2>
               <div className="text-sm space-y-1">
                 <p>Direct Referral: <strong>{fmtINR(totals.directIncome)}</strong></p>
-                <p>Team / MLM: <strong>{fmtINR(totals.teamIncome)}</strong></p>
+                <p>Pair Matching Income: <strong>{fmtINR(totals.pairIncome)}</strong></p>
+                <p>Team Development Income: <strong>{fmtINR(totals.teamIncome)}</strong></p>
                 <p>Total: <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
               </div>
               <div className="flex gap-2">
