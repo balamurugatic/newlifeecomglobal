@@ -104,6 +104,29 @@ const UserDashboard = () => {
 
         <AffiliateLinkCard />
 
+        {/* Referral Bonus Summary */}
+        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+          <CardContent className="p-5 grid sm:grid-cols-3 gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Referral Bonus</p>
+                <p className="font-display font-bold text-foreground text-lg">₹{referralBonus.total.toLocaleString("en-IN")}</p>
+              </div>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Referrals Rewarded</p>
+              <p className="font-bold text-foreground mt-1">{referralBonus.count}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Qualification</p>
+              <p className="font-bold text-foreground mt-1">30 PV Package</p>
+            </div>
+          </CardContent>
+        </Card>
+
         <RepurchaseWalletCard />
 
         {/* KYC/Bank alerts */}
