@@ -28,18 +28,37 @@ type Row = {
   pending_commission: number;
 };
 
+type BankInfo = {
+  account_holder_name?: string;
+  bank_name?: string;
+  account_number?: string;
+  ifsc_code?: string;
+  upi_id?: string;
+  status?: string;
+};
+
 const AdminBinaryDashboard = () => {
+
+
   const [rows, setRows] = useState<Row[]>([]);
+  const [banks, setBanks] = useState<Record<string, BankInfo>>({});
   const [loading, setLoading] = useState(true);
   const [rebuilding, setRebuilding] = useState(false);
   const [q, setQ] = useState("");
+  const [showBank, setShowBank] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("admin_binary_dashboard" as any);
+    const [{ data, error }, { data: bankRows }] = await Promise.all([
+      supabase.rpc("admin_binary_dashboard" as any),
+      supabase.from("user_bank_details").select("user_id,account_holder_name,bank_name,account_number,ifsc_code,upi_id,status"),
+    ]);
     if (error) toast({ title: error.message, variant: "destructive" });
     setRows((data as Row[]) || []);
+    const map: Record<string, BankInfo> = {};
+    (bankRows || []).forEach((b: any) => { map[b.user_id] = b; });
+    setBanks(map);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
@@ -59,22 +78,26 @@ const AdminBinaryDashboard = () => {
     r.full_name?.toLowerCase().includes(q.toLowerCase())
   );
 
-  const exportRows = filtered.map(r => ({
-    "User ID": r.member_code,
-    Name: r.full_name,
-    "Pkg PV": r.package_pv,
-    "Left Members": r.left_members,
-    "Right Members": r.right_members,
-    "Matched Pairs": r.matched_pairs,
-    "Carry L": r.cf_left,
-    "Carry R": r.cf_right,
-    "Today Pair": r.today_pairs,
-    "Today ₹": r.today_commission,
-    "Total Pair": r.total_pairs,
-    "Total ₹": r.total_commission,
-    "Paid ₹": r.paid_commission,
-    "Pending ₹": r.pending_commission,
-  }));
+  const exportRows = filtered.map(r => {
+    const b = banks[r.user_id] || {};
+    return {
+      "User ID": r.member_code,
+      Name: r.full_name,
+      "Pkg PV": r.package_pv,
+      "Left": r.left_members,
+      "Right": r.right_members,
+      "Matched Pairs": r.matched_pairs,
+      "Total ₹": r.total_commission,
+      "Paid ₹": r.paid_commission,
+      "Pending ₹": r.pending_commission,
+      "A/C Holder": b.account_holder_name || "—",
+      "Bank": b.bank_name || "—",
+      "A/C Number": b.account_number || "—",
+      "IFSC": b.ifsc_code || "—",
+      "UPI": b.upi_id || "—",
+      "KYC Bank": b.status || "—",
+    };
+  });
 
   return (
     <AdminLayout>
@@ -88,11 +111,14 @@ const AdminBinaryDashboard = () => {
             <Button variant="outline" size="sm" onClick={() => exportToExcel(exportRows, "binary_commission")}>
               <FileSpreadsheet className="w-4 h-4 mr-1" /> Excel
             </Button>
+            <Button variant={showBank ? "default" : "outline"} size="sm" onClick={() => setShowBank(s => !s)}>
+              {showBank ? "Hide Bank" : "Show Bank"}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => exportToPDF(
-              "Binary Commission Dashboard",
+              "Binary Commission + Bank Details",
               Object.keys(exportRows[0] || { "User ID": "" }),
               exportRows.map(r => Object.values(r) as any),
-              "binary_commission",
+              "binary_commission_bank",
             )}><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
             <Button onClick={rebuild} disabled={rebuilding} variant="destructive" size="sm">
               {rebuilding ? "Rebuilding…" : "Rebuild Pair History"}
@@ -118,37 +144,46 @@ const AdminBinaryDashboard = () => {
                   <th className="text-right p-2">Left</th>
                   <th className="text-right p-2">Right</th>
                   <th className="text-right p-2">Pairs</th>
-                  <th className="text-right p-2">CF L</th>
-                  <th className="text-right p-2">CF R</th>
-                  <th className="text-right p-2">Today Pair</th>
                   <th className="text-right p-2">Today ₹</th>
-                  <th className="text-right p-2">Total Pair</th>
                   <th className="text-right p-2">Total ₹</th>
-                  <th className="text-right p-2">Paid ₹</th>
                   <th className="text-right p-2">Pending ₹</th>
+                  {showBank && <>
+                    <th className="text-left p-2">A/C Holder</th>
+                    <th className="text-left p-2">Bank</th>
+                    <th className="text-left p-2">A/C No.</th>
+                    <th className="text-left p-2">IFSC</th>
+                    <th className="text-left p-2">UPI</th>
+                    <th className="text-left p-2">KYC</th>
+                  </>}
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(r => (
-                  <tr key={r.member_id} className="border-t border-border hover:bg-muted/20">
-                    <td className="p-2 font-mono text-xs">{r.member_code}</td>
-                    <td className="p-2">{r.full_name}</td>
-                    <td className="p-2 text-right">{r.package_pv}</td>
-                    <td className="p-2 text-right">{r.left_members}</td>
-                    <td className="p-2 text-right">{r.right_members}</td>
-                    <td className="p-2 text-right font-bold text-primary">{r.matched_pairs}</td>
-                    <td className="p-2 text-right text-muted-foreground">{r.cf_left}</td>
-                    <td className="p-2 text-right text-muted-foreground">{r.cf_right}</td>
-                    <td className="p-2 text-right">{r.today_pairs}</td>
-                    <td className="p-2 text-right">₹{r.today_commission}</td>
-                    <td className="p-2 text-right">{r.total_pairs}</td>
-                    <td className="p-2 text-right font-bold">₹{r.total_commission}</td>
-                    <td className="p-2 text-right text-green-600">₹{r.paid_commission}</td>
-                    <td className="p-2 text-right text-amber-600">₹{r.pending_commission}</td>
-                  </tr>
-                ))}
+                {filtered.map(r => {
+                  const b = banks[r.user_id] || {};
+                  return (
+                    <tr key={r.member_id} className="border-t border-border hover:bg-muted/20">
+                      <td className="p-2 font-mono text-xs">{r.member_code}</td>
+                      <td className="p-2">{r.full_name}</td>
+                      <td className="p-2 text-right">{r.package_pv}</td>
+                      <td className="p-2 text-right">{r.left_members}</td>
+                      <td className="p-2 text-right">{r.right_members}</td>
+                      <td className="p-2 text-right font-bold text-primary">{r.matched_pairs}</td>
+                      <td className="p-2 text-right">₹{r.today_commission}</td>
+                      <td className="p-2 text-right font-bold">₹{r.total_commission}</td>
+                      <td className="p-2 text-right text-amber-600">₹{r.pending_commission}</td>
+                      {showBank && <>
+                        <td className="p-2 text-xs">{b.account_holder_name || "—"}</td>
+                        <td className="p-2 text-xs">{b.bank_name || "—"}</td>
+                        <td className="p-2 text-xs font-mono">{b.account_number || "—"}</td>
+                        <td className="p-2 text-xs font-mono">{b.ifsc_code || "—"}</td>
+                        <td className="p-2 text-xs">{b.upi_id || "—"}</td>
+                        <td className="p-2 text-xs">{b.status || "—"}</td>
+                      </>}
+                    </tr>
+                  );
+                })}
                 {!filtered.length && (
-                  <tr><td colSpan={14} className="text-center py-8 text-muted-foreground">No data</td></tr>
+                  <tr><td colSpan={showBank ? 15 : 9} className="text-center py-8 text-muted-foreground">No data</td></tr>
                 )}
               </tbody>
             </table>

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
-  UserPlus, Search, ArrowLeft, CheckCircle2, Copy, MessageCircle, ExternalLink,
+  UserPlus, Search, ArrowLeft, CheckCircle2, Copy, MessageCircle, ExternalLink, Eye, EyeOff, AlertTriangle,
 } from "lucide-react";
 
 const AdminCreateUser = () => {
@@ -45,6 +45,8 @@ const AdminCreateUser = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [customPassword, setCustomPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [sendEmail, setSendEmail] = useState(true);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{
@@ -70,9 +72,15 @@ const AdminCreateUser = () => {
     setSponsorLoading(false);
   };
 
+  const passwordsMatch = !customPassword || customPassword === confirmPassword;
+
   const submit = async () => {
     if (!fullName.trim() || !email.trim() || sponsorValid !== true) {
       toast({ title: "Missing details", description: "Name, email and a valid sponsor are required.", variant: "destructive" });
+      return;
+    }
+    if (customPassword && customPassword !== confirmPassword) {
+      toast({ title: "Passwords don't match", description: "Please re-enter the same password in both fields.", variant: "destructive" });
       return;
     }
     setLoading(true);
@@ -276,12 +284,45 @@ const AdminCreateUser = () => {
             </div>
             <div className="space-y-1.5">
               <Label>Password <Badge variant="outline" className="ml-2 text-[10px]">Optional</Badge></Label>
-              <Input
-                value={customPassword}
-                onChange={e => setCustomPassword(e.target.value)}
-                placeholder="Leave blank to auto-generate a secure password"
-                minLength={6}
-              />
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  value={customPassword}
+                  onChange={e => setCustomPassword(e.target.value)}
+                  placeholder="Leave blank to auto-generate a secure password"
+                  minLength={6}
+                  className="pr-10"
+                />
+                <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Toggle password visibility">
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Confirm Password</Label>
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter the password"
+                  className={`pr-10 ${customPassword && !passwordsMatch ? "border-destructive focus-visible:ring-destructive" : customPassword && passwordsMatch ? "border-green-500" : ""}`}
+                  disabled={!customPassword}
+                />
+                {customPassword && confirmPassword && (
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                    {passwordsMatch
+                      ? <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      : <AlertTriangle className="w-4 h-4 text-destructive" />}
+                  </div>
+                )}
+              </div>
+              {customPassword && confirmPassword && !passwordsMatch && (
+                <p className="text-xs text-destructive flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> Passwords do not match</p>
+              )}
+              {customPassword && confirmPassword && passwordsMatch && (
+                <p className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Passwords match</p>
+              )}
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={sendEmail} onChange={e => setSendEmail(e.target.checked)} />
@@ -294,7 +335,7 @@ const AdminCreateUser = () => {
           <Button variant="outline" onClick={() => navigate("/admin/users")} className="flex-1">
             Cancel
           </Button>
-          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg} className="flex-1">
+          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg || !passwordsMatch} className="flex-1">
             {loading ? "Creating..." : "Create & Run Automation"}
           </Button>
         </div>
