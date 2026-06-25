@@ -16,7 +16,7 @@ const UserReports = () => {
   const def = getWeekRange(0);
   const [from, setFrom] = useState(fmtDate(def.start));
   const [to, setTo] = useState(fmtDate(def.end));
-  const [profile, setProfile] = useState<{ full_name: string; email?: string; member_code?: string } | null>(null);
+  const [profile, setProfile] = useState<{ full_name: string; email?: string; member_code?: string; mobile?: string; address?: string } | null>(null);
   const [income, setIncome] = useState<any[]>([]);
   const [direct, setDirect] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
@@ -28,13 +28,13 @@ const UserReports = () => {
     const fromIso = new Date(from).toISOString();
     const toIso = new Date(to + "T23:59:59").toISOString();
     const [{ data: p }, { data: m }, { data: inc }, { data: dir }, { data: ord }] = await Promise.all([
-      supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("full_name,mobile,address").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_members").select("member_code").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("direct_wallet_transactions").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("invoices").select("*, customers(name)").eq("created_by", user.id).gte("invoice_date", from).lte("invoice_date", to).order("invoice_date", { ascending: false }),
     ]);
-    setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code });
+    setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address });
     setIncome(inc || []);
     setDirect(dir || []);
     setOrders(ord || []);
@@ -43,22 +43,36 @@ const UserReports = () => {
 
   useEffect(() => { load(); }, [user, from, to]);
 
+  const isPairMatching = (t: string) => /match|pair/i.test(t || "");
+
   const totals = useMemo(() => {
     const directIncome = direct.filter(d => d.direction === "credit").reduce((s, d) => s + Number(d.amount), 0);
-    const teamIncome = income.reduce((s, i) => s + Number(i.amount), 0);
+    const pairIncome = income.filter(i => isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
+    const teamIncome = income.filter(i => !isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
     const salesAmt = orders.reduce((s, o) => s + Number(o.total), 0);
-    return { directIncome, teamIncome, total: directIncome + teamIncome, salesAmt, salesCount: orders.length };
+    return { directIncome, teamIncome, pairIncome, total: directIncome + teamIncome + pairIncome, salesAmt, salesCount: orders.length };
   }, [income, direct, orders]);
+
+  const fmtPeriod = (d: string) => { const x = new Date(d); return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
+  const periodLabel = `${fmtPeriod(from)} to ${fmtPeriod(to)}`;
+
+  const memberDetails = {
+    name: profile?.full_name || "Member",
+    id: profile?.member_code,
+    email: profile?.email,
+    mobile: profile?.mobile,
+    address: profile?.address,
+  };
 
   const buildIncomeReport = (): RoyalReportInput => ({
     title: "Weekly Income Report",
-    subtitle: `${from} → ${to}`,
-    user: { name: profile?.full_name || "Member", id: profile?.member_code, email: profile?.email },
+    subtitle: `Period: ${periodLabel}`,
+    user: memberDetails,
     summary: [
       { label: "Direct Referral", value: fmtINR(totals.directIncome) },
-      { label: "Team / MLM", value: fmtINR(totals.teamIncome) },
+      { label: "Pair Matching", value: fmtINR(totals.pairIncome) },
+      { label: "Team Development", value: fmtINR(totals.teamIncome) },
       { label: "Total Earned", value: fmtINR(totals.total) },
-      { label: "Transactions", value: String(income.length + direct.length) },
     ],
     sections: [
       {
@@ -69,9 +83,16 @@ const UserReports = () => {
         ]),
       },
       {
-        title: "Team / MLM Income",
+        title: "Pair Matching Income",
         head: ["Date", "Type", "Description", "Status", "Amount"],
-        rows: income.map(i => [
+        rows: income.filter(i => isPairMatching(i.type)).map(i => [
+          new Date(i.created_at).toLocaleDateString(), i.type, i.description || "-", i.status, fmtINR(Number(i.amount)),
+        ]),
+      },
+      {
+        title: "Team Development Income",
+        head: ["Date", "Type", "Description", "Status", "Amount"],
+        rows: income.filter(i => !isPairMatching(i.type)).map(i => [
           new Date(i.created_at).toLocaleDateString(), i.type, i.description || "-", i.status, fmtINR(Number(i.amount)),
         ]),
       },
