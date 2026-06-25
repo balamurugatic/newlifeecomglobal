@@ -28,6 +28,15 @@ type Row = {
   pending_commission: number;
 };
 
+type BankInfo = {
+  account_holder_name?: string;
+  bank_name?: string;
+  account_number?: string;
+  ifsc_code?: string;
+  upi_id?: string;
+  status?: string;
+};
+
 const AdminBinaryDashboard = () => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,11 +44,25 @@ const AdminBinaryDashboard = () => {
   const [q, setQ] = useState("");
   const { toast } = useToast();
 
+  const [rows, setRows] = useState<Row[]>([]);
+  const [banks, setBanks] = useState<Record<string, BankInfo>>({});
+  const [loading, setLoading] = useState(true);
+  const [rebuilding, setRebuilding] = useState(false);
+  const [q, setQ] = useState("");
+  const [showBank, setShowBank] = useState(false);
+  const { toast } = useToast();
+
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase.rpc("admin_binary_dashboard" as any);
+    const [{ data, error }, { data: bankRows }] = await Promise.all([
+      supabase.rpc("admin_binary_dashboard" as any),
+      supabase.from("user_bank_details").select("user_id,account_holder_name,bank_name,account_number,ifsc_code,upi_id,status"),
+    ]);
     if (error) toast({ title: error.message, variant: "destructive" });
     setRows((data as Row[]) || []);
+    const map: Record<string, BankInfo> = {};
+    (bankRows || []).forEach((b: any) => { map[b.user_id] = b; });
+    setBanks(map);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
