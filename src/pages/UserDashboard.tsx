@@ -17,6 +17,7 @@ const UserDashboard = () => {
   const [sponsorCode, setSponsorCode] = useState<string>("");
   const [kycStatus, setKycStatus] = useState<string>("not_submitted");
   const [bankStatus, setBankStatus] = useState<string>("not_submitted");
+  const [referralBonus, setReferralBonus] = useState<{ total: number; count: number }>({ total: 0, count: 0 });
 
   useEffect(() => {
     if (!user) return;
@@ -35,6 +36,13 @@ const UserDashboard = () => {
         const { data: sp } = await supabase.from("mlm_members").select("member_code").eq("id", m.sponsor_id).maybeSingle();
         setSponsorCode(sp?.member_code || "");
       }
+      const { data: rb } = await supabase
+        .from("direct_wallet_transactions")
+        .select("amount,direction,event_type")
+        .eq("user_id", user.id)
+        .eq("direction", "credit");
+      const list = (rb || []).filter((r: any) => /referral|direct/i.test(r.event_type || ""));
+      setReferralBonus({ total: list.reduce((s: number, r: any) => s + Number(r.amount), 0), count: list.length });
     })();
   }, [user]);
 
