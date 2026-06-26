@@ -36,6 +36,7 @@ const navItems = [
   { label: "Reports Center", icon: Crown, href: "/admin/reports" },
   { label: "PV / BV History", icon: Crown, href: "/admin/pv-history" },
   { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },
+  { label: "SC Wallets / Withdrawals", icon: Wallet, href: "/admin/service-center-wallets" },
   { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
   { label: "E-PIN Transfer", icon: Send, href: "/admin/epins/transfer" },
   { label: "E-PIN Logs", icon: History, href: "/admin/epins/logs" },

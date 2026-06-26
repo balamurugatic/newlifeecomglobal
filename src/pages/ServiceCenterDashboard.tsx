@@ -5,12 +5,15 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { KeyRound, Package, History } from "lucide-react";
+import { KeyRound, Package, History, Wallet } from "lucide-react";
+
+const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 const ServiceCenterDashboard = () => {
   const { user } = useAuth();
   const [centerId, setCenterId] = useState<string | null>(null);
   const [stats, setStats] = useState({ total: 0, available: 0, used: 0, locked: 0 });
+  const [wallet, setWallet] = useState<any>(null);
   const [recentTransfers, setRecentTransfers] = useState<any[]>([]);
 
   useEffect(() => {
@@ -34,9 +37,13 @@ const ServiceCenterDashboard = () => {
       const { data: transfers } = await supabase.from("epin_transfers").select("*")
         .eq("to_center_id", centerId).order("created_at", { ascending: false }).limit(10);
       setRecentTransfers(transfers || []);
+      const { data: w } = await supabase.from("service_center_wallets").select("*").eq("center_id", centerId).maybeSingle();
+      setWallet(w);
     };
     fetchStats();
   }, [centerId]);
+
+  const available = (wallet?.balance || 0) - (wallet?.locked_amount || 0);
 
   return (
     <ServiceCenterLayout>
@@ -44,6 +51,29 @@ const ServiceCenterDashboard = () => {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Overview of your E-PIN balance and activity</p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <Card className="border-primary/30">
+            <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground flex items-center gap-1"><Wallet className="w-4 h-4" /> Wallet Balance</CardTitle></CardHeader>
+            <CardContent><p className="text-2xl font-bold text-primary">{fmt(wallet?.balance || 0)}</p></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Available</CardTitle></CardHeader>
+            <CardContent><p className="text-2xl font-bold">{fmt(available)}</p></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Total Earned</CardTitle></CardHeader>
+            <CardContent><p className="text-2xl font-bold">{fmt(wallet?.total_earned || 0)}</p></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Withdrawn</CardTitle></CardHeader>
+            <CardContent><p className="text-2xl font-bold">{fmt(wallet?.total_withdrawn || 0)}</p></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">E-PINs Used</CardTitle></CardHeader>
+            <CardContent><p className="text-2xl font-bold">{wallet?.total_epins_used || 0}</p></CardContent>
+          </Card>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

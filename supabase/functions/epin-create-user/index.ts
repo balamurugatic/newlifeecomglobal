@@ -164,6 +164,20 @@ Deno.serve(async (req) => {
       .update({ status: "used", used_by_user: userId, used_at: new Date().toISOString() })
       .eq("id", epin.id);
 
+    // Credit commission to service center wallet (only when used by a center)
+    if (kind === "center") {
+      const { data: mcRow } = await admin
+        .from("mlm_members").select("member_code").eq("user_id", userId).maybeSingle();
+      await admin.rpc("credit_service_center_commission", {
+        p_center_id: center!.id,
+        p_epin_id: epin.id,
+        p_user_id: userId,
+        p_user_name: full_name,
+        p_member_code: mcRow?.member_code || null,
+        p_package: pkg,
+      });
+    }
+
     await admin.from("epin_transaction_log").insert({
       epin_id: epin.id,
       action: "used",
