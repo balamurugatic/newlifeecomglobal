@@ -5,12 +5,15 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { KeyRound, Package, History } from "lucide-react";
+import { KeyRound, Package, History, Wallet } from "lucide-react";
+
+const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 const ServiceCenterDashboard = () => {
   const { user } = useAuth();
   const [centerId, setCenterId] = useState<string | null>(null);
   const [stats, setStats] = useState({ total: 0, available: 0, used: 0, locked: 0 });
+  const [wallet, setWallet] = useState<any>(null);
   const [recentTransfers, setRecentTransfers] = useState<any[]>([]);
 
   useEffect(() => {
