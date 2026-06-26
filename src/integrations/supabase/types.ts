@@ -3030,6 +3030,228 @@ export type Database = {
         }
         Relationships: []
       }
+      service_center_bank_details: {
+        Row: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          center_id: string
+          created_at: string
+          id: string
+          ifsc_code: string
+          updated_at: string
+          upi_id: string | null
+        }
+        Insert: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          center_id: string
+          created_at?: string
+          id?: string
+          ifsc_code: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          account_holder?: string
+          account_number?: string
+          bank_name?: string
+          center_id?: string
+          created_at?: string
+          id?: string
+          ifsc_code?: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_center_bank_details_center_id_fkey"
+            columns: ["center_id"]
+            isOneToOne: true
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_center_settings: {
+        Row: {
+          commission_per_epin: number
+          created_at: string
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          commission_per_epin?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          commission_per_epin?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      service_center_wallet_transactions: {
+        Row: {
+          amount: number
+          center_id: string
+          created_at: string
+          description: string | null
+          direction: string
+          epin_id: string | null
+          id: string
+          related_member_code: string | null
+          related_package: string | null
+          related_user_id: string | null
+          related_user_name: string | null
+          source: string
+          withdrawal_request_id: string | null
+        }
+        Insert: {
+          amount: number
+          center_id: string
+          created_at?: string
+          description?: string | null
+          direction: string
+          epin_id?: string | null
+          id?: string
+          related_member_code?: string | null
+          related_package?: string | null
+          related_user_id?: string | null
+          related_user_name?: string | null
+          source: string
+          withdrawal_request_id?: string | null
+        }
+        Update: {
+          amount?: number
+          center_id?: string
+          created_at?: string
+          description?: string | null
+          direction?: string
+          epin_id?: string | null
+          id?: string
+          related_member_code?: string | null
+          related_package?: string | null
+          related_user_id?: string | null
+          related_user_name?: string | null
+          source?: string
+          withdrawal_request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_center_wallet_transactions_center_id_fkey"
+            columns: ["center_id"]
+            isOneToOne: false
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_center_wallet_transactions_epin_id_fkey"
+            columns: ["epin_id"]
+            isOneToOne: false
+            referencedRelation: "epins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_center_wallets: {
+        Row: {
+          balance: number
+          center_id: string
+          created_at: string
+          id: string
+          locked_amount: number
+          total_earned: number
+          total_epins_used: number
+          total_withdrawn: number
+          updated_at: string
+        }
+        Insert: {
+          balance?: number
+          center_id: string
+          created_at?: string
+          id?: string
+          locked_amount?: number
+          total_earned?: number
+          total_epins_used?: number
+          total_withdrawn?: number
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          center_id?: string
+          created_at?: string
+          id?: string
+          locked_amount?: number
+          total_earned?: number
+          total_epins_used?: number
+          total_withdrawn?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_center_wallets_center_id_fkey"
+            columns: ["center_id"]
+            isOneToOne: true
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_center_withdrawal_requests: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          bank_snapshot: Json | null
+          center_id: string
+          created_at: string
+          id: string
+          processed_at: string | null
+          processed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          bank_snapshot?: Json | null
+          center_id: string
+          created_at?: string
+          id?: string
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          bank_snapshot?: Json | null
+          center_id?: string
+          created_at?: string
+          id?: string
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_center_withdrawal_requests_center_id_fkey"
+            columns: ["center_id"]
+            isOneToOne: false
+            referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_centers: {
         Row: {
           address: string | null
@@ -3959,10 +4181,25 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: Json
       }
+      credit_service_center_commission: {
+        Args: {
+          p_center_id: string
+          p_epin_id: string
+          p_member_code: string
+          p_package: string
+          p_user_id: string
+          p_user_name: string
+        }
+        Returns: Json
+      }
       current_week_tag: { Args: never; Returns: string }
       ensure_affiliate_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
+      ensure_service_center_wallet: {
+        Args: { p_center_id: string }
+        Returns: string
+      }
       fire_pair_matching_for_new_member: {
         Args: { p_member_id: string }
         Returns: Json
@@ -4066,7 +4303,15 @@ export type Database = {
         Args: { p_member_id: string }
         Returns: Json
       }
+      process_service_center_withdrawal: {
+        Args: { p_action: string; p_notes?: string; p_request_id: string }
+        Returns: Json
+      }
       rebuild_all_pair_matching: { Args: never; Returns: Json }
+      request_service_center_withdrawal: {
+        Args: { p_amount: number }
+        Returns: Json
+      }
       resolve_login_identifier: {
         Args: { p_identifier: string }
         Returns: string
