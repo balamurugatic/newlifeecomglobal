@@ -37,9 +37,13 @@ const ServiceCenterDashboard = () => {
       const { data: transfers } = await supabase.from("epin_transfers").select("*")
         .eq("to_center_id", centerId).order("created_at", { ascending: false }).limit(10);
       setRecentTransfers(transfers || []);
+      const { data: w } = await supabase.from("service_center_wallets").select("*").eq("center_id", centerId).maybeSingle();
+      setWallet(w);
     };
     fetchStats();
   }, [centerId]);
+
+  const available = (wallet?.balance || 0) - (wallet?.locked_amount || 0);
 
   return (
     <ServiceCenterLayout>
