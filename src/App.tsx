@@ -277,6 +277,10 @@ const App = () => (
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
             <Route path="/service-center/create-user" element={<ServiceCenterCreateUser />} />
             <Route path="/service-center/history" element={<ServiceCenterHistory />} />
+            <Route path="/service-center/wallet" element={<ServiceCenterWallet />} />
+            <Route path="/service-center/bank" element={<ServiceCenterBank />} />
+            <Route path="/service-center/withdrawals" element={<ServiceCenterWithdrawals />} />
+            <Route path="/admin/service-center-wallets" element={<AdminServiceCenterWallets />} />
             <Route path="/dashboard/create-member" element={<UserCreateMember />} />
             {/* Training */}
             <Route path="/training" element={<TrainingHome />} />
