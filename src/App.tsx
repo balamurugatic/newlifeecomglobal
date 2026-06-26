@@ -75,6 +75,10 @@ const ServiceCenterDashboard = lazy(() => import("./pages/ServiceCenterDashboard
 const ServiceCenterEpins = lazy(() => import("./pages/ServiceCenterEpins"));
 const ServiceCenterHistory = lazy(() => import("./pages/ServiceCenterHistory"));
 const ServiceCenterCreateUser = lazy(() => import("./pages/ServiceCenterCreateUser"));
+const ServiceCenterWallet = lazy(() => import("./pages/ServiceCenterWallet"));
+const ServiceCenterBank = lazy(() => import("./pages/ServiceCenterBank"));
+const ServiceCenterWithdrawals = lazy(() => import("./pages/ServiceCenterWithdrawals"));
+const AdminServiceCenterWallets = lazy(() => import("./pages/AdminServiceCenterWallets"));
 const UserCreateMember = lazy(() => import("./pages/UserCreateMember"));
 const LeadLanding = lazy(() => import("./pages/LeadLanding"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
