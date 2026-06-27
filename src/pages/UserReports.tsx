@@ -6,8 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { generateRoyalPDF, generateExcel, getWeekRange, fmtINR, RoyalReportInput } from "@/lib/royalReport";
-import { FileDown, FileSpreadsheet, Crown } from "lucide-react";
+import { generateRoyalPDF, generateExcel, getWeekRange, getMonthRange, fmtINR, RoyalReportInput } from "@/lib/royalReport";
+import { FileDown, FileSpreadsheet, Crown, CalendarDays } from "lucide-react";
 
 const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
