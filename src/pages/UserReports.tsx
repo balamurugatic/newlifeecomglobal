@@ -141,7 +141,7 @@ const UserReports = () => {
           rows: top.map(([k, v]) => [k, fmtINR(v)]),
         },
       ],
-      fileBaseName: `NewLife-Sales-${from}_${to}`,
+      fileBaseName: `NewLife-${mode === "monthly" ? "Monthly" : "Weekly"}-Sales-${from}_${to}`,
     };
   };
 
