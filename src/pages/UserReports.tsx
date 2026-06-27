@@ -149,16 +149,35 @@ const UserReports = () => {
     <UserDashboardLayout>
       <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
         <h1 className="font-display text-2xl font-bold flex items-center gap-2">
-          <Crown className="w-6 h-6 text-primary" /> Weekly Reports
+          <Crown className="w-6 h-6 text-primary" /> Income Statements
         </h1>
 
         <Card>
-          <CardContent className="pt-6 flex flex-wrap gap-3 items-end">
-            <div><Label>From</Label><Input type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
-            <div><Label>To</Label><Input type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
-            <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(0); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>This Week</Button>
-            <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(-1); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>Last Week</Button>
-            <div className="ml-auto text-xs text-muted-foreground">Period: <strong className="text-foreground">{periodLabel}</strong></div>
+          <CardContent className="pt-6 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant={mode === "weekly" ? "default" : "outline"} onClick={() => setMode("weekly")} disabled={settings?.weekly_enabled === false}>
+                <CalendarDays className="w-4 h-4 mr-1" /> Weekly
+              </Button>
+              <Button size="sm" variant={mode === "monthly" ? "default" : "outline"} onClick={() => setMode("monthly")} disabled={settings?.monthly_enabled === false}>
+                <CalendarDays className="w-4 h-4 mr-1" /> Monthly
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-3 items-end">
+              <div><Label>From</Label><Input type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
+              <div><Label>To</Label><Input type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
+              {mode === "weekly" ? (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(0); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>This Week</Button>
+                  <Button variant="outline" size="sm" onClick={() => { const w = getWeekRange(-1); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>Last Week</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => { const w = getMonthRange(0); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>This Month</Button>
+                  <Button variant="outline" size="sm" onClick={() => { const w = getMonthRange(-1); setFrom(fmtDate(w.start)); setTo(fmtDate(w.end)); }}>Last Month</Button>
+                </>
+              )}
+              <div className="ml-auto text-xs text-muted-foreground">Period: <strong className="text-foreground">{periodLabel}</strong></div>
+            </div>
           </CardContent>
         </Card>
 
