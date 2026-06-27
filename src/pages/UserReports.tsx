@@ -28,14 +28,16 @@ const UserReports = () => {
     setLoading(true);
     const fromIso = new Date(from).toISOString();
     const toIso = new Date(to + "T23:59:59").toISOString();
-    const [{ data: p }, { data: m }, { data: inc }, { data: dir }, { data: ord }] = await Promise.all([
-      supabase.from("profiles").select("full_name,mobile,address").eq("user_id", user.id).maybeSingle(),
+    const [{ data: p }, { data: m }, { data: s }, { data: inc }, { data: dir }, { data: ord }] = await Promise.all([
+      supabase.from("profiles").select("full_name,mobile,address,photo_url").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_members").select("member_code").eq("user_id", user.id).maybeSingle(),
+      supabase.from("statement_settings").select("*").limit(1).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("direct_wallet_transactions").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("invoices").select("*, customers(name)").eq("created_by", user.id).gte("invoice_date", from).lte("invoice_date", to).order("invoice_date", { ascending: false }),
     ]);
-    setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address });
+    setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address, photo_url: (p as any)?.photo_url });
+    setSettings(s as any);
     setIncome(inc || []);
     setDirect(dir || []);
     setOrders(ord || []);
