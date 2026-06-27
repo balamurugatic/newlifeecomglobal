@@ -200,7 +200,7 @@ const UserReports = () => {
         <div className="grid sm:grid-cols-2 gap-4">
           <Card>
             <CardContent className="p-5 space-y-3">
-              <h2 className="font-display font-bold text-lg">Income Report</h2>
+              <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
               <div className="text-sm space-y-1">
                 <p>Direct Referral: <strong>{fmtINR(totals.directIncome)}</strong></p>
                 <p>Pair Matching Income: <strong>{fmtINR(totals.pairIncome)}</strong></p>
