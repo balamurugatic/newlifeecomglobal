@@ -189,7 +189,7 @@ export async function generateRoyalPDF(input: RoyalReportInput) {
       headStyles: { fillColor: NAVY, textColor: GOLD, fontStyle: "bold" },
       alternateRowStyles: { fillColor: [250, 247, 235] },
       margin: { left: 40, right: 40, bottom: 60 },
-      didDrawPage: () => drawHeader(),
+      didDrawPage: () => { drawWatermark(); drawHeader(); },
     });
     // @ts-expect-error lastAutoTable is added by plugin
     y = (doc.lastAutoTable?.finalY || y) + 24;
