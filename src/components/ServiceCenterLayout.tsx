@@ -1,9 +1,10 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LayoutDashboard, KeyRound, History, LogOut, ArrowLeft, UserPlus, Wallet, Landmark, ArrowDownToLine } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import logo from "@/assets/logo.png";
 
 const navItems = [
@@ -16,24 +17,63 @@ const navItems = [
   { label: "History", icon: History, href: "/service-center/history" },
 ];
 
+const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+
 const ServiceCenterLayout = ({ children }: { children: React.ReactNode }) => {
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [centerName, setCenterName] = useState("");
+  const [centerId, setCenterId] = useState<string | null>(null);
   const [authorized, setAuthorized] = useState(false);
+  const seenRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!loading && !user) { navigate("/service-center/login"); return; }
     if (user) {
-      supabase.from("service_centers").select("name, status").eq("user_id", user.id).maybeSingle()
+      supabase.from("service_centers").select("id, name, status").eq("user_id", user.id).maybeSingle()
         .then(({ data }) => {
           if (!data || data.status !== "active") { signOut(); navigate("/service-center/login"); return; }
           setCenterName(data.name);
+          setCenterId(data.id);
           setAuthorized(true);
         });
     }
   }, [user, loading]);
+
+  useEffect(() => {
+    if (!centerId) return;
+    const channel = supabase
+      .channel(`sc-withdrawals-${centerId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "service_center_withdrawal_requests", filter: `center_id=eq.${centerId}` },
+        (payload) => {
+          const oldRow: any = payload.old || {};
+          const newRow: any = payload.new || {};
+          if (oldRow.status === newRow.status) return;
+          const key = `${newRow.id}:${newRow.status}`;
+          if (seenRef.current.has(key)) return;
+          seenRef.current.add(key);
+          const amount = fmt(newRow.amount);
+          if (newRow.status === "paid" || newRow.status === "approved") {
+            toast.success(`Withdrawal Approved`, {
+              description: `Your withdrawal of ${amount} has been approved and marked paid.`,
+              action: { label: "View", onClick: () => navigate("/service-center/withdrawals") },
+            });
+          } else if (newRow.status === "rejected") {
+            toast.error(`Withdrawal Rejected`, {
+              description: `Your withdrawal of ${amount} was rejected.${newRow.admin_notes ? ` Note: ${newRow.admin_notes}` : ""}`,
+              action: { label: "View", onClick: () => navigate("/service-center/withdrawals") },
+            });
+          }
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [centerId, navigate]);
+
+
 
   if (loading || !authorized) return <div className="min-h-screen flex items-center justify-center"><p>Loading...</p></div>;
 
