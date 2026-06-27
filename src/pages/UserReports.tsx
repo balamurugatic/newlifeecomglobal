@@ -220,7 +220,7 @@ const UserReports = () => {
 
           <Card>
             <CardContent className="p-5 space-y-3">
-              <h2 className="font-display font-bold text-lg">Sales Report</h2>
+              <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Sales Statement</h2>
               <div className="text-sm space-y-1">
                 <p>Total Sales: <strong>{fmtINR(totals.salesAmt)}</strong></p>
                 <p>Orders: <strong>{totals.salesCount}</strong></p>
