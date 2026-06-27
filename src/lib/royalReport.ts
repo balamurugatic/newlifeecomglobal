@@ -10,11 +10,35 @@ export type ReportSection = { title: string; head: string[]; rows: ReportRow[] }
 export type RoyalReportInput = {
   title: string;            // e.g. "Weekly Income Report"
   subtitle?: string;        // e.g. "Week 18, 2026 (Apr 27 – May 03)"
-  user: { name: string; id?: string; email?: string };
+  user: { name: string; id?: string; email?: string; mobile?: string; address?: string; photoUrl?: string };
   summary: { label: string; value: string }[];
   sections: ReportSection[];
   fileBaseName: string;     // without extension
+  watermarkText?: string;
+  footerNote?: string;
 };
+
+async function loadImageDataURL(url: string): Promise<{ data: string; w: number; h: number } | null> {
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    const blob = await res.blob();
+    const data = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+    const dims = await new Promise<{ w: number; h: number }>((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => resolve({ w: 1, h: 1 });
+      im.src = data;
+    });
+    return { data, w: dims.w, h: dims.h };
+  } catch {
+    return null;
+  }
+}
 
 const NAVY: [number, number, number] = [10, 22, 40];
 const GOLD: [number, number, number] = [212, 175, 55];
