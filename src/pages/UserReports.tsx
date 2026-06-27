@@ -65,12 +65,18 @@ const UserReports = () => {
     email: profile?.email,
     mobile: profile?.mobile,
     address: profile?.address,
+    photoUrl: settings?.show_member_photo !== false ? profile?.photo_url : undefined,
   };
 
+  const [mode, setMode] = useState<"weekly" | "monthly">("weekly");
+  const titleFor = (base: string) => (mode === "monthly" ? base.replace("Weekly", "Monthly") : base);
+
   const buildIncomeReport = (): RoyalReportInput => ({
-    title: "Weekly Income Report",
+    title: titleFor("Weekly Income Report"),
     subtitle: `Period: ${periodLabel}`,
     user: memberDetails,
+    watermarkText: settings?.watermark_text,
+    footerNote: settings?.footer_note,
     summary: [
       { label: "Direct Referral", value: fmtINR(totals.directIncome) },
       { label: "Pair Matching", value: fmtINR(totals.pairIncome) },
