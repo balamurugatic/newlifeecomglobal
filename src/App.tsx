@@ -113,6 +113,7 @@ const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
 const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
+const AdminStatementSettings = lazy(() => import("./pages/AdminStatementSettings"));
 const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
 const Terms = lazy(() => import("./pages/Terms"));
