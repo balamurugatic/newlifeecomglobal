@@ -34,6 +34,7 @@ const navItems = [
   { label: "Affiliate Settings", icon: Gift, href: "/admin/affiliate-settings" },
   
   { label: "Reports Center", icon: Crown, href: "/admin/reports" },
+  { label: "Statement Settings", icon: ScrollText, href: "/admin/statement-settings" },
   { label: "PV / BV History", icon: Crown, href: "/admin/pv-history" },
   { label: "Service Centers", icon: Building2, href: "/admin/service-centers" },
   { label: "SC Wallets / Withdrawals", icon: Wallet, href: "/admin/service-center-wallets" },

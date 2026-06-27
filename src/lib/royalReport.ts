@@ -10,27 +10,67 @@ export type ReportSection = { title: string; head: string[]; rows: ReportRow[] }
 export type RoyalReportInput = {
   title: string;            // e.g. "Weekly Income Report"
   subtitle?: string;        // e.g. "Week 18, 2026 (Apr 27 – May 03)"
-  user: { name: string; id?: string; email?: string };
+  user: { name: string; id?: string; email?: string; mobile?: string; address?: string; photoUrl?: string };
   summary: { label: string; value: string }[];
   sections: ReportSection[];
   fileBaseName: string;     // without extension
+  watermarkText?: string;
+  footerNote?: string;
 };
+
+async function loadImageDataURL(url: string): Promise<{ data: string; w: number; h: number } | null> {
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    const blob = await res.blob();
+    const data = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+    const dims = await new Promise<{ w: number; h: number }>((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => resolve({ w: 1, h: 1 });
+      im.src = data;
+    });
+    return { data, w: dims.w, h: dims.h };
+  } catch {
+    return null;
+  }
+}
 
 const NAVY: [number, number, number] = [10, 22, 40];
 const GOLD: [number, number, number] = [212, 175, 55];
 const SOFT: [number, number, number] = [230, 220, 190];
 const WHITE: [number, number, number] = [255, 255, 255];
 
-export function generateRoyalPDF(input: RoyalReportInput) {
+export async function generateRoyalPDF(input: RoyalReportInput) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
 
+  const photo = input.user.photoUrl ? await loadImageDataURL(input.user.photoUrl) : null;
+  const watermark = input.watermarkText || "NEWLIFE";
+  const footerNote = input.footerNote || "System generated. For queries contact your sponsor or admin.";
+
+  const drawWatermark = () => {
+    const anyDoc = doc as any;
+    if (typeof anyDoc.setGState === "function") {
+      try { anyDoc.setGState(new anyDoc.GState({ opacity: 0.06 })); } catch { /* ignore */ }
+    }
+    doc.setTextColor(...NAVY);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(90);
+    doc.text(watermark, pageW / 2, pageH / 2, { align: "center", angle: 30 });
+    if (typeof anyDoc.setGState === "function") {
+      try { anyDoc.setGState(new anyDoc.GState({ opacity: 1 })); } catch { /* ignore */ }
+    }
+  };
+
   const drawHeader = () => {
-    // Navy band
     doc.setFillColor(...NAVY);
     doc.rect(0, 0, pageW, 90, "F");
-    // Gold accent line
     doc.setFillColor(...GOLD);
     doc.rect(0, 90, pageW, 3, "F");
 
@@ -62,13 +102,13 @@ export function generateRoyalPDF(input: RoyalReportInput) {
     doc.setTextColor(...SOFT);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
-    doc.text("System generated. For queries contact your sponsor or admin.", pageW / 2, pageH - 18, { align: "center" });
+    doc.text(footerNote, pageW / 2, pageH - 18, { align: "center" });
     doc.text(`Page ${pageNum} / ${totalPages}`, pageW - 40, pageH - 18, { align: "right" });
   };
 
+  drawWatermark();
   drawHeader();
 
-  // Title block
   let y = 120;
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
@@ -80,19 +120,40 @@ export function generateRoyalPDF(input: RoyalReportInput) {
   doc.line(40, y, 40 + doc.getTextWidth(input.title), y);
   y += 22;
 
-  // User card
+  // User card with photo
+  const cardH = 96;
   doc.setFillColor(247, 244, 232);
-  doc.roundedRect(40, y, pageW - 80, 60, 6, 6, "F");
+  doc.roundedRect(40, y, pageW - 80, cardH, 6, 6, "F");
+
+  const photoSize = 72;
+  const photoX = pageW - 80 - photoSize + 28;
+  const textX = 56;
+  if (photo) {
+    try {
+      const fmt = photo.data.startsWith("data:image/png") ? "PNG" : "JPEG";
+      doc.addImage(photo.data, fmt, photoX, y + 12, photoSize, photoSize);
+      doc.setDrawColor(...GOLD);
+      doc.setLineWidth(1);
+      doc.rect(photoX, y + 12, photoSize, photoSize);
+    } catch { /* ignore */ }
+  }
+
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text("Member Details", 56, y + 20);
+  doc.text("Member Details", textX, y + 20);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.text(`Name: ${input.user.name}`, 56, y + 38);
-  if (input.user.id) doc.text(`Member ID: ${input.user.id}`, 240, y + 38);
-  if (input.user.email) doc.text(`Email: ${input.user.email}`, 56, y + 52);
-  y += 80;
+  doc.text(`Name: ${input.user.name}`, textX, y + 38);
+  if (input.user.id) doc.text(`Member ID: ${input.user.id}`, textX, y + 52);
+  if (input.user.mobile) doc.text(`Mobile: ${input.user.mobile}`, textX + 220, y + 52);
+  if (input.user.email) doc.text(`Email: ${input.user.email}`, textX, y + 66);
+  if (input.user.address) {
+    const addr = doc.splitTextToSize(`Address: ${input.user.address}`, pageW - 80 - photoSize - 40);
+    doc.text(addr, textX, y + 80);
+  }
+  y += cardH + 20;
+
 
   // Summary tiles
   if (input.summary.length) {
@@ -128,7 +189,7 @@ export function generateRoyalPDF(input: RoyalReportInput) {
       headStyles: { fillColor: NAVY, textColor: GOLD, fontStyle: "bold" },
       alternateRowStyles: { fillColor: [250, 247, 235] },
       margin: { left: 40, right: 40, bottom: 60 },
-      didDrawPage: () => drawHeader(),
+      didDrawPage: () => { drawWatermark(); drawHeader(); },
     });
     // @ts-expect-error lastAutoTable is added by plugin
     y = (doc.lastAutoTable?.finalY || y) + 24;
@@ -179,6 +240,13 @@ export function getWeekRange(offsetWeeks = 0) {
   sunday.setDate(monday.getDate() + 6);
   sunday.setHours(23, 59, 59, 999);
   return { start: monday, end: sunday };
+}
+
+export function getMonthRange(offsetMonths = 0) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1, 0, 0, 0, 0);
+  const end = new Date(now.getFullYear(), now.getMonth() + offsetMonths + 1, 0, 23, 59, 59, 999);
+  return { start, end };
 }
 
 export const fmtINR = (n: number) =>

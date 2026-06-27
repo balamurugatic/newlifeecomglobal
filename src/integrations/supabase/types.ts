@@ -3327,6 +3327,42 @@ export type Database = {
         }
         Relationships: []
       }
+      statement_settings: {
+        Row: {
+          created_at: string
+          footer_note: string
+          id: string
+          monthly_enabled: boolean
+          show_bank_details: boolean
+          show_member_photo: boolean
+          updated_at: string
+          watermark_text: string
+          weekly_enabled: boolean
+        }
+        Insert: {
+          created_at?: string
+          footer_note?: string
+          id?: string
+          monthly_enabled?: boolean
+          show_bank_details?: boolean
+          show_member_photo?: boolean
+          updated_at?: string
+          watermark_text?: string
+          weekly_enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          footer_note?: string
+          id?: string
+          monthly_enabled?: boolean
+          show_bank_details?: boolean
+          show_member_photo?: boolean
+          updated_at?: string
+          watermark_text?: string
+          weekly_enabled?: boolean
+        }
+        Relationships: []
+      }
       testimonial_videos: {
         Row: {
           city: string | null

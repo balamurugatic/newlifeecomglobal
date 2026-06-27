@@ -113,6 +113,7 @@ const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
 const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
+const AdminStatementSettings = lazy(() => import("./pages/AdminStatementSettings"));
 const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
 const Terms = lazy(() => import("./pages/Terms"));
@@ -253,6 +254,7 @@ const App = () => (
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/statement-settings" element={<AdminStatementSettings />} />
             
             <Route path="/admin/mlm/packages" element={<AdminMlmPackages />} />
             <Route path="/admin/mlm/positions" element={<AdminMlmPositions />} />
