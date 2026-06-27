@@ -16,7 +16,8 @@ const UserReports = () => {
   const def = getWeekRange(0);
   const [from, setFrom] = useState(fmtDate(def.start));
   const [to, setTo] = useState(fmtDate(def.end));
-  const [profile, setProfile] = useState<{ full_name: string; email?: string; member_code?: string; mobile?: string; address?: string } | null>(null);
+  const [profile, setProfile] = useState<{ full_name: string; email?: string; member_code?: string; mobile?: string; address?: string; photo_url?: string } | null>(null);
+  const [settings, setSettings] = useState<{ weekly_enabled: boolean; monthly_enabled: boolean; show_member_photo: boolean; footer_note: string; watermark_text: string } | null>(null);
   const [income, setIncome] = useState<any[]>([]);
   const [direct, setDirect] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
