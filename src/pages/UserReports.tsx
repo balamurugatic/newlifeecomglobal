@@ -106,7 +106,7 @@ const UserReports = () => {
         ]),
       },
     ],
-    fileBaseName: `NewLife-Income-${from}_${to}`,
+    fileBaseName: `NewLife-${mode === "monthly" ? "Monthly" : "Weekly"}-Income-${from}_${to}`,
   });
 
   const buildSalesReport = (): RoyalReportInput => {
