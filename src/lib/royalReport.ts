@@ -242,5 +242,12 @@ export function getWeekRange(offsetWeeks = 0) {
   return { start: monday, end: sunday };
 }
 
+export function getMonthRange(offsetMonths = 0) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1, 0, 0, 0, 0);
+  const end = new Date(now.getFullYear(), now.getMonth() + offsetMonths + 1, 0, 23, 59, 59, 999);
+  return { start, end };
+}
+
 export const fmtINR = (n: number) =>
   "₹" + (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
