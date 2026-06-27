@@ -114,9 +114,11 @@ const UserReports = () => {
     orders.forEach(o => { const k = (o.customers as any)?.name || "Customer"; byProduct[k] = (byProduct[k] || 0) + Number(o.total); });
     const top = Object.entries(byProduct).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return {
-      title: "Weekly Sales Report",
+      title: titleFor("Weekly Sales Report"),
       subtitle: `${from} → ${to}`,
-      user: { name: profile?.full_name || "Member", id: profile?.member_code, email: profile?.email },
+      user: memberDetails,
+      watermarkText: settings?.watermark_text,
+      footerNote: settings?.footer_note,
       summary: [
         { label: "Total Sales", value: fmtINR(totals.salesAmt) },
         { label: "Orders", value: String(totals.salesCount) },
