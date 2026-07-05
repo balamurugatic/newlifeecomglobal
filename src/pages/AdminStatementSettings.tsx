@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { FileText, Save } from "lucide-react";
+import { FileText, Save, Send, Mail, Loader2 } from "lucide-react";
 
 type Settings = {
   id?: string;
@@ -18,6 +18,10 @@ type Settings = {
   show_bank_details: boolean;
   footer_note: string;
   watermark_text: string;
+  auto_email_weekly: boolean;
+  auto_email_monthly: boolean;
+  last_weekly_run_at?: string | null;
+  last_monthly_run_at?: string | null;
 };
 
 const DEFAULTS: Settings = {
@@ -27,12 +31,17 @@ const DEFAULTS: Settings = {
   show_bank_details: false,
   footer_note: "System generated statement. Your Growth Is Our Mission.",
   watermark_text: "NEWLIFE",
+  auto_email_weekly: false,
+  auto_email_monthly: false,
 };
 
 const AdminStatementSettings = () => {
   const { toast } = useToast();
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState<"weekly" | "monthly" | "user" | null>(null);
+  const [singleEmail, setSingleEmail] = useState("");
+  const [singlePeriod, setSinglePeriod] = useState<"weekly" | "monthly">("weekly");
 
   useEffect(() => {
     supabase.from("statement_settings").select("*").limit(1).maybeSingle().then(({ data }) => {
@@ -49,6 +58,29 @@ const AdminStatementSettings = () => {
     setSaving(false);
     if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
     else toast({ title: "Settings saved" });
+  };
+
+  const sendBulk = async (period: "weekly" | "monthly") => {
+    setSending(period);
+    const { data, error } = await supabase.functions.invoke("send-statement-email", {
+      body: { period, allMembers: true },
+    });
+    setSending(null);
+    if (error) toast({ title: "Send failed", description: error.message, variant: "destructive" });
+    else toast({ title: `${period === "monthly" ? "Monthly" : "Weekly"} statements queued`, description: `Sent: ${data?.sent} · Skipped: ${data?.skipped} · Failed: ${data?.failed}` });
+  };
+
+  const sendOne = async () => {
+    if (!singleEmail) return toast({ title: "Enter member code", variant: "destructive" });
+    setSending("user");
+    const { data: member } = await supabase.from("mlm_members").select("user_id").eq("member_code", singleEmail.trim()).maybeSingle();
+    if (!member?.user_id) { setSending(null); return toast({ title: "Member not found", variant: "destructive" }); }
+    const { data, error } = await supabase.functions.invoke("send-statement-email", {
+      body: { period: singlePeriod, userIds: [member.user_id] },
+    });
+    setSending(null);
+    if (error) toast({ title: "Send failed", description: error.message, variant: "destructive" });
+    else toast({ title: "Statement sent", description: `Sent: ${data?.sent} · Failed: ${data?.failed}` });
   };
 
   const row = (label: string, key: keyof Settings, desc?: string) => (
@@ -75,6 +107,48 @@ const AdminStatementSettings = () => {
             {row("Enable Monthly Statement", "monthly_enabled", "Members can download monthly income statement from their dashboard.")}
             {row("Show Member Photo", "show_member_photo", "Display the member's profile photo on the statement PDF.")}
             {row("Show Bank Details", "show_bank_details", "Include partial bank details on payout-related statements.")}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Mail className="w-5 h-5 text-primary" /> Automatic Email Delivery</CardTitle></CardHeader>
+          <CardContent className="pt-2">
+            {row("Auto-email Weekly Statement", "auto_email_weekly", "Every Monday, email last week's income statement to all members.")}
+            {row("Auto-email Monthly Statement", "auto_email_monthly", "On the 1st of every month, email last month's income statement to all members.")}
+            <div className="pt-3 text-xs text-muted-foreground">
+              {s.last_weekly_run_at && <p>Last weekly run: {new Date(s.last_weekly_run_at).toLocaleString()}</p>}
+              {s.last_monthly_run_at && <p>Last monthly run: {new Date(s.last_monthly_run_at).toLocaleString()}</p>}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Send className="w-5 h-5 text-primary" /> Send Now (Manual)</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => sendBulk("weekly")} disabled={sending !== null} className="btn-gold">
+                {sending === "weekly" ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
+                Email Weekly to All Members
+              </Button>
+              <Button onClick={() => sendBulk("monthly")} disabled={sending !== null} variant="outline">
+                {sending === "monthly" ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
+                Email Monthly to All Members
+              </Button>
+            </div>
+
+            <div className="border-t border-border pt-4 space-y-3">
+              <Label>Send to a single member (by Member ID)</Label>
+              <div className="flex flex-wrap gap-2">
+                <Input placeholder="NL10023" value={singleEmail} onChange={(e) => setSingleEmail(e.target.value)} className="flex-1 min-w-[220px]" />
+                <select className="border border-input bg-background rounded-md px-3 h-10 text-sm" value={singlePeriod} onChange={(e) => setSinglePeriod(e.target.value as any)}>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+                <Button onClick={sendOne} disabled={sending !== null}>
+                  {sending === "user" ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />} Send
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

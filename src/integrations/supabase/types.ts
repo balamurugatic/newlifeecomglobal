@@ -806,6 +806,93 @@ export type Database = {
         }
         Relationships: []
       }
+      email_send_log: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          message_id: string | null
+          metadata: Json | null
+          recipient_email: string
+          status: string
+          template_name: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          recipient_email: string
+          status: string
+          template_name: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          recipient_email?: string
+          status?: string
+          template_name?: string
+        }
+        Relationships: []
+      }
+      email_send_state: {
+        Row: {
+          auth_email_ttl_minutes: number
+          batch_size: number
+          id: number
+          retry_after_until: string | null
+          send_delay_ms: number
+          transactional_email_ttl_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          auth_email_ttl_minutes?: number
+          batch_size?: number
+          id?: number
+          retry_after_until?: string | null
+          send_delay_ms?: number
+          transactional_email_ttl_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          auth_email_ttl_minutes?: number
+          batch_size?: number
+          id?: number
+          retry_after_until?: string | null
+          send_delay_ms?: number
+          transactional_email_ttl_minutes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_unsubscribe_tokens: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          token: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          token: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          token?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       employees: {
         Row: {
           account_number: string | null
@@ -3329,9 +3416,13 @@ export type Database = {
       }
       statement_settings: {
         Row: {
+          auto_email_monthly: boolean
+          auto_email_weekly: boolean
           created_at: string
           footer_note: string
           id: string
+          last_monthly_run_at: string | null
+          last_weekly_run_at: string | null
           monthly_enabled: boolean
           show_bank_details: boolean
           show_member_photo: boolean
@@ -3340,9 +3431,13 @@ export type Database = {
           weekly_enabled: boolean
         }
         Insert: {
+          auto_email_monthly?: boolean
+          auto_email_weekly?: boolean
           created_at?: string
           footer_note?: string
           id?: string
+          last_monthly_run_at?: string | null
+          last_weekly_run_at?: string | null
           monthly_enabled?: boolean
           show_bank_details?: boolean
           show_member_photo?: boolean
@@ -3351,15 +3446,43 @@ export type Database = {
           weekly_enabled?: boolean
         }
         Update: {
+          auto_email_monthly?: boolean
+          auto_email_weekly?: boolean
           created_at?: string
           footer_note?: string
           id?: string
+          last_monthly_run_at?: string | null
+          last_weekly_run_at?: string | null
           monthly_enabled?: boolean
           show_bank_details?: boolean
           show_member_photo?: boolean
           updated_at?: string
           watermark_text?: string
           weekly_enabled?: boolean
+        }
+        Relationships: []
+      }
+      suppressed_emails: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          metadata: Json | null
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          metadata?: Json | null
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          metadata?: Json | null
+          reason?: string
         }
         Relationships: []
       }
@@ -4229,6 +4352,15 @@ export type Database = {
         Returns: Json
       }
       current_week_tag: { Args: never; Returns: string }
+      delete_email: {
+        Args: { message_id: number; queue_name: string }
+        Returns: boolean
+      }
+      email_queue_dispatch: { Args: never; Returns: undefined }
+      enqueue_email: {
+        Args: { payload: Json; queue_name: string }
+        Returns: number
+      }
       ensure_affiliate_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
@@ -4328,6 +4460,15 @@ export type Database = {
           user_id: string
         }[]
       }
+      move_to_dlq: {
+        Args: {
+          dlq_name: string
+          message_id: number
+          payload: Json
+          source_queue: string
+        }
+        Returns: number
+      }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
@@ -4342,6 +4483,14 @@ export type Database = {
       process_service_center_withdrawal: {
         Args: { p_action: string; p_notes?: string; p_request_id: string }
         Returns: Json
+      }
+      read_email_batch: {
+        Args: { batch_size: number; queue_name: string; vt: number }
+        Returns: {
+          message: Json
+          msg_id: number
+          read_ct: number
+        }[]
       }
       rebuild_all_pair_matching: { Args: never; Returns: Json }
       request_service_center_withdrawal: {
