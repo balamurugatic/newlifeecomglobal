@@ -62,14 +62,15 @@ Deno.serve(async (req) => {
 
     for (const uid of targets) {
       try {
-        const [{ data: profile }, { data: member }, { data: inc }, { data: dir }] = await Promise.all([
-          admin.from('profiles').select('full_name, email').eq('user_id', uid).maybeSingle(),
+        const [{ data: profile }, { data: member }, { data: inc }, { data: dir }, { data: authUser }] = await Promise.all([
+          admin.from('profiles').select('full_name').eq('user_id', uid).maybeSingle(),
           admin.from('mlm_members').select('member_code').eq('user_id', uid).maybeSingle(),
           admin.from('mlm_income').select('amount,type').eq('user_id', uid).gte('created_at', start.toISOString()).lte('created_at', end.toISOString()),
           admin.from('direct_wallet_transactions').select('amount,direction').eq('user_id', uid).gte('created_at', start.toISOString()).lte('created_at', end.toISOString()),
+          admin.auth.admin.getUserById(uid),
         ])
 
-        const email = (profile as any)?.email
+        const email = authUser?.user?.email
         if (!email) { skipped++; continue }
 
         const directIncome = (dir || []).filter((d: any) => d.direction === 'credit').reduce((s: number, d: any) => s + Number(d.amount), 0)
