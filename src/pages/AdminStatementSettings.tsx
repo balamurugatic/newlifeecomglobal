@@ -71,13 +71,12 @@ const AdminStatementSettings = () => {
   };
 
   const sendOne = async () => {
-    if (!singleEmail) return toast({ title: "Enter member email", variant: "destructive" });
+    if (!singleEmail) return toast({ title: "Enter member code", variant: "destructive" });
     setSending("user");
-    // Look up user_id by profile email
-    const { data: prof } = await supabase.from("profiles").select("user_id").eq("email", singleEmail.trim()).maybeSingle();
-    if (!prof?.user_id) { setSending(null); return toast({ title: "Member not found", variant: "destructive" }); }
+    const { data: member } = await supabase.from("mlm_members").select("user_id").eq("member_code", singleEmail.trim()).maybeSingle();
+    if (!member?.user_id) { setSending(null); return toast({ title: "Member not found", variant: "destructive" }); }
     const { data, error } = await supabase.functions.invoke("send-statement-email", {
-      body: { period: singlePeriod, userIds: [prof.user_id] },
+      body: { period: singlePeriod, userIds: [member.user_id] },
     });
     setSending(null);
     if (error) toast({ title: "Send failed", description: error.message, variant: "destructive" });
@@ -138,9 +137,9 @@ const AdminStatementSettings = () => {
             </div>
 
             <div className="border-t border-border pt-4 space-y-3">
-              <Label>Send to a single member (by email)</Label>
+              <Label>Send to a single member (by Member ID)</Label>
               <div className="flex flex-wrap gap-2">
-                <Input placeholder="member@example.com" value={singleEmail} onChange={(e) => setSingleEmail(e.target.value)} className="flex-1 min-w-[220px]" />
+                <Input placeholder="NL10023" value={singleEmail} onChange={(e) => setSingleEmail(e.target.value)} className="flex-1 min-w-[220px]" />
                 <select className="border border-input bg-background rounded-md px-3 h-10 text-sm" value={singlePeriod} onChange={(e) => setSinglePeriod(e.target.value as any)}>
                   <option value="weekly">Weekly</option>
                   <option value="monthly">Monthly</option>
