@@ -138,6 +138,7 @@ const AdminCrmLeads = lazy(() => import("./pages/AdminCrmLeads"));
 const AdminCrmFollowups = lazy(() => import("./pages/AdminCrmFollowups"));
 const AdminSecurity2FA = lazy(() => import("./pages/AdminSecurity2FA"));
 const AdminSecurityAudit = lazy(() => import("./pages/AdminSecurityAudit"));
+const AdminVerificationAudit = lazy(() => import("./pages/AdminVerificationAudit"));
 const AdminSecurityIpAllowlist = lazy(() => import("./pages/AdminSecurityIpAllowlist"));
 const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPolicy"));
 const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
@@ -270,6 +271,7 @@ const App = () => (
             {/* Admin Security */}
             <Route path="/admin/security/2fa" element={<AdminSecurity2FA />} />
             <Route path="/admin/security/audit" element={<AdminSecurityAudit />} />
+            <Route path="/admin/verification-audit" element={<AdminVerificationAudit />} />
             <Route path="/admin/security/ip-allowlist" element={<AdminSecurityIpAllowlist />} />
             <Route path="/admin/registration-policy" element={<AdminRegistrationPolicy />} />
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />

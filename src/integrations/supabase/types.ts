@@ -3921,6 +3921,45 @@ export type Database = {
         }
         Relationships: []
       }
+      verification_status_audit: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          id: string
+          new_rejection_reason: string | null
+          new_status: string | null
+          old_rejection_reason: string | null
+          old_status: string | null
+          target_row_id: string
+          target_table: string
+          target_user_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_rejection_reason?: string | null
+          new_status?: string | null
+          old_rejection_reason?: string | null
+          old_status?: string | null
+          target_row_id: string
+          target_table: string
+          target_user_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_rejection_reason?: string | null
+          new_status?: string | null
+          old_rejection_reason?: string | null
+          old_status?: string | null
+          target_row_id?: string
+          target_table?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       video_progress: {
         Row: {
           completed: boolean
