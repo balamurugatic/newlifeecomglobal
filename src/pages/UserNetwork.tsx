@@ -73,7 +73,7 @@ const UserNetwork = () => {
       const [{ data: tree }, { data: ownRow }, { data: p }, { data: w }, { data: incLife }, { data: ord }, { data: kyc }, { data: bank }, { data: docs }] = await Promise.all([
         supabase.rpc("get_mlm_tree_public"),
         supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("profiles").select("user_id, full_name, mobile"),
+        supabase.rpc("get_mlm_profiles_public" as any),
         supabase.from("wallets").select("balance, total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("amount").eq("user_id", user.id),
         supabase.from("orders").select("id, order_number, total, total_pv, payment_status, order_status, is_repurchase, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
