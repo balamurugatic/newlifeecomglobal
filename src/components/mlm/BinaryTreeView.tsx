@@ -401,14 +401,27 @@ const BinaryTreeView = ({
                     <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
                       <User className="w-3.5 h-3.5 text-primary" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-bold text-foreground truncate leading-tight">
-                        {profile?.full_name || "Member"}
-                      </p>
-                      <p className="text-[9px] font-mono text-primary truncate">
-                        {node.member_code || "—"}
-                      </p>
-                    </div>
+                    {(() => {
+                      const displayName =
+                        (profile?.full_name && profile.full_name.trim()) ||
+                        (profile?.mobile && profile.mobile.trim()) ||
+                        node.member_code ||
+                        node.user_id?.slice(0, 8) ||
+                        "—";
+                      return (
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className="text-[11px] font-bold text-foreground truncate leading-tight"
+                            title={displayName}
+                          >
+                            {displayName}
+                          </p>
+                          <p className="text-[9px] font-mono text-primary truncate" title={node.member_code || ""}>
+                            {node.member_code || "—"}
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[9px] uppercase font-semibold text-muted-foreground">
