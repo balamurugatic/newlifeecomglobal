@@ -73,7 +73,7 @@ const UserNetwork = () => {
       const [{ data: tree }, { data: ownRow }, { data: p }, { data: w }, { data: incLife }, { data: ord }, { data: kyc }, { data: bank }, { data: docs }] = await Promise.all([
         supabase.rpc("get_mlm_tree_public"),
         supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("profiles").select("user_id, full_name, mobile"),
+        supabase.rpc("get_mlm_profiles_public" as any),
         supabase.from("wallets").select("balance, total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("amount").eq("user_id", user.id),
         supabase.from("orders").select("id, order_number, total, total_pv, payment_status, order_status, is_repurchase, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
@@ -90,7 +90,7 @@ const UserNetwork = () => {
       const me = merged.find(m => m.user_id === user.id);
       setMyMember(me || null);
       const map: Record<string, TreeProfile> = {};
-      (p || []).forEach(pr => { map[pr.user_id] = pr; });
+      ((p as any[]) || []).forEach((pr: any) => { map[pr.user_id] = { full_name: pr.full_name, mobile: pr.mobile }; });
       setProfiles(map);
       setWalletBalance(Number(w?.balance || 0));
       setLifetimeIncome((incLife || []).reduce((s, r) => s + Number(r.amount || 0), 0));

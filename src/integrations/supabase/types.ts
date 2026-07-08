@@ -4424,6 +4424,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_mlm_profiles_public: {
+        Args: never
+        Returns: {
+          full_name: string
+          mobile: string
+          user_id: string
+        }[]
+      }
       get_mlm_tree_public: {
         Args: never
         Returns: {
