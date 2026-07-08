@@ -90,7 +90,7 @@ const UserNetwork = () => {
       const me = merged.find(m => m.user_id === user.id);
       setMyMember(me || null);
       const map: Record<string, TreeProfile> = {};
-      (p || []).forEach(pr => { map[pr.user_id] = pr; });
+      ((p as any[]) || []).forEach((pr: any) => { map[pr.user_id] = { full_name: pr.full_name, mobile: pr.mobile }; });
       setProfiles(map);
       setWalletBalance(Number(w?.balance || 0));
       setLifetimeIncome((incLife || []).reduce((s, r) => s + Number(r.amount || 0), 0));
