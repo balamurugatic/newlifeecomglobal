@@ -266,6 +266,7 @@ const App = () => (
             <Route path="/admin/mlm/reports" element={<AdminMlmReports />} />
             <Route path="/admin/mlm/binary-dashboard" element={<AdminBinaryDashboard />} />
             <Route path="/admin/mlm/pair-reports" element={<AdminPairReports />} />
+            <Route path="/admin/mlm/pair-matching" element={<AdminPairMatchingReport />} />
             {/* CRM (admin) */}
             <Route path="/admin/crm/leads" element={<AdminCrmLeads />} />
             <Route path="/admin/crm/followups" element={<AdminCrmFollowups />} />
