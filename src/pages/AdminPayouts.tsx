@@ -1,13 +1,19 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { Wallet, CheckCircle, XCircle, Clock, IndianRupee } from "lucide-react";
+import { Wallet, CheckCircle, XCircle, Clock, IndianRupee, Search } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+
+type Filter = "today" | "week" | "range" | "all";
+const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+const startOfWeek = (d: Date) => { const x = startOfDay(d); const day = x.getDay(); x.setDate(x.getDate() - ((day + 6) % 7)); return x; };
 
 type WithdrawalRequest = {
   id: string;
