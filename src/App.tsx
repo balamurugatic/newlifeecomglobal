@@ -130,6 +130,7 @@ const AdminMlmCommission = lazy(() => import("./pages/AdminMlmCommission"));
 const AdminMlmReports = lazy(() => import("./pages/AdminMlmReports"));
 const AdminBinaryDashboard = lazy(() => import("./pages/AdminBinaryDashboard"));
 const AdminPairReports = lazy(() => import("./pages/AdminPairReports"));
+const AdminPairMatchingReport = lazy(() => import("./pages/AdminPairMatchingReport"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const UserAffiliateWallet = lazy(() => import("./pages/UserAffiliateWallet"));
 const UserAffiliateHistory = lazy(() => import("./pages/UserAffiliateHistory"));
