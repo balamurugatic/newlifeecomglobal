@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Home, FileText, Image, Video, Package,
   FolderOpen, Settings, LogOut, ArrowLeft, ChevronRight,
   Users, Network, Wallet, ShoppingBag, Sliders, KeyRound,
-  Building2, Send, History, ShieldCheck, Landmark, GraduationCap, Sparkles, Boxes, Gift, Crown, ScrollText, Phone, Lock
+  Building2, Send, History, ShieldCheck, Landmark, GraduationCap, Sparkles, Boxes, Gift, Crown, ScrollText, Phone, Lock, BarChart3
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
