@@ -1,13 +1,19 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { Wallet, CheckCircle, XCircle, Clock, IndianRupee } from "lucide-react";
+import { Wallet, CheckCircle, XCircle, Clock, IndianRupee, Search } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+
+type Filter = "today" | "week" | "range" | "all";
+const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+const startOfWeek = (d: Date) => { const x = startOfDay(d); const day = x.getDay(); x.setDate(x.getDate() - ((day + 6) % 7)); return x; };
 
 type WithdrawalRequest = {
   id: string;
@@ -55,6 +61,35 @@ const AdminPayouts = () => {
 
   const updateStatus = async (id: string, status: string) => {
     const adminNotes = notes[id] || "";
+    const req = requests.find(r => r.id === id);
+    if (!req) return;
+
+    // On approval or paid: deduct from wallet balance
+    if (status === "approved" || status === "paid") {
+      const { data: w, error: we } = await supabase
+        .from("wallets")
+        .select("balance, total_withdrawn")
+        .eq("user_id", req.user_id)
+        .single();
+      if (we || !w) {
+        toast({ title: "Wallet not found", description: we?.message, variant: "destructive" });
+        return;
+      }
+      const bal = Number(w.balance || 0);
+      if (bal < Number(req.amount)) {
+        toast({ title: "Insufficient wallet balance", description: `Available ₹${bal}, requested ₹${req.amount}`, variant: "destructive" });
+        return;
+      }
+      const { error: ue } = await supabase.from("wallets").update({
+        balance: bal - Number(req.amount),
+        total_withdrawn: Number(w.total_withdrawn || 0) + Number(req.amount),
+      }).eq("user_id", req.user_id);
+      if (ue) {
+        toast({ title: "Wallet update failed", description: ue.message, variant: "destructive" });
+        return;
+      }
+    }
+
     const { error } = await supabase
       .from("withdrawal_requests")
       .update({
@@ -72,6 +107,29 @@ const AdminPayouts = () => {
       fetchData();
     }
   };
+
+  const [filter, setFilter] = useState<Filter>("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [q, setQ] = useState("");
+
+  const filtered = useMemo(() => {
+    const now = new Date();
+    const rs = filter === "today" ? startOfDay(now)
+      : filter === "week" ? startOfWeek(now)
+      : filter === "range" && from ? new Date(from) : null;
+    const re = filter === "range" && to ? (() => { const d = new Date(to); d.setHours(23,59,59,999); return d; })() : null;
+    return requests.filter(r => {
+      const t = new Date(r.created_at).getTime();
+      if (rs && t < rs.getTime()) return false;
+      if (re && t > re.getTime()) return false;
+      if (q.trim()) {
+        const s = q.toLowerCase();
+        if (!(profiles[r.user_id] || "").toLowerCase().includes(s)) return false;
+      }
+      return true;
+    });
+  }, [requests, filter, from, to, q, profiles]);
 
   const pendingTotal = requests.filter(r => r.status === "pending").reduce((s, r) => s + Number(r.amount), 0);
   const paidTotal = requests.filter(r => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
@@ -100,13 +158,36 @@ const AdminPayouts = () => {
           ))}
         </div>
 
+        <Card><CardContent className="p-4">
+          <div className="flex flex-wrap gap-3 items-end">
+            <Tabs value={filter} onValueChange={v => setFilter(v as Filter)}>
+              <TabsList>
+                <TabsTrigger value="today">Today</TabsTrigger>
+                <TabsTrigger value="week">This Week</TabsTrigger>
+                <TabsTrigger value="range">Date Range</TabsTrigger>
+                <TabsTrigger value="all">All</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {filter === "range" && (
+              <>
+                <Input type="date" value={from} onChange={e => setFrom(e.target.value)} className="w-40" />
+                <Input type="date" value={to} onChange={e => setTo(e.target.value)} className="w-40" />
+              </>
+            )}
+            <div className="flex-1 min-w-[200px] relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} className="pl-9" />
+            </div>
+          </div>
+        </CardContent></Card>
+
         {loading ? (
           <p className="text-center py-8 text-muted-foreground">Loading...</p>
-        ) : requests.length === 0 ? (
-          <Card><CardContent className="p-8 text-center text-muted-foreground">No withdrawal requests yet</CardContent></Card>
+        ) : filtered.length === 0 ? (
+          <Card><CardContent className="p-8 text-center text-muted-foreground">No withdrawal requests</CardContent></Card>
         ) : (
           <div className="space-y-3">
-            {requests.map(req => (
+            {filtered.map(req => (
               <Card key={req.id}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
