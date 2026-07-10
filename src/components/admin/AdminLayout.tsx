@@ -25,6 +25,7 @@ const navItems = [
   { label: "Commission Settings", icon: Settings, href: "/admin/mlm/commission" },
   { label: "MLM Reports", icon: Crown, href: "/admin/mlm/reports" },
   
+  { label: "Pair Matching Report", icon: BarChart3, href: "/admin/mlm/pair-matching" },
   { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Payouts", icon: Wallet, href: "/admin/payouts" },
