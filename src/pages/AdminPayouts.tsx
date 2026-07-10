@@ -61,6 +61,35 @@ const AdminPayouts = () => {
 
   const updateStatus = async (id: string, status: string) => {
     const adminNotes = notes[id] || "";
+    const req = requests.find(r => r.id === id);
+    if (!req) return;
+
+    // On approval or paid: deduct from wallet balance
+    if (status === "approved" || status === "paid") {
+      const { data: w, error: we } = await supabase
+        .from("wallets")
+        .select("balance, total_withdrawn")
+        .eq("user_id", req.user_id)
+        .single();
+      if (we || !w) {
+        toast({ title: "Wallet not found", description: we?.message, variant: "destructive" });
+        return;
+      }
+      const bal = Number(w.balance || 0);
+      if (bal < Number(req.amount)) {
+        toast({ title: "Insufficient wallet balance", description: `Available ₹${bal}, requested ₹${req.amount}`, variant: "destructive" });
+        return;
+      }
+      const { error: ue } = await supabase.from("wallets").update({
+        balance: bal - Number(req.amount),
+        total_withdrawn: Number(w.total_withdrawn || 0) + Number(req.amount),
+      }).eq("user_id", req.user_id);
+      if (ue) {
+        toast({ title: "Wallet update failed", description: ue.message, variant: "destructive" });
+        return;
+      }
+    }
+
     const { error } = await supabase
       .from("withdrawal_requests")
       .update({
@@ -78,6 +107,29 @@ const AdminPayouts = () => {
       fetchData();
     }
   };
+
+  const [filter, setFilter] = useState<Filter>("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [q, setQ] = useState("");
+
+  const filtered = useMemo(() => {
+    const now = new Date();
+    const rs = filter === "today" ? startOfDay(now)
+      : filter === "week" ? startOfWeek(now)
+      : filter === "range" && from ? new Date(from) : null;
+    const re = filter === "range" && to ? (() => { const d = new Date(to); d.setHours(23,59,59,999); return d; })() : null;
+    return requests.filter(r => {
+      const t = new Date(r.created_at).getTime();
+      if (rs && t < rs.getTime()) return false;
+      if (re && t > re.getTime()) return false;
+      if (q.trim()) {
+        const s = q.toLowerCase();
+        if (!(profiles[r.user_id] || "").toLowerCase().includes(s)) return false;
+      }
+      return true;
+    });
+  }, [requests, filter, from, to, q, profiles]);
 
   const pendingTotal = requests.filter(r => r.status === "pending").reduce((s, r) => s + Number(r.amount), 0);
   const paidTotal = requests.filter(r => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
