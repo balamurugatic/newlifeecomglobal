@@ -158,13 +158,36 @@ const AdminPayouts = () => {
           ))}
         </div>
 
+        <Card><CardContent className="p-4">
+          <div className="flex flex-wrap gap-3 items-end">
+            <Tabs value={filter} onValueChange={v => setFilter(v as Filter)}>
+              <TabsList>
+                <TabsTrigger value="today">Today</TabsTrigger>
+                <TabsTrigger value="week">This Week</TabsTrigger>
+                <TabsTrigger value="range">Date Range</TabsTrigger>
+                <TabsTrigger value="all">All</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {filter === "range" && (
+              <>
+                <Input type="date" value={from} onChange={e => setFrom(e.target.value)} className="w-40" />
+                <Input type="date" value={to} onChange={e => setTo(e.target.value)} className="w-40" />
+              </>
+            )}
+            <div className="flex-1 min-w-[200px] relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input placeholder="Search by name" value={q} onChange={e => setQ(e.target.value)} className="pl-9" />
+            </div>
+          </div>
+        </CardContent></Card>
+
         {loading ? (
           <p className="text-center py-8 text-muted-foreground">Loading...</p>
-        ) : requests.length === 0 ? (
-          <Card><CardContent className="p-8 text-center text-muted-foreground">No withdrawal requests yet</CardContent></Card>
+        ) : filtered.length === 0 ? (
+          <Card><CardContent className="p-8 text-center text-muted-foreground">No withdrawal requests</CardContent></Card>
         ) : (
           <div className="space-y-3">
-            {requests.map(req => (
+            {filtered.map(req => (
               <Card key={req.id}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
