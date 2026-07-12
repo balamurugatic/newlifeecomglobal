@@ -180,6 +180,7 @@ const App = () => (
             <Route path="/growth" element={<GrowthLanding />} />
             <Route path="/install" element={<Install />} />
             <Route path="/welcome" element={<Welcome />} />
+            <Route path="/welcome-activated" element={<WelcomeActivation />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/p/:id" element={<ProductDetail />} />
