@@ -20,6 +20,7 @@ const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const Install = lazy(() => import("./pages/Install"));
 const Welcome = lazy(() => import("./pages/Welcome"));
+const WelcomeActivation = lazy(() => import("./pages/WelcomeActivation"));
 const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
 const CertificateGenerator = lazy(() => import("./pages/CertificateGenerator"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
