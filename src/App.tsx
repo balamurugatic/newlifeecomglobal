@@ -20,6 +20,7 @@ const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const Install = lazy(() => import("./pages/Install"));
 const Welcome = lazy(() => import("./pages/Welcome"));
+const WelcomeActivation = lazy(() => import("./pages/WelcomeActivation"));
 const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
 const CertificateGenerator = lazy(() => import("./pages/CertificateGenerator"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -179,6 +180,7 @@ const App = () => (
             <Route path="/growth" element={<GrowthLanding />} />
             <Route path="/install" element={<Install />} />
             <Route path="/welcome" element={<Welcome />} />
+            <Route path="/welcome-activated" element={<WelcomeActivation />} />
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/p/:id" element={<ProductDetail />} />
