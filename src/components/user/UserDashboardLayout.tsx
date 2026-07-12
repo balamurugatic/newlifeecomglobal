@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, User, ShoppingBag, Users, Wallet,
   HeadphonesIcon, LogOut, ArrowLeft, ChevronRight, Menu, X,
-  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText, Gift, Crown, ShoppingCart, UserPlus
+  Network, IndianRupee, ShieldCheck, Landmark, IdCard, GraduationCap, FileText, Gift, Crown, ShoppingCart, UserPlus, Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { label: "AI Business Assistant", icon: Sparkles, href: "/dashboard/ai-assistant" },
   { label: "My Profile", icon: User, href: "/dashboard/profile" },
   { label: "KYC Verification", icon: ShieldCheck, href: "/dashboard/kyc" },
   { label: "Bank Details", icon: Landmark, href: "/dashboard/bank" },

@@ -91,6 +91,7 @@ const UserNetwork = lazy(() => import("./pages/UserNetwork"));
 const UserIncome = lazy(() => import("./pages/UserIncome"));
 const UserWallet = lazy(() => import("./pages/UserWallet"));
 const UserSupport = lazy(() => import("./pages/UserSupport"));
+const UserAIAssistant = lazy(() => import("./pages/UserAIAssistant"));
 const UserKYC = lazy(() => import("./pages/UserKYC"));
 const UserBank = lazy(() => import("./pages/UserBank"));
 const UserIDCard = lazy(() => import("./pages/UserIDCard"));
@@ -210,6 +211,7 @@ const App = () => (
             <Route path="/dashboard/income" element={<UserIncome />} />
             <Route path="/dashboard/wallet" element={<UserWallet />} />
             <Route path="/dashboard/support" element={<UserSupport />} />
+            <Route path="/dashboard/ai-assistant" element={<UserAIAssistant />} />
             <Route path="/dashboard/kyc" element={<UserKYC />} />
             <Route path="/dashboard/bank" element={<UserBank />} />
             <Route path="/dashboard/id-card" element={<UserIDCard />} />
