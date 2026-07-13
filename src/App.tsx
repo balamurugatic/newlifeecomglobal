@@ -144,6 +144,7 @@ const AdminSecurityAudit = lazy(() => import("./pages/AdminSecurityAudit"));
 const AdminVerificationAudit = lazy(() => import("./pages/AdminVerificationAudit"));
 const AdminSecurityIpAllowlist = lazy(() => import("./pages/AdminSecurityIpAllowlist"));
 const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPolicy"));
+const AdminBusinessReset = lazy(() => import("./pages/AdminBusinessReset"));
 const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
 const Admin2FAChallenge = lazy(() => import("./pages/Admin2FAChallenge"));
 
