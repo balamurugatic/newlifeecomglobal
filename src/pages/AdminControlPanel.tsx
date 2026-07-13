@@ -1,5 +1,5 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,11 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import {
   Sliders, Wallet, Network, ShoppingBag, UserPlus, Coins,
-  TrendingUp, ShieldCheck, BarChart3, Save, RotateCcw, ExternalLink,
+  TrendingUp, ShieldCheck, BarChart3, Save, RotateCcw, ExternalLink, Loader2,
 } from "lucide-react";
 
 /** Generic key/value settings registry persisted to mlm_settings table. */
@@ -84,6 +88,9 @@ const AdminControlPanel = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [kv, setKv] = useState<KV>({ ...DEFAULTS });
+  const [baseline, setBaseline] = useState<KV>({ ...DEFAULTS });
+  const [confirmReset, setConfirmReset] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -91,9 +98,26 @@ const AdminControlPanel = () => {
       const next = { ...DEFAULTS };
       (data || []).forEach((r: any) => { next[r.setting_key] = r.setting_value; });
       setKv(next);
+      setBaseline(next);
       setLoading(false);
     })();
   }, []);
+
+  const isDirty = useMemo(
+    () => Object.keys({ ...kv, ...baseline }).some(k => (kv[k] ?? "") !== (baseline[k] ?? "")),
+    [kv, baseline]
+  );
+
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = "You have unsaved changes. Do you really want to leave?";
+      return e.returnValue;
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
 
   const set = (k: string, v: string | boolean) =>
     setKv(prev => ({ ...prev, [k]: typeof v === "boolean" ? String(v) : v }));
@@ -101,18 +125,27 @@ const AdminControlPanel = () => {
   const bool = (k: string) => kv[k] === "true";
 
   const saveAll = async () => {
+    if (savingRef.current || !isDirty) return;
+    savingRef.current = true;
     setSaving(true);
     const rows = Object.entries(kv).map(([setting_key, setting_value]) => ({ setting_key, setting_value }));
     const { error } = await supabase.from("mlm_settings").upsert(rows, { onConflict: "setting_key" });
     setSaving(false);
-    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
-    else toast({ title: "Settings saved", description: "All modules updated successfully." });
+    savingRef.current = false;
+    if (error) {
+      toast({ title: "Save failed", description: error.message || "Please try again.", variant: "destructive" });
+    } else {
+      setBaseline({ ...kv });
+      toast({ title: "Withdrawal settings saved successfully." });
+    }
   };
 
-  const resetDefaults = () => {
-    setKv({ ...DEFAULTS });
-    toast({ title: "Reverted to defaults", description: "Click Save to persist." });
+  const doReset = () => {
+    setKv({ ...baseline });
+    setConfirmReset(false);
+    toast({ title: "Unsaved changes discarded" });
   };
+
 
   const Field = ({ k, label, type = "text", placeholder }: { k: string; label: string; type?: string; placeholder?: string }) => (
     <div className="space-y-1.5">
@@ -175,12 +208,18 @@ const AdminControlPanel = () => {
                 NEWLIFE • Full control over withdrawal, binary, repurchase, e-commerce, registration, wallets, income, security & reports.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={resetDefaults} className="rounded-full">
+            <div className="hidden md:flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setConfirmReset(true)}
+                disabled={!isDirty || saving}
+                className="rounded-full border-border text-muted-foreground hover:text-foreground"
+              >
                 <RotateCcw className="w-4 h-4 mr-1" /> Reset
               </Button>
-              <Button onClick={saveAll} disabled={saving || loading} className="btn-gold rounded-full">
-                <Save className="w-4 h-4 mr-1" /> {saving ? "Saving..." : "Save All"}
+              <Button onClick={saveAll} disabled={saving || loading || !isDirty} className="btn-gold rounded-full">
+                {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+                {saving ? "Saving..." : "Save All"}
               </Button>
             </div>
           </div>
@@ -373,7 +412,43 @@ const AdminControlPanel = () => {
             </TabsContent>
           </Tabs>
         )}
+
+        {/* Spacer for mobile sticky footer */}
+        <div className="h-20 md:hidden" />
       </div>
+
+      {/* Sticky mobile action footer */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur p-3 flex gap-2">
+        <Button
+          variant="outline"
+          onClick={() => setConfirmReset(true)}
+          disabled={!isDirty || saving}
+          className="flex-1 rounded-full"
+        >
+          <RotateCcw className="w-4 h-4 mr-1" /> Reset
+        </Button>
+        <Button onClick={saveAll} disabled={saving || loading || !isDirty} className="btn-gold rounded-full flex-1">
+          {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+          {saving ? "Saving..." : "Save All"}
+        </Button>
+      </div>
+
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to reset all withdrawal settings?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will discard all unsaved changes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doReset} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Reset
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
