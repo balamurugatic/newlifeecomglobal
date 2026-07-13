@@ -57,6 +57,7 @@ const navItems = [
   { label: "2FA Security", icon: Lock, href: "/admin/security/2fa" },
   { label: "Audit Logs", icon: ScrollText, href: "/admin/security/audit" },
   { label: "IP Allowlist", icon: ShieldCheck, href: "/admin/security/ip-allowlist" },
+  { label: "Business Reset", icon: ShieldCheck, href: "/admin/business-reset" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
