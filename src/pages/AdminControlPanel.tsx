@@ -412,7 +412,43 @@ const AdminControlPanel = () => {
             </TabsContent>
           </Tabs>
         )}
+
+        {/* Spacer for mobile sticky footer */}
+        <div className="h-20 md:hidden" />
       </div>
+
+      {/* Sticky mobile action footer */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur p-3 flex gap-2">
+        <Button
+          variant="outline"
+          onClick={() => setConfirmReset(true)}
+          disabled={!isDirty || saving}
+          className="flex-1 rounded-full"
+        >
+          <RotateCcw className="w-4 h-4 mr-1" /> Reset
+        </Button>
+        <Button onClick={saveAll} disabled={saving || loading || !isDirty} className="btn-gold rounded-full flex-1">
+          {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+          {saving ? "Saving..." : "Save All"}
+        </Button>
+      </div>
+
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to reset all withdrawal settings?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will discard all unsaved changes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertateDialogCancel_PLACEHOLDER>
+            <AlertDialogAction onClick={doReset} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Reset
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
