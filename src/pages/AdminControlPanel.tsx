@@ -88,6 +88,9 @@ const AdminControlPanel = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [kv, setKv] = useState<KV>({ ...DEFAULTS });
+  const [baseline, setBaseline] = useState<KV>({ ...DEFAULTS });
+  const [confirmReset, setConfirmReset] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -95,9 +98,26 @@ const AdminControlPanel = () => {
       const next = { ...DEFAULTS };
       (data || []).forEach((r: any) => { next[r.setting_key] = r.setting_value; });
       setKv(next);
+      setBaseline(next);
       setLoading(false);
     })();
   }, []);
+
+  const isDirty = useMemo(
+    () => Object.keys({ ...kv, ...baseline }).some(k => (kv[k] ?? "") !== (baseline[k] ?? "")),
+    [kv, baseline]
+  );
+
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = "You have unsaved changes. Do you really want to leave?";
+      return e.returnValue;
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
 
   const set = (k: string, v: string | boolean) =>
     setKv(prev => ({ ...prev, [k]: typeof v === "boolean" ? String(v) : v }));
@@ -105,18 +125,27 @@ const AdminControlPanel = () => {
   const bool = (k: string) => kv[k] === "true";
 
   const saveAll = async () => {
+    if (savingRef.current || !isDirty) return;
+    savingRef.current = true;
     setSaving(true);
     const rows = Object.entries(kv).map(([setting_key, setting_value]) => ({ setting_key, setting_value }));
     const { error } = await supabase.from("mlm_settings").upsert(rows, { onConflict: "setting_key" });
     setSaving(false);
-    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
-    else toast({ title: "Settings saved", description: "All modules updated successfully." });
+    savingRef.current = false;
+    if (error) {
+      toast({ title: "Save failed", description: error.message || "Please try again.", variant: "destructive" });
+    } else {
+      setBaseline({ ...kv });
+      toast({ title: "Withdrawal settings saved successfully." });
+    }
   };
 
-  const resetDefaults = () => {
-    setKv({ ...DEFAULTS });
-    toast({ title: "Reverted to defaults", description: "Click Save to persist." });
+  const doReset = () => {
+    setKv({ ...baseline });
+    setConfirmReset(false);
+    toast({ title: "Unsaved changes discarded" });
   };
+
 
   const Field = ({ k, label, type = "text", placeholder }: { k: string; label: string; type?: string; placeholder?: string }) => (
     <div className="space-y-1.5">
