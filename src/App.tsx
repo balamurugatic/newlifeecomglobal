@@ -281,6 +281,7 @@ const App = () => (
             <Route path="/admin/verification-audit" element={<AdminVerificationAudit />} />
             <Route path="/admin/security/ip-allowlist" element={<AdminSecurityIpAllowlist />} />
             <Route path="/admin/registration-policy" element={<AdminRegistrationPolicy />} />
+            <Route path="/admin/business-reset" element={<AdminBusinessReset />} />
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
