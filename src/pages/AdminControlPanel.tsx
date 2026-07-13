@@ -208,12 +208,18 @@ const AdminControlPanel = () => {
                 NEWLIFE • Full control over withdrawal, binary, repurchase, e-commerce, registration, wallets, income, security & reports.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={resetDefaults} className="rounded-full">
+            <div className="hidden md:flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setConfirmReset(true)}
+                disabled={!isDirty || saving}
+                className="rounded-full border-border text-muted-foreground hover:text-foreground"
+              >
                 <RotateCcw className="w-4 h-4 mr-1" /> Reset
               </Button>
-              <Button onClick={saveAll} disabled={saving || loading} className="btn-gold rounded-full">
-                <Save className="w-4 h-4 mr-1" /> {saving ? "Saving..." : "Save All"}
+              <Button onClick={saveAll} disabled={saving || loading || !isDirty} className="btn-gold rounded-full">
+                {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+                {saving ? "Saving..." : "Save All"}
               </Button>
             </div>
           </div>
