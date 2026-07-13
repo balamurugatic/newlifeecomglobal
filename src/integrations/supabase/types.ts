@@ -313,6 +313,77 @@ export type Database = {
         }
         Relationships: []
       }
+      business_reset_backups: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          notes: string | null
+          snapshot: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          snapshot: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      business_reset_logs: {
+        Row: {
+          admin_code: string | null
+          admin_id: string | null
+          admin_name: string | null
+          backup_id: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          records_reset: Json
+          reset_orders: boolean
+          status: string
+        }
+        Insert: {
+          admin_code?: string | null
+          admin_id?: string | null
+          admin_name?: string | null
+          backup_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          records_reset?: Json
+          reset_orders?: boolean
+          status?: string
+        }
+        Update: {
+          admin_code?: string | null
+          admin_id?: string | null
+          admin_name?: string | null
+          backup_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          records_reset?: Json
+          reset_orders?: boolean
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_reset_logs_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "business_reset_backups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_settings: {
         Row: {
           admin_number: string
@@ -4326,6 +4397,10 @@ export type Database = {
           total_pairs: number
           user_id: string
         }[]
+      }
+      admin_reset_business_volume: {
+        Args: { p_notes?: string; p_reset_orders?: boolean }
+        Returns: Json
       }
       apply_repurchase_to_order: {
         Args: { p_amount: number; p_order_id: string }
