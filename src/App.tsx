@@ -144,6 +144,7 @@ const AdminSecurityAudit = lazy(() => import("./pages/AdminSecurityAudit"));
 const AdminVerificationAudit = lazy(() => import("./pages/AdminVerificationAudit"));
 const AdminSecurityIpAllowlist = lazy(() => import("./pages/AdminSecurityIpAllowlist"));
 const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPolicy"));
+const AdminBusinessReset = lazy(() => import("./pages/AdminBusinessReset"));
 const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
 const Admin2FAChallenge = lazy(() => import("./pages/Admin2FAChallenge"));
 
@@ -280,6 +281,7 @@ const App = () => (
             <Route path="/admin/verification-audit" element={<AdminVerificationAudit />} />
             <Route path="/admin/security/ip-allowlist" element={<AdminSecurityIpAllowlist />} />
             <Route path="/admin/registration-policy" element={<AdminRegistrationPolicy />} />
+            <Route path="/admin/business-reset" element={<AdminBusinessReset />} />
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
