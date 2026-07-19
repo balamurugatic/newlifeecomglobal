@@ -351,11 +351,14 @@ const AdminCreateUser = () => {
           </CardContent>
         </Card>
 
+        {missingFields.length > 0 && (
+          <p className="text-xs text-amber-600 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> Missing: {missingFields.join(", ")}</p>
+        )}
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => navigate("/admin/users")} className="flex-1">
             Cancel
           </Button>
-          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg || !passwordsMatch} className="flex-1">
+          <Button onClick={submit} disabled={loading || missingFields.length > 0} className="flex-1">
             {loading ? "Creating..." : "Create & Run Automation"}
           </Button>
         </div>
