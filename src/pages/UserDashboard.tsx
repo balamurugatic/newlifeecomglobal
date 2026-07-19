@@ -7,6 +7,7 @@ import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import StatusBadge from "@/components/user/StatusBadge";
 import AffiliateLinkCard from "@/components/user/AffiliateLinkCard";
 import RepurchaseWalletCard from "@/components/user/RepurchaseWalletCard";
+import PvSummaryCard from "@/components/user/PvSummaryCard";
 
 import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle, TrendingUp, Crown } from "lucide-react";
 
@@ -126,6 +127,8 @@ const UserDashboard = () => {
             </div>
           </CardContent>
         </Card>
+
+        <PvSummaryCard />
 
         <RepurchaseWalletCard />
 
