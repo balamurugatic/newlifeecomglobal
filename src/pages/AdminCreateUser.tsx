@@ -224,7 +224,7 @@ const AdminCreateUser = () => {
                   onChange={e => { setSponsorInput(e.target.value); setSponsorValid(null); setSponsorName(""); }}
                   placeholder="e.g. NL1000"
                 />
-                <Button variant="outline" onClick={lookupSponsor} disabled={!sponsorInput.trim() || sponsorLoading}>
+                <Button variant="outline" onClick={() => lookupSponsor()} disabled={!sponsorInput.trim() || sponsorLoading}>
                   <Search className="w-4 h-4" />
                 </Button>
               </div>
