@@ -53,10 +53,11 @@ const AdminCreateUser = () => {
     user_id: string; member_code: string; password: string; wa_link: string;
   } | null>(null);
 
-  const lookupSponsor = async () => {
-    if (!sponsorInput.trim()) return;
+  const lookupSponsor = async (codeArg?: string) => {
+    const raw = (codeArg ?? sponsorInput).trim();
+    if (!raw) return;
     setSponsorLoading(true);
-    const code = sponsorInput.trim().toUpperCase();
+    const code = raw.toUpperCase();
     const { data } = await supabase
       .from("mlm_members")
       .select("id, user_id, member_code")
@@ -71,6 +72,25 @@ const AdminCreateUser = () => {
     }
     setSponsorLoading(false);
   };
+
+  // Auto-lookup sponsor as user types (debounced)
+  useEffect(() => {
+    if (!sponsorInput.trim()) { setSponsorValid(null); setSponsorName(""); return; }
+    const t = setTimeout(() => lookupSponsor(sponsorInput), 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sponsorInput]);
+
+  const missingFields = (() => {
+    const m: string[] = [];
+    if (!fullName.trim()) m.push("Full Name");
+    if (!email.trim()) m.push("Email");
+    if (!sponsorInput.trim()) m.push("Sponsor ID");
+    else if (sponsorValid !== true) m.push("Valid Sponsor");
+    if (!pkg) m.push("Package");
+    if (customPassword && customPassword !== confirmPassword) m.push("Matching Password");
+    return m;
+  })();
 
   const passwordsMatch = !customPassword || customPassword === confirmPassword;
 
