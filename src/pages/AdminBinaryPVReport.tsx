@@ -34,8 +34,9 @@ const AdminBinaryPVReport = () => {
     if (to) query = query.lte("created_at", to + "T23:59:59");
     if (pkg) query = query.eq("package", pkg);
     const { data } = await query;
-    setRows((data as Row[]) || []);
-    const ids = Array.from(new Set(((data as Row[]) || []).flatMap(r => [r.user_id, r.source_user_id].filter(Boolean))));
+    const list = ((data as unknown) as Row[]) || [];
+    setRows(list);
+    const ids = Array.from(new Set(list.flatMap(r => [r.user_id, r.source_user_id].filter(Boolean))));
     if (ids.length) {
       const { data: ms } = await supabase
         .from("mlm_members")
