@@ -53,10 +53,11 @@ const AdminCreateUser = () => {
     user_id: string; member_code: string; password: string; wa_link: string;
   } | null>(null);
 
-  const lookupSponsor = async () => {
-    if (!sponsorInput.trim()) return;
+  const lookupSponsor = async (codeArg?: string) => {
+    const raw = (codeArg ?? sponsorInput).trim();
+    if (!raw) return;
     setSponsorLoading(true);
-    const code = sponsorInput.trim().toUpperCase();
+    const code = raw.toUpperCase();
     const { data } = await supabase
       .from("mlm_members")
       .select("id, user_id, member_code")
@@ -71,6 +72,25 @@ const AdminCreateUser = () => {
     }
     setSponsorLoading(false);
   };
+
+  // Auto-lookup sponsor as user types (debounced)
+  useEffect(() => {
+    if (!sponsorInput.trim()) { setSponsorValid(null); setSponsorName(""); return; }
+    const t = setTimeout(() => lookupSponsor(sponsorInput), 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sponsorInput]);
+
+  const missingFields = (() => {
+    const m: string[] = [];
+    if (!fullName.trim()) m.push("Full Name");
+    if (!email.trim()) m.push("Email");
+    if (!sponsorInput.trim()) m.push("Sponsor ID");
+    else if (sponsorValid !== true) m.push("Valid Sponsor");
+    if (!pkg) m.push("Package");
+    if (customPassword && customPassword !== confirmPassword) m.push("Matching Password");
+    return m;
+  })();
 
   const passwordsMatch = !customPassword || customPassword === confirmPassword;
 
@@ -204,7 +224,7 @@ const AdminCreateUser = () => {
                   onChange={e => { setSponsorInput(e.target.value); setSponsorValid(null); setSponsorName(""); }}
                   placeholder="e.g. NL1000"
                 />
-                <Button variant="outline" onClick={lookupSponsor} disabled={!sponsorInput.trim() || sponsorLoading}>
+                <Button variant="outline" onClick={() => lookupSponsor()} disabled={!sponsorInput.trim() || sponsorLoading}>
                   <Search className="w-4 h-4" />
                 </Button>
               </div>
@@ -331,11 +351,14 @@ const AdminCreateUser = () => {
           </CardContent>
         </Card>
 
+        {missingFields.length > 0 && (
+          <p className="text-xs text-amber-600 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> Missing: {missingFields.join(", ")}</p>
+        )}
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => navigate("/admin/users")} className="flex-1">
             Cancel
           </Button>
-          <Button onClick={submit} disabled={loading || sponsorValid !== true || !pkg || !passwordsMatch} className="flex-1">
+          <Button onClick={submit} disabled={loading || missingFields.length > 0} className="flex-1">
             {loading ? "Creating..." : "Create & Run Automation"}
           </Button>
         </div>
