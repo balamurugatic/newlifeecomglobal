@@ -125,6 +125,8 @@ const Webinars = lazy(() => import("./pages/Webinars"));
 const WebinarRegister = lazy(() => import("./pages/WebinarRegister"));
 const AdminWebinars = lazy(() => import("./pages/AdminWebinars"));
 const AdminPVHistory = lazy(() => import("./pages/AdminPVHistory"));
+const AdminPVDashboard = lazy(() => import("./pages/AdminPVDashboard"));
+const AdminBinaryPVReport = lazy(() => import("./pages/AdminBinaryPVReport"));
 const AdminMlmPackages = lazy(() => import("./pages/AdminMlmPackages"));
 const AdminMlmPositions = lazy(() => import("./pages/AdminMlmPositions"));
 const AdminMlmSlabs = lazy(() => import("./pages/AdminMlmSlabs"));
@@ -204,6 +206,8 @@ const App = () => (
             <Route path="/webinars/:id" element={<WebinarRegister />} />
             <Route path="/admin/webinars" element={<AdminWebinars />} />
             <Route path="/admin/pv-history" element={<AdminPVHistory />} />
+            <Route path="/admin/pv-dashboard" element={<AdminPVDashboard />} />
+            <Route path="/admin/pv-report" element={<AdminBinaryPVReport />} />
             {/* User Dashboard */}
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/dashboard/profile" element={<UserProfile />} />
