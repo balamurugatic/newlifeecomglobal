@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   UserPlus, Search, ArrowLeft, CheckCircle2, Copy, MessageCircle, ExternalLink, Eye, EyeOff, AlertTriangle,
 } from "lucide-react";
+import PackagePicker, { PackageOption } from "@/components/registration/PackagePicker";
 
 const AdminCreateUser = () => {
   const navigate = useNavigate();
@@ -28,22 +29,8 @@ const AdminCreateUser = () => {
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [position, setPosition] = useState<"auto" | "left" | "right">("auto");
   const [pkg, setPkg] = useState<string>("");
-  const [packages, setPackages] = useState<Array<{ id: string; name: string; amount: number; pv: number }>>([]);
+  const [selectedPackage, setSelectedPackage] = useState<PackageOption | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("mlm_packages")
-        .select("id,name,amount,pv,active,sort_order")
-        .eq("active", true)
-        .order("sort_order", { ascending: true })
-        .order("amount", { ascending: true });
-      const list = (data || []).map((p: any) => ({ id: p.id, name: p.name, amount: Number(p.amount), pv: Number(p.pv) }));
-      setPackages(list);
-      if (list.length && !pkg) setPkg(String(list[0].amount));
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const [customPassword, setCustomPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -257,48 +244,18 @@ const AdminCreateUser = () => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Package *</Label>
-              {!packages.length ? (
-                <div className="rounded-lg border-2 border-dashed border-border p-6 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    No packages available. Please create a package from{" "}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/admin/mlm/packages")}
-                      className="text-primary underline font-medium"
-                    >
-                      Package Management
-                    </button>
-                    .
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {packages.map((p) => {
-                    const selected = pkg === String(p.amount);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setPkg(String(p.amount))}
-                        className={`text-left p-4 rounded-lg border-2 transition-all ${
-                          selected
-                            ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                            : "border-border bg-secondary/30 hover:border-primary/50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-sm">{p.name}</span>
-                          {selected && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                        </div>
-                        <div className="text-lg font-bold text-primary">
-                          ₹{p.amount.toLocaleString("en-IN")}
-                        </div>
-                        <div className="text-xs text-muted-foreground mt-1">
-                          PV: {p.pv.toLocaleString("en-IN")} · BV: {(p.pv * 100).toLocaleString("en-IN")}
-                        </div>
-                      </button>
-                    );
-                  })}
+              <PackagePicker
+                value={selectedPackage?.id ?? null}
+                onChange={(p) => {
+                  setSelectedPackage(p);
+                  setPkg(p ? p.name : "");
+                }}
+              />
+              {selectedPackage && (
+                <div className="text-xs text-muted-foreground mt-1">
+                  Selected: <span className="font-medium">{selectedPackage.name}</span> ·{" "}
+                  ₹{Number(selectedPackage.invoice_amount || selectedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
+                  {Number(selectedPackage.total_pv).toFixed(0)} PV
                 </div>
               )}
             </div>

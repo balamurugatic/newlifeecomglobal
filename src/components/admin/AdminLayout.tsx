@@ -17,7 +17,7 @@ type NavItem = { label: string; icon: any; href: string };
 const primaryNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
   { label: "Products", icon: Package, href: "/admin/products" },
-  { label: "Packages", icon: Boxes, href: "/admin/packages" },
+  { label: "Package Master", icon: Boxes, href: "/admin/packages" },
   { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
   { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
   { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
@@ -32,7 +32,7 @@ const primaryNav: NavItem[] = [
 
 const moreNav: NavItem[] = [
   { label: "MLM Tree", icon: Users, href: "/admin/mlm/tree" },
-  { label: "MLM Packages", icon: Boxes, href: "/admin/mlm/packages" },
+  // Legacy: MLM Packages now unified into "Package Master" (/admin/packages)
   { label: "Positions / Ranks", icon: Users, href: "/admin/mlm/positions" },
   { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
   { label: "MLM Reports", icon: BarChart3, href: "/admin/mlm/reports" },
