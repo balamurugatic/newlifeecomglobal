@@ -107,6 +107,7 @@ const UserPayouts = lazy(() => import("./pages/UserPayouts"));
 const AdminPayoutManagement = lazy(() => import("./pages/AdminPayoutManagement"));
 const AdminPopups = lazy(() => import("./pages/AdminPopups"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
+const AdminPackageMaster = lazy(() => import("./pages/AdminPackageMaster"));
 const UserDirectWallet = lazy(() => import("./pages/UserDirectWallet"));
 const UserAffiliateTransactions = lazy(() => import("./pages/UserAffiliateTransactions"));
 const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
