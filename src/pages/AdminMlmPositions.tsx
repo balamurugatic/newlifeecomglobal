@@ -1,147 +1,258 @@
-import AdminLayout from "@/components/admin/AdminLayout";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
+import AdminLayout from "@/components/admin/AdminLayout";
+import PageHeader from "@/components/admin/ui/PageHeader";
+import DataTable, { Column } from "@/components/admin/ui/DataTable";
+import { FormCard, FormGrid, Field, FormActions } from "@/components/admin/ui/FormRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Edit2, Plus, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Plus, Trash2, Save, FileDown, FileSpreadsheet, Search } from "lucide-react";
-import { exportToExcel, exportToPDF } from "@/lib/exportUtils";
 
 type Position = {
   id: string;
   name: string;
   pair_count: number;
-  required_self_pv: number;
-  required_team_pv: number;
-  reward: number;
-  reward_description: string | null;
-  is_top_position: boolean;
   active: boolean;
   sort_order: number;
 };
 
-const empty: Omit<Position, "id"> = {
-  name: "", pair_count: 0, required_self_pv: 0, required_team_pv: 0,
-  reward: 0, reward_description: "", is_top_position: false, active: true, sort_order: 0,
-};
+const DEFAULT_RANKS: { level: number; name: string; pairs: number }[] = [
+  { level: 1, name: "Associate Partner", pairs: 1 },
+  { level: 2, name: "Growth Consultant", pairs: 5 },
+  { level: 3, name: "Team Leader", pairs: 15 },
+  { level: 4, name: "Business Organizer", pairs: 30 },
+  { level: 5, name: "Development Guide", pairs: 60 },
+  { level: 6, name: "Area Coordinator", pairs: 120 },
+  { level: 7, name: "Senior Presenter", pairs: 250 },
+  { level: 8, name: "Executive Trainer", pairs: 500 },
+  { level: 9, name: "Entrepreneur", pairs: 1000 },
+  { level: 10, name: "National Mentor", pairs: 2500 },
+  { level: 11, name: "Global Mentor", pairs: 5000 },
+  { level: 12, name: "Global Master", pairs: 10000 },
+];
+
+const emptyForm = { level: "", name: "", pairs: "", active: true };
 
 const AdminMlmPositions = () => {
+  const { toast } = useToast();
   const [rows, setRows] = useState<Position[]>([]);
   const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Position | null>(null);
-  const [query, setQuery] = useState("");
-  const { toast } = useToast();
+  const [form, setForm] = useState({ ...emptyForm });
+  const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   const load = async () => {
     setLoading(true);
-    const { data } = await supabase.from("mlm_positions").select("*").order("sort_order").order("pair_count");
-    setRows((data || []) as Position[]);
+    const { data } = await supabase
+      .from("mlm_positions")
+      .select("id,name,pair_count,active,sort_order")
+      .order("sort_order", { ascending: true })
+      .order("pair_count", { ascending: true });
+    setRows((data as any) ?? []);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
 
-  const save = async () => {
-    if (!editing) return;
-    if (!editing.name.trim()) return toast({ title: "Name required", variant: "destructive" });
-    const payload: any = { ...editing };
-    delete payload.id;
-    if (editing.is_top_position) {
-      await supabase.from("mlm_positions").update({ is_top_position: false }).neq("id", editing.id || "00000000-0000-0000-0000-000000000000");
-    }
-    const { error } = editing.id
-      ? await supabase.from("mlm_positions").update(payload).eq("id", editing.id)
-      : await supabase.from("mlm_positions").insert(payload);
-    if (error) return toast({ title: error.message, variant: "destructive" });
-    toast({ title: "Position saved" });
-    setEditing(null); load();
+  const openNew = () => {
+    setEditing(null);
+    setForm({ level: String((rows[rows.length - 1]?.sort_order ?? 0) + 1), name: "", pairs: "", active: true });
+    setOpen(true);
+  };
+  const openEdit = (p: Position) => {
+    setEditing(p);
+    setForm({
+      level: String(p.sort_order || ""),
+      name: p.name,
+      pairs: String(p.pair_count ?? ""),
+      active: p.active,
+    });
+    setOpen(true);
   };
 
-  const remove = async (id: string) => {
-    if (!confirm("Delete position?")) return;
-    await supabase.from("mlm_positions").delete().eq("id", id);
+  const save = async () => {
+    if (!form.name.trim() || !form.pairs || !form.level) {
+      return toast({ title: "Level, Position Name and Required Pairs are required", variant: "destructive" });
+    }
+    setSaving(true);
+    const payload: any = {
+      name: form.name.trim(),
+      pair_count: Number(form.pairs),
+      sort_order: Number(form.level),
+      active: form.active,
+      required_self_pv: 0,
+      required_team_pv: 0,
+      reward: 0,
+      reward_description: null,
+      is_top_position: false,
+    };
+    const { error } = editing
+      ? await supabase.from("mlm_positions").update(payload).eq("id", editing.id)
+      : await supabase.from("mlm_positions").insert(payload);
+    setSaving(false);
+    if (error) return toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    toast({ title: editing ? "Position updated" : "Position added" });
+    setOpen(false);
     load();
   };
 
-  const filtered = rows.filter((r) => r.name.toLowerCase().includes(query.toLowerCase()));
-  const exportRows = filtered.map((r) => ({
-    Name: r.name, "Pair Count": r.pair_count, "Self PV": r.required_self_pv,
-    "Team PV": r.required_team_pv, Reward: r.reward, Top: r.is_top_position ? "Yes" : "No", Active: r.active ? "Yes" : "No",
-  }));
+  const loadDefaults = async () => {
+    if (!confirm("Replace current positions with the default 12-level rank structure?")) return;
+    setSeeding(true);
+    await supabase.from("mlm_positions").delete().gte("pair_count", 0);
+    const payload = DEFAULT_RANKS.map((r) => ({
+      name: r.name,
+      pair_count: r.pairs,
+      sort_order: r.level,
+      active: true,
+      required_self_pv: 0,
+      required_team_pv: 0,
+      reward: 0,
+      reward_description: null,
+      is_top_position: false,
+    }));
+    const { error } = await supabase.from("mlm_positions").insert(payload);
+    setSeeding(false);
+    if (error) return toast({ title: "Failed to load defaults", description: error.message, variant: "destructive" });
+    toast({ title: "Default rank structure loaded" });
+    load();
+  };
+
+  const toggleActive = async (p: Position) => {
+    await supabase.from("mlm_positions").update({ active: !p.active }).eq("id", p.id);
+    load();
+  };
+
+  const columns: Column<Position>[] = [
+    {
+      key: "sort_order",
+      header: "Level",
+      className: "w-24",
+      render: (p) => (
+        <span className="inline-flex items-center justify-center min-w-[36px] h-7 px-2 rounded-md bg-[#F0FDF4] text-[#15803D] text-xs font-semibold">
+          L{p.sort_order || "—"}
+        </span>
+      ),
+      exportValue: (p) => `L${p.sort_order}`,
+    },
+    { key: "name", header: "Position Name", render: (p) => <span className="font-medium text-[#111827]">{p.name}</span> },
+    {
+      key: "pair_count",
+      header: "Required Matching Pairs",
+      render: (p) => <span className="tabular-nums">{Number(p.pair_count).toLocaleString("en-IN")}</span>,
+      exportValue: (p) => p.pair_count,
+    },
+    {
+      key: "active",
+      header: "Status",
+      render: (p) =>
+        p.active ? (
+          <button onClick={() => toggleActive(p)} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> Active
+          </button>
+        ) : (
+          <button onClick={() => toggleActive(p)} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#9CA3AF]" /> Inactive
+          </button>
+        ),
+      exportValue: (p) => (p.active ? "Active" : "Inactive"),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      className: "text-right w-24",
+      render: (p) => (
+        <div className="flex items-center justify-end">
+          <Button size="sm" variant="outline" onClick={() => openEdit(p)} className="h-8">
+            <Edit2 className="w-3.5 h-3.5 mr-1" /> Edit
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <h1 className="font-display text-2xl font-bold flex items-center gap-2">
-            <Crown className="w-6 h-6" /> Position Management
-          </h1>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => exportToExcel(exportRows, "positions")}><FileSpreadsheet className="w-4 h-4 mr-1" /> Excel</Button>
-            <Button variant="outline" size="sm" onClick={() => exportToPDF("Positions", Object.keys(exportRows[0] || {}), exportRows.map((r) => Object.values(r) as any), "positions")}><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
-            <Button onClick={() => setEditing({ id: "", ...empty })} className="rounded-full"><Plus className="w-4 h-4 mr-1" /> Add Position</Button>
+      <PageHeader
+        title="Position Management"
+        subtitle="Configure rank levels. Qualification is based only on matching pairs."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={loadDefaults} disabled={seeding}>
+              <RefreshCw className={`w-4 h-4 mr-1 ${seeding ? "animate-spin" : ""}`} /> Load Defaults
+            </Button>
+            <Button onClick={openNew} className="bg-[#16A34A] hover:bg-[#15803D] text-white">
+              <Plus className="w-4 h-4 mr-1" /> Add Position
+            </Button>
           </div>
+        }
+      />
+
+      {/* Qualification rules card */}
+      <div className="mb-4 bg-white border border-[#E5E7EB] rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-[#111827] mb-2">Qualification Rules</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-[#374151]">
+          {["Active Package Required", "Left Leg Active", "Right Leg Active", "Required Matching Pairs Completed"].map((r) => (
+            <div key={r} className="flex items-center gap-2">
+              <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#F0FDF4] text-[#15803D] text-xs">✓</span>
+              {r}
+            </div>
+          ))}
         </div>
-
-        <div className="relative max-w-sm">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-
-        {editing && (
-          <Card>
-            <CardContent className="p-6 space-y-4">
-              <h2 className="font-bold">{editing.id ? "Edit" : "New"} Position</h2>
-              <div className="grid sm:grid-cols-3 gap-4">
-                <div><Label>Name *</Label><Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></div>
-                <div><Label>Pair Count</Label><Input type="number" value={editing.pair_count} onChange={(e) => setEditing({ ...editing, pair_count: Number(e.target.value) })} /></div>
-                <div><Label>Reward (₹)</Label><Input type="number" value={editing.reward} onChange={(e) => setEditing({ ...editing, reward: Number(e.target.value) })} /></div>
-                <div><Label>Required Self PV</Label><Input type="number" value={editing.required_self_pv} onChange={(e) => setEditing({ ...editing, required_self_pv: Number(e.target.value) })} /></div>
-                <div><Label>Required Team PV</Label><Input type="number" value={editing.required_team_pv} onChange={(e) => setEditing({ ...editing, required_team_pv: Number(e.target.value) })} /></div>
-                <div><Label>Sort Order</Label><Input type="number" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} /></div>
-                <div className="sm:col-span-3"><Label>Reward Description</Label><Input value={editing.reward_description || ""} onChange={(e) => setEditing({ ...editing, reward_description: e.target.value })} /></div>
-                <div className="flex items-end gap-2"><Switch checked={editing.is_top_position} onCheckedChange={(v) => setEditing({ ...editing, is_top_position: v })} /><Label>Top Position</Label></div>
-                <div className="flex items-end gap-2"><Switch checked={editing.active} onCheckedChange={(v) => setEditing({ ...editing, active: v })} /><Label>Active</Label></div>
-              </div>
-              <div className="flex gap-2"><Button onClick={save}><Save className="w-4 h-4 mr-1" /> Save</Button><Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button></div>
-            </CardContent>
-          </Card>
-        )}
-
-        {loading ? <p className="text-center py-8 text-muted-foreground">Loading…</p> : (
-          <Card>
-            <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/40">
-                  <tr>
-                    <th className="text-left p-3">Name</th><th className="text-left p-3">Pairs</th><th className="text-left p-3">Self PV</th>
-                    <th className="text-left p-3">Team PV</th><th className="text-left p-3">Reward</th><th className="text-left p-3">Top</th>
-                    <th className="text-left p-3">Active</th><th className="text-right p-3">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((r) => (
-                    <tr key={r.id} className="border-t border-border">
-                      <td className="p-3 font-medium">{r.name}</td><td className="p-3">{r.pair_count}</td>
-                      <td className="p-3">{r.required_self_pv}</td><td className="p-3">{r.required_team_pv}</td>
-                      <td className="p-3">₹{r.reward}</td><td className="p-3">{r.is_top_position ? "👑" : "—"}</td>
-                      <td className="p-3"><Switch checked={r.active} onCheckedChange={async () => { await supabase.from("mlm_positions").update({ active: !r.active }).eq("id", r.id); load(); }} /></td>
-                      <td className="p-3 text-right space-x-2">
-                        <Button size="sm" variant="outline" onClick={() => setEditing({ ...r })}>Edit</Button>
-                        <Button size="sm" variant="ghost" onClick={() => remove(r.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!filtered.length && <tr><td colSpan={8} className="text-center py-8 text-muted-foreground">No positions</td></tr>}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-        )}
       </div>
+
+      {loading ? (
+        <div className="bg-white border border-[#E5E7EB] rounded-lg p-10 text-center text-[#6B7280]">Loading…</div>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={rows}
+          searchKeys={["name"]}
+          searchPlaceholder="Search positions…"
+          exportFilename="positions"
+          rowKey={(p) => p.id}
+          emptyMessage="No positions configured. Click 'Load Defaults' to set up the standard 12-level structure."
+        />
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editing ? "Edit Position" : "Add Position"}</DialogTitle>
+          </DialogHeader>
+          <FormCard>
+            <FormGrid>
+              <Field label="Level" required>
+                <Input className="h-11" type="number" min={1} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} placeholder="e.g. 1" />
+              </Field>
+              <Field label="Required Matching Pairs" required>
+                <Input className="h-11" type="number" min={0} value={form.pairs} onChange={(e) => setForm({ ...form, pairs: e.target.value })} placeholder="e.g. 15" />
+              </Field>
+              <Field label="Position Name" required className="md:col-span-2">
+                <Input className="h-11" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Team Leader" />
+              </Field>
+              <Field label="Status" className="md:col-span-2">
+                <div className="flex items-center gap-3 h-11">
+                  <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
+                  <span className="text-sm text-[#6B7280]">{form.active ? "Active" : "Inactive"}</span>
+                </div>
+              </Field>
+            </FormGrid>
+            <FormActions>
+              <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>Cancel</Button>
+              <Button onClick={save} disabled={saving} className="bg-[#16A34A] hover:bg-[#15803D] text-white h-11 px-6">
+                {saving ? "Saving…" : "Save"}
+              </Button>
+            </FormActions>
+          </FormCard>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
+
 export default AdminMlmPositions;
