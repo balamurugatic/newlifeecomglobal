@@ -269,13 +269,16 @@ const App = () => (
             <Route path="/admin/training" element={<AdminTraining />} />
             <Route path="/admin/documents" element={<AdminDocuments />} />
             <Route path="/admin/popups" element={<AdminPopups />} />
-            <Route path="/admin/packages" element={<AdminPackages />} />
+            <Route path="/admin/packages" element={<AdminPackageMaster />} />
+            <Route path="/admin/packages/legacy" element={<AdminPackages />} />
+            <Route path="/admin/package-master" element={<AdminPackageMaster />} />
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/statement-settings" element={<AdminStatementSettings />} />
             
-            <Route path="/admin/mlm/packages" element={<AdminMlmPackages />} />
+            <Route path="/admin/mlm/packages" element={<AdminPackageMaster />} />
+            <Route path="/admin/mlm/packages/legacy" element={<AdminMlmPackages />} />
             <Route path="/admin/mlm/positions" element={<AdminMlmPositions />} />
             <Route path="/admin/mlm/slabs" element={<AdminMlmSlabs />} />
             <Route path="/admin/mlm/commission" element={<AdminMlmCommission />} />
