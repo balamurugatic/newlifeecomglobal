@@ -149,6 +149,9 @@ const AdminRegistrationPolicy = lazy(() => import("./pages/AdminRegistrationPoli
 const AdminBusinessReset = lazy(() => import("./pages/AdminBusinessReset"));
 const AdminRegistrationAudit = lazy(() => import("./pages/AdminRegistrationAudit"));
 const Admin2FAChallenge = lazy(() => import("./pages/Admin2FAChallenge"));
+const AdminProducts = lazy(() => import("./pages/AdminProducts"));
+const AdminPVSettings = lazy(() => import("./pages/AdminPVSettings"));
+const AdminIncomePlans = lazy(() => import("./pages/AdminIncomePlans"));
 
 // Tuned cache: avoid refetching on every focus/mount; keep data warm 5 min.
 const queryClient = new QueryClient({
@@ -235,6 +238,9 @@ const App = () => (
             <Route path="/dashboard/pv-history" element={<UserPVHistory />} />
             {/* Admin */}
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/products" element={<AdminProducts />} />
+            <Route path="/admin/pv-settings" element={<AdminPVSettings />} />
+            <Route path="/admin/income-plans" element={<AdminIncomePlans />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/leads" element={<AdminLeads />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
