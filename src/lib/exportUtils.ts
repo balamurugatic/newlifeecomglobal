@@ -9,6 +9,36 @@ export const exportToExcel = (rows: any[], filename: string, sheetName = "Sheet1
   XLSX.writeFile(wb, `${filename}.xlsx`);
 };
 
+export const exportToCSV = (rows: any[], filename: string) => {
+  if (!rows.length) {
+    const blob = new Blob([""], { type: "text/csv;charset=utf-8;" });
+    triggerDownload(blob, `${filename}.csv`);
+    return;
+  }
+  const headers = Object.keys(rows[0]);
+  const escape = (val: any) => {
+    const s = val == null ? "" : String(val);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [
+    headers.join(","),
+    ...rows.map((r) => headers.map((h) => escape(r[h])).join(",")),
+  ].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  triggerDownload(blob, `${filename}.csv`);
+};
+
+const triggerDownload = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
 export const exportToPDF = (
   title: string,
   columns: string[],
