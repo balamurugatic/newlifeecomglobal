@@ -2430,6 +2430,132 @@ export type Database = {
         }
         Relationships: []
       }
+      package_items: {
+        Row: {
+          created_at: string
+          gst_amount: number
+          gst_percent: number
+          hsn_code: string | null
+          id: string
+          line_total: number
+          package_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          sort_order: number
+          unit_dp: number
+          unit_mrp: number
+          unit_pv: number
+        }
+        Insert: {
+          created_at?: string
+          gst_amount?: number
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          line_total?: number
+          package_id: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+          sort_order?: number
+          unit_dp?: number
+          unit_mrp?: number
+          unit_pv?: number
+        }
+        Update: {
+          created_at?: string
+          gst_amount?: number
+          gst_percent?: number
+          hsn_code?: string | null
+          id?: string
+          line_total?: number
+          package_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          sort_order?: number
+          unit_dp?: number
+          unit_mrp?: number
+          unit_pv?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_items_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean
+          category: Database["public"]["Enums"]["package_category"]
+          created_at: string
+          created_by: string | null
+          description: string | null
+          gst_amount: number
+          gst_percent: number
+          id: string
+          image_url: string | null
+          invoice_amount: number
+          legacy_mlm_package_id: string | null
+          name: string
+          sort_order: number
+          total_dp: number
+          total_mrp: number
+          total_pv: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["package_category"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          gst_amount?: number
+          gst_percent?: number
+          id?: string
+          image_url?: string | null
+          invoice_amount?: number
+          legacy_mlm_package_id?: string | null
+          name: string
+          sort_order?: number
+          total_dp?: number
+          total_mrp?: number
+          total_pv?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: Database["public"]["Enums"]["package_category"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          gst_amount?: number
+          gst_percent?: number
+          id?: string
+          image_url?: string | null
+          invoice_amount?: number
+          legacy_mlm_package_id?: string | null
+          name?: string
+          sort_order?: number
+          total_dp?: number
+          total_mrp?: number
+          total_pv?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payout_logs: {
         Row: {
           action: string
@@ -2709,6 +2835,7 @@ export type Database = {
           active: boolean
           affiliate_enabled: boolean
           affiliate_percent: number
+          brand: string | null
           category: string
           created_at: string
           created_by: string | null
@@ -2726,6 +2853,7 @@ export type Database = {
           price: number
           pv: number
           repurchase_pv: number
+          sku: string | null
           stock_quantity: number
           unit: string
         }
@@ -2733,6 +2861,7 @@ export type Database = {
           active?: boolean
           affiliate_enabled?: boolean
           affiliate_percent?: number
+          brand?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
@@ -2750,6 +2879,7 @@ export type Database = {
           price?: number
           pv?: number
           repurchase_pv?: number
+          sku?: string | null
           stock_quantity?: number
           unit?: string
         }
@@ -2757,6 +2887,7 @@ export type Database = {
           active?: boolean
           affiliate_enabled?: boolean
           affiliate_percent?: number
+          brand?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
@@ -2774,6 +2905,7 @@ export type Database = {
           price?: number
           pv?: number
           repurchase_pv?: number
+          sku?: string | null
           stock_quantity?: number
           unit?: string
         }
@@ -4756,6 +4888,14 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user" | "staff" | "super_admin"
+      package_category:
+        | "health_care"
+        | "personal_care"
+        | "garments"
+        | "grocery"
+        | "wellness"
+        | "beauty"
+        | "other"
       training_category:
         | "beginner"
         | "product"
@@ -4890,6 +5030,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user", "staff", "super_admin"],
+      package_category: [
+        "health_care",
+        "personal_care",
+        "garments",
+        "grocery",
+        "wellness",
+        "beauty",
+        "other",
+      ],
       training_category: [
         "beginner",
         "product",
