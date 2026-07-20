@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   UserPlus, Search, ArrowLeft, CheckCircle2, Copy, MessageCircle, ExternalLink, Eye, EyeOff, AlertTriangle,
 } from "lucide-react";
+import PackagePicker, { PackageOption } from "@/components/registration/PackagePicker";
 
 const AdminCreateUser = () => {
   const navigate = useNavigate();
@@ -28,22 +29,8 @@ const AdminCreateUser = () => {
   const [sponsorLoading, setSponsorLoading] = useState(false);
   const [position, setPosition] = useState<"auto" | "left" | "right">("auto");
   const [pkg, setPkg] = useState<string>("");
-  const [packages, setPackages] = useState<Array<{ id: string; name: string; amount: number; pv: number }>>([]);
+  const [selectedPackage, setSelectedPackage] = useState<PackageOption | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("mlm_packages")
-        .select("id,name,amount,pv,active,sort_order")
-        .eq("active", true)
-        .order("sort_order", { ascending: true })
-        .order("amount", { ascending: true });
-      const list = (data || []).map((p: any) => ({ id: p.id, name: p.name, amount: Number(p.amount), pv: Number(p.pv) }));
-      setPackages(list);
-      if (list.length && !pkg) setPkg(String(list[0].amount));
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const [customPassword, setCustomPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
