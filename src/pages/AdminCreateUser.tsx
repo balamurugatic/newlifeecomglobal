@@ -244,48 +244,18 @@ const AdminCreateUser = () => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Package *</Label>
-              {!packages.length ? (
-                <div className="rounded-lg border-2 border-dashed border-border p-6 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    No packages available. Please create a package from{" "}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/admin/mlm/packages")}
-                      className="text-primary underline font-medium"
-                    >
-                      Package Management
-                    </button>
-                    .
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {packages.map((p) => {
-                    const selected = pkg === String(p.amount);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setPkg(String(p.amount))}
-                        className={`text-left p-4 rounded-lg border-2 transition-all ${
-                          selected
-                            ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                            : "border-border bg-secondary/30 hover:border-primary/50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-sm">{p.name}</span>
-                          {selected && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                        </div>
-                        <div className="text-lg font-bold text-primary">
-                          ₹{p.amount.toLocaleString("en-IN")}
-                        </div>
-                        <div className="text-xs text-muted-foreground mt-1">
-                          PV: {p.pv.toLocaleString("en-IN")} · BV: {(p.pv * 100).toLocaleString("en-IN")}
-                        </div>
-                      </button>
-                    );
-                  })}
+              <PackagePicker
+                value={selectedPackage?.id ?? null}
+                onChange={(p) => {
+                  setSelectedPackage(p);
+                  setPkg(p ? p.name : "");
+                }}
+              />
+              {selectedPackage && (
+                <div className="text-xs text-muted-foreground mt-1">
+                  Selected: <span className="font-medium">{selectedPackage.name}</span> ·{" "}
+                  ₹{Number(selectedPackage.invoice_amount || selectedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
+                  {Number(selectedPackage.total_pv).toFixed(0)} PV
                 </div>
               )}
             </div>
