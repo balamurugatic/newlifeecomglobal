@@ -186,6 +186,37 @@ const AdminUsers = () => {
     fetchData();
   };
 
+  const permanentDelete = async (userId: string, name: string) => {
+    const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+      body: { user_id: userId, reason: `Deleted by admin from Users table (${name})` },
+    });
+    if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+    if ((data as any)?.warning) {
+      toast({ title: "Deleted (partial)", description: (data as any).warning });
+    } else {
+      toast({ title: "User permanently deleted", description: name });
+    }
+    fetchData();
+  };
+
+  const bulkPermanentDelete = async () => {
+    const ids = Array.from(selected);
+    let ok = 0, fail = 0;
+    for (const id of ids) {
+      const { error } = await supabase.functions.invoke("admin-delete-user", {
+        body: { user_id: id, reason: "Bulk permanent delete" },
+      });
+      if (error) fail++; else ok++;
+    }
+    toast({
+      title: `Deleted ${ok} user(s)`,
+      description: fail ? `${fail} failed` : "All records removed permanently",
+      variant: fail ? "destructive" : "default",
+    });
+    setSelected(new Set());
+    fetchData();
+  };
+
   const restoreUser = async (userId: string) => {
     const { error } = await supabase.from("profiles")
       .update({ deleted_at: null, deleted_by: null })
