@@ -130,7 +130,24 @@ Deno.serve(async (req) => {
     }
 
 
-    const pkg = pkgFromAmount(Number(epin.package_amount) || 0);
+    // Resolve unified package (preferred) or fall back to E-PIN amount mapping
+    let pkgName: string;
+    let pkgAmount: number;
+    let resolvedPackageId: string | null = null;
+    if (package_id) {
+      const { data: pk } = await admin
+        .from("packages")
+        .select("id,name,invoice_amount,total_dp,active")
+        .eq("id", package_id)
+        .maybeSingle();
+      if (!pk || !pk.active) return fail("Selected package is not active");
+      pkgName = pk.name;
+      pkgAmount = Number(pk.invoice_amount || pk.total_dp) || Number(epin.package_amount) || 0;
+      resolvedPackageId = pk.id;
+    } else {
+      pkgName = pkgFromAmount(Number(epin.package_amount) || 0);
+      pkgAmount = Number(epin.package_amount) || 0;
+    }
     const password = providedPassword || genPassword();
 
     // Create auth user (auto-confirmed)
@@ -145,11 +162,11 @@ Deno.serve(async (req) => {
 
     await admin.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
 
-    // Place in MLM tree
+    // Place in MLM tree — pass unified package id when available so PV resolves via packages.total_pv
     const { error: placeErr } = await admin.rpc("auto_place_member", {
       p_sponsor_id: sp.id,
       p_user_id: userId,
-      p_package: pkg,
+      p_package: resolvedPackageId || pkgName,
       p_preferred_position: position === "auto" ? null : position,
     });
     if (placeErr) console.warn("auto_place_member:", placeErr.message);
@@ -175,7 +192,7 @@ Deno.serve(async (req) => {
         p_user_id: userId,
         p_user_name: full_name,
         p_member_code: mcRow?.member_code || null,
-        p_package: pkg,
+        p_package: pkgName,
       });
     }
 
@@ -203,8 +220,9 @@ Deno.serve(async (req) => {
         body: {
           user_id: userId,
           document_type: "gst_invoice",
-          package_name: pkg,
-          amount: Number(epin.package_amount) || 0,
+          package_id: resolvedPackageId,
+          package_name: pkgName,
+          amount: pkgAmount,
         },
       }),
       admin.functions.invoke("send-welcome-email", {
