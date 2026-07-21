@@ -164,6 +164,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       pin_code: pinCode.trim().toUpperCase(),
       sponsor_id_input: sponsorInput.trim().toUpperCase(),
       position,
+      package_id: pickedPackage?.id,
       full_name: fullName.trim(),
       email: email.trim().toLowerCase(),
       mobile: cleanMobile,
