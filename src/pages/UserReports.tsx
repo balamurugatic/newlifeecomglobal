@@ -81,17 +81,28 @@ const UserReports = () => {
     watermarkText: settings?.watermark_text,
     footerNote: settings?.footer_note,
     summary: [
-      { label: "Direct Referral", value: fmtINR(totals.directIncome) },
-      { label: "Pair Matching", value: fmtINR(totals.pairIncome) },
+      { label: "Pair Matching (Gross)", value: fmtINR(totals.pairGross) },
+      { label: "Admin Charge", value: `− ${fmtINR(totals.pairAdmin)}` },
+      { label: "TDS", value: `− ${fmtINR(totals.pairTds)}` },
+      { label: "Repurchase Deduction", value: `− ${fmtINR(totals.pairRep)}` },
+      { label: "Pair Matching (Net)", value: fmtINR(totals.pairNet) },
       { label: "Team Development", value: fmtINR(totals.teamIncome) },
-      { label: "Total Earned", value: fmtINR(totals.total) },
+      { label: "Total Earned (Net)", value: fmtINR(totals.total) },
     ],
     sections: [
       {
-        title: "Direct Referral Income",
-        head: ["Date", "Event", "Package", "Description", "Amount"],
-        rows: direct.filter(d => d.direction === "credit").map(d => [
-          new Date(d.created_at).toLocaleDateString(), d.event_type, d.package_type || "-", d.description || "-", fmtINR(Number(d.amount)),
+        title: "Pair Matching Statement (Week / PV / Deductions)",
+        head: ["Date", "Week", "PV", "Pairs", "Gross", "Admin 5%", "TDS 2%", "Repurchase 3%", "Net"],
+        rows: pairLogs.map(l => [
+          new Date(l.created_at).toLocaleDateString(),
+          l.week_tag || "-",
+          String(l.matching_pv || 0),
+          String(l.pairs_matched || 0),
+          fmtINR(Number(l.gross_amount || 0)),
+          fmtINR(Number(l.admin_charge || 0)),
+          fmtINR(Number(l.tds_amount || 0)),
+          fmtINR(Number(l.repurchase_amount || 0)),
+          fmtINR(Number(l.net_amount || 0)),
         ]),
       },
       {
