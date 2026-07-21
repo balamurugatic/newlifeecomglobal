@@ -600,6 +600,30 @@ const AdminUsers = () => {
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button size="icon" variant="ghost" title="Delete Forever">
+                                    <Flame className="w-4 h-4 text-red-700" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Permanently delete {u.full_name}?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      This action <strong>cannot be undone</strong>. The auth account, profile, wallets, KYC, income logs, orders, and all related records will be removed permanently.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => permanentDelete(u.user_id, u.full_name)}
+                                      className="bg-red-700 hover:bg-red-800"
+                                    >
+                                      Delete Forever
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                             </>
                           )}
                         </div>
