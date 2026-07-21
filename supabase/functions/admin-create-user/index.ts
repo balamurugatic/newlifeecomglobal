@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
       sponsor_id_input, // sponsor member_code (NL1000) OR mlm_members.id
       position = "auto", // 'left' | 'right' | 'auto'
       package: pkg = "Starter", // 'Starter' | 'Gold' | '4999' | '9999'
+      package_id,
       password: providedPassword,
       send_email = true,
     } = body || {};
@@ -109,6 +110,26 @@ Deno.serve(async (req) => {
       return json({ error: first?.message || "Duplicate registration blocked" }, 409);
     }
 
+    // Resolve Package Master selection. New admin UI sends package_id; pkg remains legacy fallback.
+    let resolvedPackageId: string | null = null;
+    let resolvedPackageName = String(pkg || "Starter");
+    let resolvedPackageAmount = resolvedPackageName === "Gold" || resolvedPackageName === "9999" ? 9999 : 4999;
+    if (package_id || pkg) {
+      const queryValue = package_id || pkg;
+      const query = supabase
+        .from("packages")
+        .select("id,name,invoice_amount,total_dp,total_pv,active")
+        .eq(package_id ? "id" : "name", queryValue)
+        .maybeSingle();
+      const { data: packageRow } = await query;
+      if (package_id && (!packageRow || !packageRow.active)) return json({ error: "Selected package is not active" }, 400);
+      if (packageRow) {
+        resolvedPackageId = packageRow.id;
+        resolvedPackageName = packageRow.name;
+        resolvedPackageAmount = Number(packageRow.invoice_amount || packageRow.total_dp) || resolvedPackageAmount;
+      }
+    }
+
     // Create auth user (auto-confirmed)
 
     const password = providedPassword || genPassword();
@@ -126,11 +147,11 @@ Deno.serve(async (req) => {
     // Update mobile on profile (handle_new_user trigger already inserted base row)
     await supabase.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
 
-    // Place in MLM tree (this also adds BV upline)
+    // Place in MLM tree using Package Master id when available so PV resolves consistently.
     const { data: memberId, error: placeErr } = await supabase.rpc("auto_place_member", {
       p_sponsor_id: sponsorMemberId,
       p_user_id: userId,
-      p_package: pkg,
+      p_package: resolvedPackageId || resolvedPackageName,
       p_preferred_position: position === "auto" ? null : position,
     });
     if (placeErr) {
@@ -159,8 +180,9 @@ Deno.serve(async (req) => {
         body: {
           user_id: userId,
           document_type: "gst_invoice",
-          package_name: pkg,
-          amount: pkg === "Gold" || pkg === "9999" ? 9999 : 4999,
+          package_id: resolvedPackageId,
+          package_name: resolvedPackageName,
+          amount: resolvedPackageAmount,
         },
       }),
     ]);
@@ -188,7 +210,7 @@ Deno.serve(async (req) => {
       admin_id: callerUser.user.id,
       target_user_id: userId,
       action: "admin_create_user",
-      details: { sponsor: sponsor_id_input, position, package: pkg, member_code: m?.member_code },
+      details: { sponsor: sponsor_id_input, position, package: resolvedPackageName, package_id: resolvedPackageId, member_code: m?.member_code },
     });
 
     // Build wa.me link with credentials

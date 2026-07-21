@@ -91,7 +91,7 @@ const AdminEpins = () => {
       generated_by: user?.id,
     }));
 
-    const { error } = await supabase.from("epins").insert(pins);
+    const { error } = await supabase.from("epins" as any).insert(pins);
     if (error) { toast({ title: "Error generating", description: error.message, variant: "destructive" }); }
     else {
       await supabase.from("epin_transaction_log").insert({
