@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import {
   KeyRound, Search, CheckCircle2, Copy, MessageCircle, UserPlus, ArrowLeft,
-  Loader2, XCircle, AlertCircle,
+  Loader2, XCircle, AlertCircle, Boxes,
 } from "lucide-react";
+import PackagePicker, { type PackageOption } from "@/components/registration/PackagePicker";
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
@@ -46,6 +47,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const [emailTaken, setEmailTaken] = useState<boolean | null>(null);
   const [mobileTaken, setMobileTaken] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
+  const [pickedPackage, setPickedPackage] = useState<PackageOption | null>(null);
   const [terms, setTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -137,6 +139,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "pin", label: "E-PIN selected", ok: !!pinCode.trim() },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
+      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose PV level and combo" : undefined },
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
       { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
@@ -144,7 +147,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
-  }, [pinCode, sponsorValid, position, positionAvail, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
+  }, [pinCode, sponsorValid, position, positionAvail, pickedPackage, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
 
   const allOk = checks.every(c => c.ok);
   const firstError = checks.find(c => !c.ok);
@@ -161,6 +164,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       pin_code: pinCode.trim().toUpperCase(),
       sponsor_id_input: sponsorInput.trim().toUpperCase(),
       position,
+      package_id: pickedPackage?.id,
       full_name: fullName.trim(),
       email: email.trim().toLowerCase(),
       mobile: cleanMobile,
@@ -227,7 +231,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <Button variant="outline" onClick={() => {
             setResult(null); setFullName(""); setEmail(""); setMobile(""); setPassword("");
             setSponsorInput(""); setSponsorName(""); setSponsorValid(null); setSponsorMemberId(null);
-            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null);
+            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null); setPickedPackage(null);
           }}>
             <UserPlus className="w-4 h-4 mr-1" /> Create another
           </Button>
@@ -329,6 +333,21 @@ const EpinCreateUserForm = ({ source }: Props) => {
               })}
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Package (unified) */}
+      <Card>
+        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
+        <CardContent>
+          <PackagePicker value={pickedPackage?.id ?? null} onChange={setPickedPackage} />
+          {pickedPackage && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Selected: <span className="font-medium text-foreground">{pickedPackage.name}</span> ·{" "}
+              ₹{Number(pickedPackage.invoice_amount || pickedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
+              {Number(pickedPackage.total_pv).toFixed(0)} PV
+            </div>
+          )}
         </CardContent>
       </Card>
 
