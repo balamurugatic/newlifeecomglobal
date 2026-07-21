@@ -17,7 +17,7 @@ import PackagePicker, { type PackageOption } from "@/components/registration/Pac
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
-  status: string; locked: boolean;
+  status: string; locked: boolean; package_id: string | null; package_pv: number;
 };
 
 type ActivePackage = Pick<PackageOption, "id" | "name" | "total_pv" | "total_dp" | "invoice_amount">;
@@ -65,12 +65,12 @@ const EpinCreateUserForm = ({ source }: Props) => {
         if (source === "service-center") {
           const { data: c } = await supabase.from("service_centers").select("id").eq("user_id", user.id).maybeSingle();
           if (!c) return;
-          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
+          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked,package_id,package_pv")
             .eq("assigned_to_center", c.id).eq("status", "transferred").eq("locked", false)
             .order("created_at", { ascending: false });
           setEpins(data || []);
         } else {
-          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked")
+          const { data } = await supabase.from("epins").select("id,pin_code,package_type,package_amount,status,locked,package_id,package_pv")
             .eq("assigned_to_user", user.id).eq("locked", false).neq("status", "used")
             .order("created_at", { ascending: false });
           setEpins(data || []);
@@ -151,11 +151,15 @@ const EpinCreateUserForm = ({ source }: Props) => {
 
   const pickedEpinPackage = useMemo(() => {
     if (!pickedEpin) return null;
+    if (pickedEpin.package_id) {
+      const byId = activePackages.find((p) => p.id === pickedEpin.package_id);
+      if (byId) return byId;
+    }
     return activePackages.find((p) => p.name.toLowerCase() === pickedEpin.package_type.toLowerCase())
       || activePackages.find((p) => Number(p.invoice_amount || p.total_dp) === Number(pickedEpin.package_amount))
       || null;
   }, [activePackages, pickedEpin]);
-  const pickedEpinPv = pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null;
+  const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Number(pickedEpin.package_pv) : pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null) : null;
   const packagePvMatchesPin = !!pickedPackage && pickedEpinPv != null && Number(pickedPackage.total_pv) === pickedEpinPv;
 
   // Real-time checks
@@ -309,6 +313,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
                     <div className="font-mono text-sm font-semibold">{e.pin_code}</div>
                     <div className="text-xs text-muted-foreground flex gap-2 mt-0.5">
                       <Badge variant="outline" className="text-[10px]">{e.package_type}</Badge>
+                      <span>{Number(e.package_pv || 0).toLocaleString("en-IN")} PV</span>
                       <span>₹{Number(e.package_amount).toLocaleString()}</span>
                     </div>
                   </button>

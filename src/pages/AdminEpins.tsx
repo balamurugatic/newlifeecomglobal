@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Lock, Unlock, KeyRound, Filter } from "lucide-react";
 
-type PackageOpt = { label: string; value: string; amount: number; pv: number; id: string };
+type PackageOpt = { label: string; value: string; name: string; amount: number; pv: number; id: string };
 
 type Epin = {
   id: string;
@@ -65,6 +65,7 @@ const AdminEpins = () => {
         label: `${p.name} – ${Number(p.total_pv).toLocaleString("en-IN")} PV – ₹${Number(p.invoice_amount || p.total_dp).toLocaleString("en-IN")}`,
         value: p.id,
         id: p.id,
+        name: p.name,
         pv: Number(p.total_pv),
         amount: Number(p.invoice_amount || p.total_dp),
       }));
@@ -184,7 +185,7 @@ const AdminEpins = () => {
                 <SelectTrigger className="w-40"><SelectValue placeholder="Package" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Packages</SelectItem>
-                  {packages.filter(p => p.value !== "custom").map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  {packages.map(p => <SelectItem key={p.id} value={p.name}>{p.label}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Input placeholder="Search PIN..." value={search} onChange={e => setSearch(e.target.value)} className="w-48" />
