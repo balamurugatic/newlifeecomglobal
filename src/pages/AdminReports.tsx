@@ -109,7 +109,7 @@ const AdminReports = () => {
           <Card>
             <CardHeader><CardTitle>Income Report</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm">Direct: <strong>{fmtINR(totals.directIncome)}</strong> · Team: <strong>{fmtINR(totals.teamIncome)}</strong></p>
+              <p className="text-sm">Team: <strong>{fmtINR(totals.teamIncome)}</strong></p>
               <div className="flex gap-2">
                 <Button onClick={() => generateRoyalPDF(incomeReport())} className="btn-gold"><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
                 <Button variant="outline" onClick={() => generateExcel(incomeReport())}><FileSpreadsheet className="w-4 h-4 mr-1" /> Excel</Button>
