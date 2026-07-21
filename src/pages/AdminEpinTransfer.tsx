@@ -14,7 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-type PackageOpt = { label: string; value: string; amount: number };
+type PackageOpt = { label: string; value: string; name: string; amount: number; pv: number };
 
 type Center = { id: string; name: string; center_code: string };
 type Transfer = {
@@ -51,9 +51,18 @@ const AdminEpinTransfer = () => {
   };
 
   const fetchPackages = async () => {
-    const { data } = await supabase.from("mlm_packages")
-      .select("name, amount").eq("active", true).order("sort_order");
-    const opts = (data || []).map(p => ({ label: p.name, value: p.name, amount: Number(p.amount) }));
+    const { data } = await supabase.from("packages" as any)
+      .select("id,name,total_pv,total_dp,invoice_amount")
+      .eq("active", true)
+      .order("total_pv")
+      .order("sort_order");
+    const opts = ((data as any) || []).map((p: any) => ({
+      label: p.name,
+      value: p.id,
+      name: p.name,
+      amount: Number(p.invoice_amount || p.total_dp),
+      pv: Number(p.total_pv),
+    }));
     setPackages(opts);
     if (opts.length && !selectedPkg) setSelectedPkg(opts[0].value);
   };
@@ -61,7 +70,7 @@ const AdminEpinTransfer = () => {
   const fetchAvailable = async () => {
     if (!selectedPkg) { setAvailableCount(0); return; }
     const { count } = await supabase.from("epins").select("*", { count: "exact", head: true })
-      .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg);
+      .eq("status", "available").eq("locked", false).eq("package_id", selectedPkg);
     setAvailableCount(count || 0);
   };
 
@@ -93,8 +102,9 @@ const AdminEpinTransfer = () => {
     setTransferring(true);
     const count = parseInt(transferCount);
 
+    const selectedPackage = packages.find((p) => p.value === selectedPkg);
     const { data: pins } = await supabase.from("epins").select("id, pin_code")
-      .eq("status", "available").eq("locked", false).eq("package_type", selectedPkg).limit(count);
+      .eq("status", "available").eq("locked", false).eq("package_id", selectedPkg).limit(count);
 
     if (!pins || pins.length < count) {
       toast({ title: "Not enough E-PINs", variant: "destructive" });
@@ -121,13 +131,13 @@ const AdminEpinTransfer = () => {
     await supabase.from("epin_transfers").insert({
       to_center_id: mode === "center" ? selectedCenter : null,
       to_user_id: mode === "member" ? resolvedMember!.user_id : null,
-      epin_count: count, package_type: selectedPkg,
+      epin_count: count, package_type: selectedPackage?.name || selectedPkg,
       notes: notes || null, transferred_by: user?.id,
     });
 
     await supabase.from("epin_transaction_log").insert({
       action: "transferred", from_entity: "Admin", to_entity: toEntity,
-      performed_by: user?.id, notes: `${count} ${selectedPkg} E-PIN(s) to ${toEntity}`,
+      performed_by: user?.id, notes: `${count} ${selectedPackage?.label || selectedPkg} E-PIN(s) to ${toEntity}`,
     });
 
     toast({ title: "Transfer Successful", description: `${count} E-PIN(s) → ${toEntity}` });
@@ -177,14 +187,14 @@ const AdminEpinTransfer = () => {
               <div><Label>Package Type</Label>
                 <Select value={selectedPkg} onValueChange={setSelectedPkg}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} (₹{p.amount.toLocaleString()})</SelectItem>)}</SelectContent>
+                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} · {p.pv.toLocaleString("en-IN")} PV · ₹{p.amount.toLocaleString("en-IN")}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <Card className="bg-muted/50">
                 <CardContent className="py-3 text-center">
                   <p className="text-xs text-muted-foreground">Available Balance</p>
                   <p className="text-2xl font-bold text-primary">{availableCount}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{selectedPkg} E-PINs</p>
+                  <p className="text-xs text-muted-foreground capitalize">{packages.find((p) => p.value === selectedPkg)?.label || selectedPkg} E-PINs</p>
                 </CardContent>
               </Card>
               <div><Label>Quantity</Label><Input type="number" value={transferCount} onChange={e => setTransferCount(e.target.value)} min={1} /></div>

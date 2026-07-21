@@ -13,8 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Lock, Unlock, KeyRound, Filter } from "lucide-react";
 
-type PackageOpt = { label: string; value: string; amount: number };
-const CUSTOM_OPT: PackageOpt = { label: "Custom (set your own)", value: "custom", amount: 0 };
+type PackageOpt = { label: string; value: string; name: string; amount: number; pv: number; id: string };
 
 type Epin = {
   id: string;
@@ -24,6 +23,8 @@ type Epin = {
   status: string;
   locked: boolean;
   assigned_to_center: string | null;
+  package_id: string | null;
+  package_pv: number;
   created_at: string;
   batch_id: string | null;
 };
@@ -36,7 +37,6 @@ const AdminEpins = () => {
   const [packages, setPackages] = useState<PackageOpt[]>([]);
   const [genPkg, setGenPkg] = useState("");
   const [genCount, setGenCount] = useState("10");
-  const [customAmount, setCustomAmount] = useState("");
   const [generating, setGenerating] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterPkg, setFilterPkg] = useState("all");
@@ -56,18 +56,21 @@ const AdminEpins = () => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("mlm_packages")
-        .select("id,name,amount,active")
+        .from("packages" as any)
+        .select("id,name,total_pv,total_dp,invoice_amount,active")
         .eq("active", true)
+        .order("total_pv", { ascending: true })
         .order("sort_order", { ascending: true });
       const opts: PackageOpt[] = (data || []).map((p: any) => ({
-        label: `${p.name} – ₹${Number(p.amount).toLocaleString()}`,
-        value: p.name,
-        amount: Number(p.amount),
+        label: `${p.name} – ${Number(p.total_pv).toLocaleString("en-IN")} PV – ₹${Number(p.invoice_amount || p.total_dp).toLocaleString("en-IN")}`,
+        value: p.id,
+        id: p.id,
+        name: p.name,
+        pv: Number(p.total_pv),
+        amount: Number(p.invoice_amount || p.total_dp),
       }));
-      const all = [...opts, CUSTOM_OPT];
-      setPackages(all);
-      if (!genPkg && all.length > 0) setGenPkg(all[0].value);
+      setPackages(opts);
+      if (!genPkg && opts.length > 0) setGenPkg(opts[0].value);
     })();
   }, []);
 
@@ -76,29 +79,26 @@ const AdminEpins = () => {
     if (isNaN(count) || count < 1 || count > 500) { toast({ title: "Enter 1-500", variant: "destructive" }); return; }
     const pkg = packages.find(p => p.value === genPkg);
     if (!pkg) { toast({ title: "Select a package", variant: "destructive" }); return; }
-    let amount = pkg.amount;
-    if (pkg.value === "custom") {
-      amount = parseFloat(customAmount);
-      if (isNaN(amount) || amount <= 0) { toast({ title: "Enter a valid custom amount", variant: "destructive" }); return; }
-    }
     setGenerating(true);
     const batchId = `BATCH-${Date.now()}`;
     const pins = Array.from({ length: count }, () => ({
       pin_code: `EP-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
-      package_type: pkg.value,
-      package_amount: amount,
+      package_type: pkg.label.split(" – ")[0],
+      package_amount: pkg.amount,
+      package_id: pkg.id,
+      package_pv: pkg.pv,
       batch_id: batchId,
       generated_by: user?.id,
     }));
 
-    const { error } = await supabase.from("epins").insert(pins);
+    const { error } = await supabase.from("epins" as any).insert(pins);
     if (error) { toast({ title: "Error generating", description: error.message, variant: "destructive" }); }
     else {
       await supabase.from("epin_transaction_log").insert({
         action: "generated", from_entity: "Admin", to_entity: "System",
-        performed_by: user?.id, notes: `Generated ${count} ${pkg.label} E-PIN(s) @ ₹${amount}`,
+        performed_by: user?.id, notes: `Generated ${count} ${pkg.label} E-PIN(s)`,
       });
-      toast({ title: `${count} E-PINs generated`, description: `${pkg.label} @ ₹${amount}` });
+      toast({ title: `${count} E-PINs generated`, description: pkg.label });
     }
     setGenerating(false);
     setGenOpen(false);
@@ -144,16 +144,12 @@ const AdminEpins = () => {
             <DialogContent>
               <DialogHeader><DialogTitle>Generate E-PINs</DialogTitle></DialogHeader>
               <div className="space-y-4">
-              <div><Label>Package Type</Label>
+                <div><Label>Package Master *</Label>
                   <Select value={genPkg} onValueChange={setGenPkg}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                {genPkg === "custom" && (
-                  <div><Label>Custom Amount (₹) *</Label>
-                    <Input type="number" min={1} value={customAmount} onChange={e => setCustomAmount(e.target.value)} placeholder="e.g. 1500" /></div>
-                )}
                 <div><Label>Quantity (1-500)</Label><Input type="number" value={genCount} onChange={e => setGenCount(e.target.value)} min={1} max={500} /></div>
                 <Button className="w-full" onClick={generatePins} disabled={generating}>{generating ? "Generating..." : "Generate E-PINs"}</Button>
               </div>
@@ -189,7 +185,7 @@ const AdminEpins = () => {
                 <SelectTrigger className="w-40"><SelectValue placeholder="Package" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Packages</SelectItem>
-                  {packages.filter(p => p.value !== "custom").map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  {packages.map(p => <SelectItem key={p.id} value={p.name}>{p.label}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Input placeholder="Search PIN..." value={search} onChange={e => setSearch(e.target.value)} className="w-48" />
@@ -199,15 +195,15 @@ const AdminEpins = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>PIN Code</TableHead><TableHead>Package</TableHead><TableHead>Amount</TableHead>
+                  <TableHead>PIN Code</TableHead><TableHead>Package</TableHead><TableHead>PV</TableHead><TableHead>Amount</TableHead>
                   <TableHead>Status</TableHead><TableHead>Date</TableHead><TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={7} className="text-center py-8">Loading...</TableCell></TableRow>
                 ) : filtered.length === 0 ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8">
+                  <TableRow><TableCell colSpan={7} className="text-center py-8">
                     <KeyRound className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
                     <p className="text-muted-foreground">No E-PINs found</p>
                   </TableCell></TableRow>
@@ -215,6 +211,7 @@ const AdminEpins = () => {
                   <TableRow key={e.id}>
                     <TableCell className="font-mono text-xs">{e.pin_code}</TableCell>
                     <TableCell className="capitalize">{e.package_type}</TableCell>
+                    <TableCell>{Number(e.package_pv || 0).toLocaleString("en-IN")}</TableCell>
                     <TableCell>₹{e.package_amount.toLocaleString()}</TableCell>
                     <TableCell>
                       <Badge variant={statusColor(e.status, e.locked)}>{e.locked ? "Locked" : e.status}</Badge>

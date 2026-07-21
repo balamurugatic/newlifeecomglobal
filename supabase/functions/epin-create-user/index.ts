@@ -25,12 +25,6 @@ function genPassword(): string {
   return `${pick(L, 2)}${pick(l, 3)}${pick(d, 4)}!`;
 }
 
-function pkgFromAmount(amount: number): string {
-  if (amount >= 9999) return "9999";
-  if (amount >= 4990) return "4999";
-  return "2490";
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -130,24 +124,28 @@ Deno.serve(async (req) => {
     }
 
 
-    // Resolve unified package (preferred) or fall back to E-PIN amount mapping
+    // Resolve unified package and strictly enforce: selected package PV = E-PIN PV.
     let pkgName: string;
     let pkgAmount: number;
-    let resolvedPackageId: string | null = null;
-    if (package_id) {
-      const { data: pk } = await admin
-        .from("packages")
-        .select("id,name,invoice_amount,total_dp,active")
-        .eq("id", package_id)
-        .maybeSingle();
-      if (!pk || !pk.active) return fail("Selected package is not active");
-      pkgName = pk.name;
-      pkgAmount = Number(pk.invoice_amount || pk.total_dp) || Number(epin.package_amount) || 0;
-      resolvedPackageId = pk.id;
-    } else {
-      pkgName = pkgFromAmount(Number(epin.package_amount) || 0);
-      pkgAmount = Number(epin.package_amount) || 0;
-    }
+    let resolvedPackageId: string;
+    if (!package_id) return fail("Package selection is required");
+
+    const { data: pk } = await admin
+      .from("packages")
+      .select("id,name,invoice_amount,total_dp,total_pv,active")
+      .eq("id", package_id)
+      .maybeSingle();
+    if (!pk || !pk.active) return fail("Selected package is not active");
+
+    const epinPv = Number(epin.package_pv || 0);
+    const selectedPv = Number(pk.total_pv || 0);
+    if (!epinPv) return fail("This E-PIN is not linked to a Package Master PV. Please generate a new Package Master PIN.");
+    if (selectedPv !== epinPv) return fail(`Package PV mismatch. Select a ${epinPv.toLocaleString("en-IN")} PV package for this E-PIN.`);
+    if (epin.package_id && epin.package_id !== pk.id) return fail("Selected package does not match this E-PIN package.");
+
+    pkgName = pk.name;
+    pkgAmount = Number(pk.invoice_amount || pk.total_dp) || Number(epin.package_amount) || 0;
+    resolvedPackageId = pk.id;
     const password = providedPassword || genPassword();
 
     // Create auth user (auto-confirmed)

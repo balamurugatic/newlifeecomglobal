@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Package, Boxes, Sliders, Percent, TrendingUp,
-  Users, ShoppingBag, Wallet, Banknote, BarChart3, ShieldCheck, Settings,
+  Users, ShoppingBag, Wallet, Banknote, BarChart3, ShieldCheck, Settings, KeyRound,
   Menu, X, LogOut, ChevronDown, Search, Bell, MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,19 +18,21 @@ const primaryNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
   { label: "Products", icon: Package, href: "/admin/products" },
   { label: "Package Master", icon: Boxes, href: "/admin/packages" },
-  { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
-  { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
-  { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
+  { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
+  { label: "E-PIN Transfer", icon: ShieldCheck, href: "/admin/epins/transfer" },
   { label: "Users", icon: Users, href: "/admin/users" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Wallet", icon: Wallet, href: "/admin/repurchase-wallet" },
   { label: "Withdrawals", icon: Banknote, href: "/admin/payout-management" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
-  { label: "KYC", icon: ShieldCheck, href: "/admin/kyc" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
 const moreNav: NavItem[] = [
+  { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
+  { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
+  { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
+  { label: "KYC", icon: ShieldCheck, href: "/admin/kyc" },
   { label: "MLM Tree", icon: Users, href: "/admin/mlm/tree" },
   { label: "Positions / Ranks", icon: Users, href: "/admin/mlm/positions" },
   { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
@@ -45,8 +47,6 @@ const moreNav: NavItem[] = [
   { label: "Statement Settings", icon: Settings, href: "/admin/statement-settings" },
   { label: "Service Centers", icon: Users, href: "/admin/service-centers" },
   { label: "SC Wallets / Withdrawals", icon: Wallet, href: "/admin/service-center-wallets" },
-  { label: "E-PINs", icon: ShieldCheck, href: "/admin/epins" },
-  { label: "E-PIN Transfer", icon: ShieldCheck, href: "/admin/epins/transfer" },
   { label: "E-PIN Logs", icon: ShieldCheck, href: "/admin/epins/logs" },
   { label: "Training", icon: BarChart3, href: "/admin/training" },
   { label: "Home Page (CMS)", icon: Settings, href: "/admin/cms/home" },

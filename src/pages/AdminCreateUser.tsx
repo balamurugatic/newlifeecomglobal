@@ -74,7 +74,7 @@ const AdminCreateUser = () => {
     if (!email.trim()) m.push("Email");
     if (!sponsorInput.trim()) m.push("Sponsor ID");
     else if (sponsorValid !== true) m.push("Valid Sponsor");
-    if (!pkg) m.push("Package");
+    if (!selectedPackage) m.push("Package");
     if (customPassword && customPassword !== confirmPassword) m.push("Matching Password");
     return m;
   })();
@@ -99,7 +99,8 @@ const AdminCreateUser = () => {
           mobile: mobile.trim(),
           sponsor_id_input: sponsorInput.trim().toUpperCase(),
           position,
-          package: pkg,
+          package: selectedPackage?.id,
+          package_id: selectedPackage?.id,
           password: customPassword.trim() || undefined,
           send_email: sendEmail,
         },

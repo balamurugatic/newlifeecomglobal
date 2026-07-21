@@ -32,13 +32,14 @@ export interface PackagePickerProps {
   value?: string | null;              // selected package id
   onChange: (pkg: Pkg | null) => void;
   disabled?: boolean;
+  allowedPv?: number | null;
 }
 
 /**
  * Two-step selector: PV level → package combo.
  * Reads exclusively from the unified `packages` table.
  */
-const PackagePicker = ({ value, onChange, disabled }: PackagePickerProps) => {
+const PackagePicker = ({ value, onChange, disabled, allowedPv }: PackagePickerProps) => {
   const [packages, setPackages] = useState<Pkg[]>([]);
   const [loading, setLoading] = useState(true);
   const [pv, setPv] = useState<number | null>(null);
@@ -54,23 +55,37 @@ const PackagePicker = ({ value, onChange, disabled }: PackagePickerProps) => {
         .order("sort_order", { ascending: true });
       const list = ((data as any) ?? []) as Pkg[];
       setPackages(list);
-      // preselect PV if a value is already chosen
-      if (value) {
-        const p = list.find((x) => x.id === value);
-        if (p) setPv(p.total_pv);
-      } else if (list.length) {
-        setPv(list[0].total_pv);
-      }
       setLoading(false);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pvLevels = useMemo(
-    () => Array.from(new Set(packages.map((p) => Number(p.total_pv)))).sort((a, b) => a - b),
-    [packages]
+  const visiblePackages = useMemo(
+    () => allowedPv == null ? packages : packages.filter((p) => Number(p.total_pv) === Number(allowedPv)),
+    [packages, allowedPv]
   );
-  const forPv = useMemo(() => packages.filter((p) => Number(p.total_pv) === pv), [packages, pv]);
+
+  useEffect(() => {
+    if (loading) return;
+    if (value) {
+      const p = packages.find((x) => x.id === value);
+      if (p) {
+        setPv(Number(p.total_pv));
+        return;
+      }
+    }
+    if (allowedPv != null) {
+      setPv(Number(allowedPv));
+    } else if (visiblePackages.length) {
+      setPv(Number(visiblePackages[0].total_pv));
+    }
+  }, [loading, value, allowedPv, packages, visiblePackages]);
+
+  const pvLevels = useMemo(
+    () => Array.from(new Set(visiblePackages.map((p) => Number(p.total_pv)))).sort((a, b) => a - b),
+    [visiblePackages]
+  );
+  const forPv = useMemo(() => visiblePackages.filter((p) => Number(p.total_pv) === pv), [visiblePackages, pv]);
 
   if (loading) {
     return (
@@ -93,6 +108,11 @@ const PackagePicker = ({ value, onChange, disabled }: PackagePickerProps) => {
       {/* Step 1: PV chips */}
       <div>
         <div className="text-xs font-medium text-[#6B7280] uppercase tracking-wide mb-2">Step 1 · Select PV</div>
+        {allowedPv != null && (
+          <div className="mb-2 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-2 text-xs font-medium text-[#15803D]">
+            E-PIN PV locked: {Number(allowedPv).toLocaleString("en-IN")} PV. Only matching packages are shown.
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           {pvLevels.map((v) => (
             <button
