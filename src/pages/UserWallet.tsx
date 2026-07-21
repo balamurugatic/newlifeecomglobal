@@ -163,23 +163,49 @@ const UserWallet = () => {
           <Card className="bg-primary/5 border-primary/20">
             <CardContent className="p-5 text-center">
               <IndianRupee className="w-6 h-6 mx-auto mb-1 text-primary" />
-              <p className="text-3xl font-bold text-primary">₹{wallet.balance}</p>
-              <p className="text-xs text-muted-foreground">Available Balance</p>
+              <p className="text-3xl font-bold text-primary">₹{Number(wallet.balance).toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">Available Balance (after deductions)</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5 text-center">
-              <p className="text-2xl font-bold text-foreground">₹{wallet.total_earned}</p>
-              <p className="text-xs text-muted-foreground">Total Earned</p>
+              <p className="text-2xl font-bold text-foreground">₹{Number(wallet.total_earned).toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">Gross Earned</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5 text-center">
-              <p className="text-2xl font-bold text-foreground">₹{wallet.total_withdrawn}</p>
+              <p className="text-2xl font-bold text-foreground">₹{Number(wallet.total_withdrawn).toFixed(2)}</p>
               <p className="text-xs text-muted-foreground">Total Withdrawn</p>
             </CardContent>
           </Card>
         </div>
+
+        {(() => {
+          const adminPct = Number(settings.admin_charge_percent || 5);
+          const tdsPct = Number(settings.tds_percent || 2);
+          const repPct = Number(settings.repurchase_deduct_percent || 3);
+          const gross = Number(wallet.total_earned || 0);
+          const adminCut = (gross * adminPct) / 100;
+          const tdsCut = (gross * tdsPct) / 100;
+          const repCut = (gross * repPct) / 100;
+          const net = Math.max(0, gross - adminCut - tdsCut - repCut);
+          return (
+            <Card>
+              <CardContent className="p-5 space-y-3">
+                <p className="text-sm font-semibold flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> How your balance is calculated</p>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+                  <div className="p-2 rounded-md bg-muted/50"><p className="text-muted-foreground">Gross</p><p className="font-bold text-sm">₹{gross.toFixed(0)}</p></div>
+                  <div className="p-2 rounded-md bg-muted/50"><p className="text-muted-foreground">Admin {adminPct}%</p><p className="font-bold text-sm text-red-600">−₹{adminCut.toFixed(0)}</p></div>
+                  <div className="p-2 rounded-md bg-muted/50"><p className="text-muted-foreground">TDS {tdsPct}%</p><p className="font-bold text-sm text-red-600">−₹{tdsCut.toFixed(0)}</p></div>
+                  <div className="p-2 rounded-md bg-muted/50"><p className="text-muted-foreground">Repurchase {repPct}%</p><p className="font-bold text-sm text-amber-600">−₹{repCut.toFixed(0)}</p></div>
+                  <div className="p-2 rounded-md bg-primary text-primary-foreground"><p className="opacity-80">Net</p><p className="font-bold text-sm">₹{net.toFixed(0)}</p></div>
+                </div>
+                <p className="text-[10px] text-muted-foreground">Repurchase amount moves to your Repurchase Wallet. TDS & Admin charge are non-refundable.</p>
+              </CardContent>
+            </Card>
+          );
+        })()}
 
         {member && (() => {
           const matchIncome = Number(settings.match_income || 300);
