@@ -45,13 +45,14 @@ const UserWallet = () => {
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
-    const [{ data: w }, { data: wd }, { data: k }, { data: b }, { data: m }, { data: s }] = await Promise.all([
+    const [{ data: w }, { data: wd }, { data: k }, { data: b }, { data: m }, { data: s }, { data: cs }] = await Promise.all([
       supabase.from("wallets").select("balance, total_earned, total_withdrawn").eq("user_id", user.id).single(),
       supabase.from("withdrawal_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("user_kyc").select("status").eq("user_id", user.id).maybeSingle(),
       supabase.from("user_bank_details").select("status").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_settings").select("setting_key, setting_value"),
+      supabase.from("mlm_commission_settings").select("admin_charge_percent, tds_percent, repurchase_deduct_percent").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (w) setWallet(w);
     setWithdrawals(wd || []);
@@ -60,6 +61,11 @@ const UserWallet = () => {
     setMember(m);
     const map: Record<string, string> = {};
     (s || []).forEach((r: any) => { map[r.setting_key] = r.setting_value; });
+    if (cs) {
+      map.admin_charge_percent = String(cs.admin_charge_percent);
+      map.tds_percent = String(cs.tds_percent);
+      map.repurchase_deduct_percent = String(cs.repurchase_deduct_percent);
+    }
     setSettings(map);
     setLoading(false);
   };
