@@ -14,7 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-type PackageOpt = { label: string; value: string; amount: number };
+type PackageOpt = { label: string; value: string; amount: number; pv: number };
 
 type Center = { id: string; name: string; center_code: string };
 type Transfer = {
@@ -51,9 +51,17 @@ const AdminEpinTransfer = () => {
   };
 
   const fetchPackages = async () => {
-    const { data } = await supabase.from("mlm_packages")
-      .select("name, amount").eq("active", true).order("sort_order");
-    const opts = (data || []).map(p => ({ label: p.name, value: p.name, amount: Number(p.amount) }));
+    const { data } = await supabase.from("packages" as any)
+      .select("name,total_pv,total_dp,invoice_amount")
+      .eq("active", true)
+      .order("total_pv")
+      .order("sort_order");
+    const opts = ((data as any) || []).map((p: any) => ({
+      label: p.name,
+      value: p.name,
+      amount: Number(p.invoice_amount || p.total_dp),
+      pv: Number(p.total_pv),
+    }));
     setPackages(opts);
     if (opts.length && !selectedPkg) setSelectedPkg(opts[0].value);
   };
@@ -177,7 +185,7 @@ const AdminEpinTransfer = () => {
               <div><Label>Package Type</Label>
                 <Select value={selectedPkg} onValueChange={setSelectedPkg}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} (₹{p.amount.toLocaleString()})</SelectItem>)}</SelectContent>
+                  <SelectContent>{packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label} · {p.pv.toLocaleString("en-IN")} PV · ₹{p.amount.toLocaleString("en-IN")}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <Card className="bg-muted/50">
