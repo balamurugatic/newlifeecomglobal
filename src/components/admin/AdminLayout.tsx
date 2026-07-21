@@ -41,7 +41,7 @@ const moreNav: NavItem[] = [
   { label: "PV Dashboard", icon: BarChart3, href: "/admin/pv-dashboard" },
   { label: "PV Report", icon: BarChart3, href: "/admin/pv-report" },
   { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
-  { label: "Direct Referral", icon: Users, href: "/admin/direct-referral" },
+  
   { label: "Affiliate Settings", icon: Percent, href: "/admin/affiliate-settings" },
   { label: "Bank Approvals", icon: Banknote, href: "/admin/bank-approvals" },
   { label: "Statement Settings", icon: Settings, href: "/admin/statement-settings" },
