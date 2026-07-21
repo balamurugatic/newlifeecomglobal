@@ -42,6 +42,23 @@ const AdminMlmSlabs = () => {
     await supabase.from("mlm_pair_matching_slabs").delete().eq("id", id); load();
   };
 
+  const loadDefaults = async () => {
+    if (!confirm("Insert default slabs? (30 PV=₹300, 50 PV=₹500, 70 PV=₹700, 100 PV=₹1000). Existing slabs are kept.")) return;
+    const defaults = [
+      { matching_pv: 30, pair_income: 300, active: true, sort_order: 1 },
+      { matching_pv: 50, pair_income: 500, active: true, sort_order: 2 },
+      { matching_pv: 70, pair_income: 700, active: true, sort_order: 3 },
+      { matching_pv: 100, pair_income: 1000, active: true, sort_order: 4 },
+    ];
+    const existing = new Set(rows.map((r) => r.matching_pv));
+    const toInsert = defaults.filter((d) => !existing.has(d.matching_pv));
+    if (!toInsert.length) return toast({ title: "All defaults already exist" });
+    const { error } = await supabase.from("mlm_pair_matching_slabs").insert(toInsert);
+    if (error) return toast({ title: error.message, variant: "destructive" });
+    toast({ title: `Added ${toInsert.length} default slabs` });
+    load();
+  };
+
   const exportRows = rows.map((r) => ({ "Matching PV": r.matching_pv, "Pair Income": r.pair_income, Active: r.active ? "Yes" : "No" }));
 
   return (
@@ -49,7 +66,8 @@ const AdminMlmSlabs = () => {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="font-display text-2xl font-bold flex items-center gap-2"><Sliders className="w-6 h-6" /> Pair Matching Slabs</h1>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <Button variant="outline" size="sm" onClick={loadDefaults}>Load Defaults</Button>
             <Button variant="outline" size="sm" onClick={() => exportToExcel(exportRows, "matching_slabs")}><FileSpreadsheet className="w-4 h-4 mr-1" /> Excel</Button>
             <Button variant="outline" size="sm" onClick={() => exportToPDF("Pair Matching Slabs", ["Matching PV", "Pair Income", "Active"], exportRows.map((r) => Object.values(r) as any), "matching_slabs")}><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
             <Button onClick={() => setEditing({ id: "", ...empty })} className="rounded-full"><Plus className="w-4 h-4 mr-1" /> Add Slab</Button>
