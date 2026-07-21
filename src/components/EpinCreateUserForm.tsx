@@ -336,6 +336,21 @@ const EpinCreateUserForm = ({ source }: Props) => {
         </CardContent>
       </Card>
 
+      {/* Package (unified) */}
+      <Card>
+        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
+        <CardContent>
+          <PackagePicker value={pickedPackage?.id ?? null} onChange={setPickedPackage} />
+          {pickedPackage && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Selected: <span className="font-medium text-foreground">{pickedPackage.name}</span> ·{" "}
+              ₹{Number(pickedPackage.invoice_amount || pickedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
+              {Number(pickedPackage.total_pv).toFixed(0)} PV
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Personal info */}
       <Card>
         <CardHeader><CardTitle className="text-base">Member Details</CardTitle></CardHeader>
