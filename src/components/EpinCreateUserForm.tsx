@@ -20,6 +20,8 @@ type Epin = {
   status: string; locked: boolean;
 };
 
+type ActivePackage = Pick<PackageOption, "id" | "name" | "total_pv" | "total_dp" | "invoice_amount">;
+
 type Props = { source: "service-center" | "user" };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,6 +34,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const [epins, setEpins] = useState<Epin[]>([]);
   const [pinCode, setPinCode] = useState("");
   const [pickedEpin, setPickedEpin] = useState<Epin | null>(null);
+  const [activePackages, setActivePackages] = useState<ActivePackage[]>([]);
 
   const [sponsorInput, setSponsorInput] = useState("");
   const [sponsorName, setSponsorName] = useState("");
@@ -75,6 +78,23 @@ const EpinCreateUserForm = ({ source }: Props) => {
       } catch (err) { console.error("[EpinCreateUser] epin load:", err); }
     })();
   }, [user, source]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("packages" as any)
+        .select("id,name,total_pv,total_dp,invoice_amount")
+        .eq("active", true);
+      setActivePackages(((data as any) || []) as ActivePackage[]);
+    })();
+  }, []);
+
+  useEffect(() => {
+    const code = pinCode.trim().toUpperCase();
+    if (!code) { setPickedEpin(null); return; }
+    const match = epins.find((e) => e.pin_code.toUpperCase() === code);
+    if (match && pickedEpin?.id !== match.id) setPickedEpin(match);
+  }, [pinCode, epins, pickedEpin?.id]);
 
   // Debounced sponsor lookup
   useEffect(() => {
@@ -127,7 +147,16 @@ const EpinCreateUserForm = ({ source }: Props) => {
   }, [email, mobile]);
 
 
-  const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); };
+  const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); setPickedPackage(null); };
+
+  const pickedEpinPackage = useMemo(() => {
+    if (!pickedEpin) return null;
+    return activePackages.find((p) => p.name.toLowerCase() === pickedEpin.package_type.toLowerCase())
+      || activePackages.find((p) => Number(p.invoice_amount || p.total_dp) === Number(pickedEpin.package_amount))
+      || null;
+  }, [activePackages, pickedEpin]);
+  const pickedEpinPv = pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null;
+  const packagePvMatchesPin = !!pickedPackage && pickedEpinPv != null && Number(pickedPackage.total_pv) === pickedEpinPv;
 
   // Real-time checks
   const cleanMobile = mobile.replace(/\D/g, "");
@@ -136,10 +165,12 @@ const EpinCreateUserForm = ({ source }: Props) => {
       ? (positionAvail ? (positionAvail.left || positionAvail.right) : true)
       : (positionAvail ? positionAvail[position] : true);
     return [
-      { key: "pin", label: "E-PIN selected", ok: !!pinCode.trim() },
+      { key: "pin", label: "E-PIN selected", ok: !!pickedEpin, error: pinCode.trim() && !pickedEpin ? "Choose one of your available E-PINs" : undefined },
+      { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && pickedEpinPv != null, error: pickedEpin && pickedEpinPv == null ? "This PIN is not linked to an active Package Master PV" : undefined },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
-      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose PV level and combo" : undefined },
+      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose the matching PV package" : undefined },
+      { key: "package_match", label: "Package PV matches E-PIN PV", ok: packagePvMatchesPin, hide: !pickedPackage || pickedEpinPv == null, error: pickedPackage && pickedEpinPv != null ? `Select a ${pickedEpinPv.toLocaleString("en-IN")} PV package` : undefined },
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
       { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
@@ -147,7 +178,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
-  }, [pinCode, sponsorValid, position, positionAvail, pickedPackage, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
+  }, [pickedEpin, pinCode, pickedEpinPv, sponsorValid, position, positionAvail, pickedPackage, packagePvMatchesPin, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
 
   const allOk = checks.every(c => c.ok);
   const firstError = checks.find(c => !c.ok);
@@ -340,7 +371,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
       <Card>
         <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
         <CardContent>
-          <PackagePicker value={pickedPackage?.id ?? null} onChange={setPickedPackage} />
+          <PackagePicker value={pickedPackage?.id ?? null} onChange={setPickedPackage} allowedPv={pickedEpinPv} disabled={!pickedEpin || pickedEpinPv == null} />
+          {!pickedEpin && <p className="mt-2 text-xs text-amber-600">Select an E-PIN first. Package options unlock after PIN PV is detected.</p>}
           {pickedPackage && (
             <div className="mt-3 text-xs text-muted-foreground">
               Selected: <span className="font-medium text-foreground">{pickedPackage.name}</span> ·{" "}

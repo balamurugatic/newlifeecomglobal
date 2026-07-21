@@ -1170,6 +1170,8 @@ export type Database = {
           id: string
           locked: boolean
           package_amount: number
+          package_id: string | null
+          package_pv: number
           package_type: string
           pin_code: string
           status: string
@@ -1186,6 +1188,8 @@ export type Database = {
           id?: string
           locked?: boolean
           package_amount?: number
+          package_id?: string | null
+          package_pv?: number
           package_type: string
           pin_code: string
           status?: string
@@ -1202,6 +1206,8 @@ export type Database = {
           id?: string
           locked?: boolean
           package_amount?: number
+          package_id?: string | null
+          package_pv?: number
           package_type?: string
           pin_code?: string
           status?: string
@@ -1215,6 +1221,13 @@ export type Database = {
             columns: ["assigned_to_center"]
             isOneToOne: false
             referencedRelation: "service_centers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epins_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
             referencedColumns: ["id"]
           },
         ]
