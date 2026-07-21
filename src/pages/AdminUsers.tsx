@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Search, Users, Shield, ShieldCheck, Trash2, Eye, Power,
   KeyRound, FileSpreadsheet, FileText, ChevronLeft, ChevronRight,
-  UserCheck, UserX, Filter, X, Undo2,
+  UserCheck, UserX, Filter, X, Undo2, Flame,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -182,6 +182,37 @@ const AdminUsers = () => {
     if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
     await logAction("bulk_soft_delete", null, { count: ids.length, user_ids: ids });
     toast({ title: `${ids.length} users moved to Trash` });
+    setSelected(new Set());
+    fetchData();
+  };
+
+  const permanentDelete = async (userId: string, name: string) => {
+    const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+      body: { user_id: userId, reason: `Deleted by admin from Users table (${name})` },
+    });
+    if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+    if ((data as any)?.warning) {
+      toast({ title: "Deleted (partial)", description: (data as any).warning });
+    } else {
+      toast({ title: "User permanently deleted", description: name });
+    }
+    fetchData();
+  };
+
+  const bulkPermanentDelete = async () => {
+    const ids = Array.from(selected);
+    let ok = 0, fail = 0;
+    for (const id of ids) {
+      const { error } = await supabase.functions.invoke("admin-delete-user", {
+        body: { user_id: id, reason: "Bulk permanent delete" },
+      });
+      if (error) fail++; else ok++;
+    }
+    toast({
+      title: `Deleted ${ok} user(s)`,
+      description: fail ? `${fail} failed` : "All records removed permanently",
+      variant: fail ? "destructive" : "default",
+    });
     setSelected(new Set());
     fetchData();
   };
@@ -422,6 +453,27 @@ const AdminUsers = () => {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button size="sm" variant="destructive" className="bg-red-700 hover:bg-red-800">
+                      <Flame className="w-4 h-4 mr-1" /> Delete Forever
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Permanently delete {selected.size} users?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This <strong>cannot be undone</strong>. Auth accounts, profiles, wallets, income logs, KYC, orders and all related records will be removed. Genealogy links from these users will be broken.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={bulkPermanentDelete} className="bg-red-700 hover:bg-red-800">
+                        Delete Forever
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
                 <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Cancel</Button>
               </div>
             </CardContent>
@@ -544,6 +596,30 @@ const AdminUsers = () => {
                                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                                     <AlertDialogAction onClick={() => softDelete(u.user_id)}>
                                       Move to Trash
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button size="icon" variant="ghost" title="Delete Forever">
+                                    <Flame className="w-4 h-4 text-red-700" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Permanently delete {u.full_name}?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      This action <strong>cannot be undone</strong>. The auth account, profile, wallets, KYC, income logs, orders, and all related records will be removed permanently.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => permanentDelete(u.user_id, u.full_name)}
+                                      className="bg-red-700 hover:bg-red-800"
+                                    >
+                                      Delete Forever
                                     </AlertDialogAction>
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
