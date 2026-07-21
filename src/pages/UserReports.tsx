@@ -216,10 +216,11 @@ const UserReports = () => {
             <CardContent className="p-5 space-y-3">
               <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
               <div className="text-sm space-y-1">
-                <p>Direct Referral: <strong>{fmtINR(totals.directIncome)}</strong></p>
-                <p>Pair Matching Income: <strong>{fmtINR(totals.pairIncome)}</strong></p>
+                <p>Pair Matching Gross: <strong>{fmtINR(totals.pairGross)}</strong></p>
+                <p className="text-xs text-muted-foreground pl-3">− Admin 5%: {fmtINR(totals.pairAdmin)} · − TDS 2%: {fmtINR(totals.pairTds)} · − Repurchase 3%: {fmtINR(totals.pairRep)}</p>
+                <p>Pair Matching Net: <strong>{fmtINR(totals.pairNet)}</strong></p>
                 <p>Team Development Income: <strong>{fmtINR(totals.teamIncome)}</strong></p>
-                <p>Total: <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
+                <p>Total (Net): <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
               </div>
               <div className="flex gap-2">
                 <Button onClick={() => generateRoyalPDF(buildIncomeReport())} disabled={loading} className="btn-gold">
