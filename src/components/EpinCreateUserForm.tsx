@@ -231,7 +231,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <Button variant="outline" onClick={() => {
             setResult(null); setFullName(""); setEmail(""); setMobile(""); setPassword("");
             setSponsorInput(""); setSponsorName(""); setSponsorValid(null); setSponsorMemberId(null);
-            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null);
+            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null); setPickedPackage(null);
           }}>
             <UserPlus className="w-4 h-4 mr-1" /> Create another
           </Button>
