@@ -453,6 +453,27 @@ const AdminUsers = () => {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button size="sm" variant="destructive" className="bg-red-700 hover:bg-red-800">
+                      <Flame className="w-4 h-4 mr-1" /> Delete Forever
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Permanently delete {selected.size} users?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This <strong>cannot be undone</strong>. Auth accounts, profiles, wallets, income logs, KYC, orders and all related records will be removed. Genealogy links from these users will be broken.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={bulkPermanentDelete} className="bg-red-700 hover:bg-red-800">
+                        Delete Forever
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
                 <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Cancel</Button>
               </div>
             </CardContent>
