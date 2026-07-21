@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { user_id, document_type, package_name, amount } = await req.json();
+    const { user_id, document_type, package_id, package_name, amount } = await req.json();
     if (!user_id || !document_type) {
       return json({ error: "user_id and document_type required" }, 400);
     }
