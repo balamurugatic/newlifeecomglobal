@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
       pin_code,
       sponsor_id_input,
       position = "auto",
+      package_id,
       full_name,
       email,
       mobile,
