@@ -32,7 +32,6 @@ const primaryNav: NavItem[] = [
 
 const moreNav: NavItem[] = [
   { label: "MLM Tree", icon: Users, href: "/admin/mlm/tree" },
-  // Legacy: MLM Packages now unified into "Package Master" (/admin/packages)
   { label: "Positions / Ranks", icon: Users, href: "/admin/mlm/positions" },
   { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
   { label: "MLM Reports", icon: BarChart3, href: "/admin/mlm/reports" },
