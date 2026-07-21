@@ -1725,9 +1725,11 @@ export type Database = {
           matching_pv: number
           net_amount: number
           pairs_matched: number
+          repurchase_amount: number
           slab_id: string | null
           tds_amount: number
           user_id: string
+          week_tag: string | null
         }
         Insert: {
           admin_charge?: number
@@ -1738,9 +1740,11 @@ export type Database = {
           matching_pv?: number
           net_amount?: number
           pairs_matched?: number
+          repurchase_amount?: number
           slab_id?: string | null
           tds_amount?: number
           user_id: string
+          week_tag?: string | null
         }
         Update: {
           admin_charge?: number
@@ -1751,9 +1755,11 @@ export type Database = {
           matching_pv?: number
           net_amount?: number
           pairs_matched?: number
+          repurchase_amount?: number
           slab_id?: string | null
           tds_amount?: number
           user_id?: string
+          week_tag?: string | null
         }
         Relationships: [
           {

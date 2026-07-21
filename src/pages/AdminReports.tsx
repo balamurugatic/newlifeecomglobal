@@ -52,14 +52,10 @@ const AdminReports = () => {
     subtitle: `${from} → ${to} · ${userLabel}`,
     user: { name: userLabel, id: userId === "all" ? "GLOBAL" : userId.slice(0, 8) },
     summary: [
-      { label: "Direct Referral", value: fmtINR(totals.directIncome) },
       { label: "Team Development", value: fmtINR(totals.teamIncome) },
-      { label: "Total", value: fmtINR(totals.directIncome + totals.teamIncome) },
+      { label: "Total", value: fmtINR(totals.teamIncome) },
     ],
     sections: [
-      { title: "Direct Referral", head: ["Date", "User ID", "Event", "Pkg", "Amount"],
-        rows: data.direct.filter(d => d.direction === "credit").map(d => [
-          new Date(d.created_at).toLocaleDateString(), d.user_id.slice(0, 8), d.event_type, d.package_type || "-", fmtINR(Number(d.amount))]) },
       { title: "Team Development Income", head: ["Date", "User ID", "Type", "Description", "Amount"],
         rows: data.income.map(i => [new Date(i.created_at).toLocaleDateString(), i.user_id.slice(0, 8), i.type, i.description || "-", fmtINR(Number(i.amount))]) },
     ],
@@ -113,7 +109,7 @@ const AdminReports = () => {
           <Card>
             <CardHeader><CardTitle>Income Report</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm">Direct: <strong>{fmtINR(totals.directIncome)}</strong> · Team: <strong>{fmtINR(totals.teamIncome)}</strong></p>
+              <p className="text-sm">Team: <strong>{fmtINR(totals.teamIncome)}</strong></p>
               <div className="flex gap-2">
                 <Button onClick={() => generateRoyalPDF(incomeReport())} className="btn-gold"><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
                 <Button variant="outline" onClick={() => generateExcel(incomeReport())}><FileSpreadsheet className="w-4 h-4 mr-1" /> Excel</Button>

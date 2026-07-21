@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
 import AdminLayout from "@/components/admin/AdminLayout";
 import PageHeader from "@/components/admin/ui/PageHeader";
-import { Boxes, Crown, Sliders, Percent, BarChart3, Gift } from "lucide-react";
+import { Boxes, Crown, Sliders, Percent, BarChart3 } from "lucide-react";
 
 const plans = [
   { label: "Packages", desc: "Configure joining packages, price and total PV.", icon: Boxes, href: "/admin/mlm/packages" },
   { label: "Positions / Ranks", desc: "Rank ladder and qualification rules.", icon: Crown, href: "/admin/mlm/positions" },
   { label: "Pair Matching Slabs", desc: "Slab-wise pair matching payouts.", icon: Sliders, href: "/admin/mlm/slabs" },
-  { label: "Commission Settings", desc: "Referral, pair, matching & leadership bonuses.", icon: Percent, href: "/admin/mlm/commission" },
-  { label: "Direct Referral", desc: "Direct referral bonus configuration.", icon: Gift, href: "/admin/direct-referral" },
+  { label: "Commission Settings", desc: "Pair matching payout & deductions (Admin, TDS, Repurchase).", icon: Percent, href: "/admin/mlm/commission" },
   { label: "MLM Reports", desc: "Analyse plan performance and payouts.", icon: BarChart3, href: "/admin/mlm/reports" },
 ];
 

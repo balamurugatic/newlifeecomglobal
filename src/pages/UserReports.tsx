@@ -19,7 +19,7 @@ const UserReports = () => {
   const [profile, setProfile] = useState<{ full_name: string; email?: string; member_code?: string; mobile?: string; address?: string; photo_url?: string } | null>(null);
   const [settings, setSettings] = useState<{ weekly_enabled: boolean; monthly_enabled: boolean; show_member_photo: boolean; footer_note: string; watermark_text: string } | null>(null);
   const [income, setIncome] = useState<any[]>([]);
-  const [direct, setDirect] = useState<any[]>([]);
+  const [pairLogs, setPairLogs] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -28,18 +28,18 @@ const UserReports = () => {
     setLoading(true);
     const fromIso = new Date(from).toISOString();
     const toIso = new Date(to + "T23:59:59").toISOString();
-    const [{ data: p }, { data: m }, { data: s }, { data: inc }, { data: dir }, { data: ord }] = await Promise.all([
+    const [{ data: p }, { data: m }, { data: s }, { data: inc }, { data: plogs }, { data: ord }] = await Promise.all([
       supabase.from("profiles").select("full_name,mobile,address,photo_url").eq("user_id", user.id).maybeSingle(),
       supabase.from("mlm_members").select("member_code").eq("user_id", user.id).maybeSingle(),
       supabase.from("statement_settings").select("*").limit(1).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
-      supabase.from("direct_wallet_transactions").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
+      supabase.from("mlm_matching_income_logs").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("invoices").select("*, customers(name)").eq("created_by", user.id).gte("invoice_date", from).lte("invoice_date", to).order("invoice_date", { ascending: false }),
     ]);
     setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address, photo_url: (p as any)?.photo_url });
     setSettings(s as any);
     setIncome(inc || []);
-    setDirect(dir || []);
+    setPairLogs(plogs || []);
     setOrders(ord || []);
     setLoading(false);
   };
@@ -49,12 +49,15 @@ const UserReports = () => {
   const isPairMatching = (t: string) => /match|pair/i.test(t || "");
 
   const totals = useMemo(() => {
-    const directIncome = direct.filter(d => d.direction === "credit").reduce((s, d) => s + Number(d.amount), 0);
-    const pairIncome = income.filter(i => isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
+    const pairNet = pairLogs.reduce((s, l) => s + Number(l.net_amount || 0), 0);
+    const pairGross = pairLogs.reduce((s, l) => s + Number(l.gross_amount || 0), 0);
+    const pairAdmin = pairLogs.reduce((s, l) => s + Number(l.admin_charge || 0), 0);
+    const pairTds = pairLogs.reduce((s, l) => s + Number(l.tds_amount || 0), 0);
+    const pairRep = pairLogs.reduce((s, l) => s + Number(l.repurchase_amount || 0), 0);
     const teamIncome = income.filter(i => !isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
     const salesAmt = orders.reduce((s, o) => s + Number(o.total), 0);
-    return { directIncome, teamIncome, pairIncome, total: directIncome + teamIncome + pairIncome, salesAmt, salesCount: orders.length };
-  }, [income, direct, orders]);
+    return { pairNet, pairGross, pairAdmin, pairTds, pairRep, teamIncome, total: pairNet + teamIncome, salesAmt, salesCount: orders.length };
+  }, [income, pairLogs, orders]);
 
   const fmtPeriod = (d: string) => { const x = new Date(d); return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
   const periodLabel = `${fmtPeriod(from)} to ${fmtPeriod(to)}`;
@@ -78,17 +81,28 @@ const UserReports = () => {
     watermarkText: settings?.watermark_text,
     footerNote: settings?.footer_note,
     summary: [
-      { label: "Direct Referral", value: fmtINR(totals.directIncome) },
-      { label: "Pair Matching", value: fmtINR(totals.pairIncome) },
+      { label: "Pair Matching (Gross)", value: fmtINR(totals.pairGross) },
+      { label: "Admin Charge", value: `− ${fmtINR(totals.pairAdmin)}` },
+      { label: "TDS", value: `− ${fmtINR(totals.pairTds)}` },
+      { label: "Repurchase Deduction", value: `− ${fmtINR(totals.pairRep)}` },
+      { label: "Pair Matching (Net)", value: fmtINR(totals.pairNet) },
       { label: "Team Development", value: fmtINR(totals.teamIncome) },
-      { label: "Total Earned", value: fmtINR(totals.total) },
+      { label: "Total Earned (Net)", value: fmtINR(totals.total) },
     ],
     sections: [
       {
-        title: "Direct Referral Income",
-        head: ["Date", "Event", "Package", "Description", "Amount"],
-        rows: direct.filter(d => d.direction === "credit").map(d => [
-          new Date(d.created_at).toLocaleDateString(), d.event_type, d.package_type || "-", d.description || "-", fmtINR(Number(d.amount)),
+        title: "Pair Matching Statement (Week / PV / Deductions)",
+        head: ["Date", "Week", "PV", "Pairs", "Gross", "Admin 5%", "TDS 2%", "Repurchase 3%", "Net"],
+        rows: pairLogs.map(l => [
+          new Date(l.created_at).toLocaleDateString(),
+          l.week_tag || "-",
+          String(l.matching_pv || 0),
+          String(l.pairs_matched || 0),
+          fmtINR(Number(l.gross_amount || 0)),
+          fmtINR(Number(l.admin_charge || 0)),
+          fmtINR(Number(l.tds_amount || 0)),
+          fmtINR(Number(l.repurchase_amount || 0)),
+          fmtINR(Number(l.net_amount || 0)),
         ]),
       },
       {
@@ -202,10 +216,11 @@ const UserReports = () => {
             <CardContent className="p-5 space-y-3">
               <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
               <div className="text-sm space-y-1">
-                <p>Direct Referral: <strong>{fmtINR(totals.directIncome)}</strong></p>
-                <p>Pair Matching Income: <strong>{fmtINR(totals.pairIncome)}</strong></p>
+                <p>Pair Matching Gross: <strong>{fmtINR(totals.pairGross)}</strong></p>
+                <p className="text-xs text-muted-foreground pl-3">− Admin 5%: {fmtINR(totals.pairAdmin)} · − TDS 2%: {fmtINR(totals.pairTds)} · − Repurchase 3%: {fmtINR(totals.pairRep)}</p>
+                <p>Pair Matching Net: <strong>{fmtINR(totals.pairNet)}</strong></p>
                 <p>Team Development Income: <strong>{fmtINR(totals.teamIncome)}</strong></p>
-                <p>Total: <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
+                <p>Total (Net): <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
               </div>
               <div className="flex gap-2">
                 <Button onClick={() => generateRoyalPDF(buildIncomeReport())} disabled={loading} className="btn-gold">
