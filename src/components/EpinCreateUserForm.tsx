@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import {
   KeyRound, Search, CheckCircle2, Copy, MessageCircle, UserPlus, ArrowLeft,
-  Loader2, XCircle, AlertCircle,
+  Loader2, XCircle, AlertCircle, Boxes,
 } from "lucide-react";
+import PackagePicker, { type PackageOption } from "@/components/registration/PackagePicker";
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
