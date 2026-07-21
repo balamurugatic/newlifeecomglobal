@@ -139,6 +139,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "pin", label: "E-PIN selected", ok: !!pinCode.trim() },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
+      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose PV level and combo" : undefined },
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
       { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
@@ -146,7 +147,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
-  }, [pinCode, sponsorValid, position, positionAvail, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
+  }, [pinCode, sponsorValid, position, positionAvail, pickedPackage, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
 
   const allOk = checks.every(c => c.ok);
   const firstError = checks.find(c => !c.ok);
