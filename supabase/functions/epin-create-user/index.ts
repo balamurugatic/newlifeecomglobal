@@ -259,8 +259,8 @@ Deno.serve(async (req) => {
       member_code: m?.member_code,
       password,
       wa_link: waLink,
-      package: pkg,
-      amount: Number(epin.package_amount) || 0,
+      package: pkgName,
+      amount: pkgAmount,
     });
   } catch (e: any) {
     console.error("epin-create-user", e);
