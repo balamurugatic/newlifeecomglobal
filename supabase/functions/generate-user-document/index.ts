@@ -103,12 +103,40 @@ Deno.serve(async (req) => {
 
       metadata = { member_code: member?.member_code, package: member?.join_package };
     } else {
-      // GST Invoice
+      // GST Invoice — itemized from unified packages table when package_id given
       docNumber = `INV-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
-      const pkg = package_name || member?.join_package || "Standard";
-      const amt = Number(amount || (pkg === "Gold" || pkg === "9999" ? 9999 : 4999));
-      const taxableAmount = +(amt / 1.18).toFixed(2);
-      const gst = +(amt - taxableAmount).toFixed(2);
+      let pkgLabel = package_name || member?.join_package || "Standard";
+      let totalAmt = Number(amount || 0);
+      let gstPercent = 18;
+      let items: Array<{ name: string; hsn: string; qty: number; mrp: number; dp: number; gstP: number; lineTotal: number }> = [];
+
+      if (package_id) {
+        const [{ data: pk }, { data: pkItems }] = await Promise.all([
+          supabase.from("packages").select("id,name,gst_percent,invoice_amount,total_dp").eq("id", package_id).maybeSingle(),
+          supabase.from("package_items").select("product_name,hsn_code,quantity,unit_mrp,unit_dp,gst_percent,line_total,sort_order").eq("package_id", package_id).order("sort_order"),
+        ]);
+        if (pk) {
+          pkgLabel = pk.name;
+          gstPercent = Number(pk.gst_percent) || 18;
+          totalAmt = Number(pk.invoice_amount || pk.total_dp) || totalAmt;
+        }
+        items = ((pkItems as any[]) || []).map((r) => ({
+          name: r.product_name, hsn: r.hsn_code || "9971",
+          qty: Number(r.quantity) || 1, mrp: Number(r.unit_mrp) || 0,
+          dp: Number(r.unit_dp) || 0, gstP: Number(r.gst_percent) || gstPercent,
+          lineTotal: Number(r.line_total) || 0,
+        }));
+      }
+
+      if (items.length === 0) {
+        // Fallback: single-line legacy invoice
+        if (!totalAmt) totalAmt = pkgLabel === "Gold" || pkgLabel === "9999" ? 9999 : 4999;
+        items = [{ name: `${pkgLabel} Package - Joining Kit`, hsn: "9971", qty: 1, mrp: totalAmt, dp: totalAmt, gstP: gstPercent, lineTotal: totalAmt }];
+      }
+
+      const grandTotal = totalAmt || items.reduce((s, i) => s + i.lineTotal, 0);
+      const taxable = +(grandTotal / (1 + gstPercent / 100)).toFixed(2);
+      const gst = +(grandTotal - taxable).toFixed(2);
       const cgst = +(gst / 2).toFixed(2);
       const sgst = +(gst / 2).toFixed(2);
 
@@ -116,7 +144,7 @@ Deno.serve(async (req) => {
       drawText(`Invoice #: ${docNumber}`, 30, 718, 10, font, gray);
       drawText(`Date: ${new Date().toLocaleDateString("en-IN")}`, 400, 718, 10, font, gray);
 
-      // Bill to
+      // Bill to / From
       page.drawRectangle({ x: 30, y: 620, width: 260, height: 80, borderColor: gray, borderWidth: 0.5 });
       drawText("BILL TO", 40, 685, 9, bold, gray);
       drawText(profile.full_name, 40, 668, 11, bold);
@@ -130,38 +158,50 @@ Deno.serve(async (req) => {
       const addrLines = wrapText(company.company_address || "", 38);
       drawText(addrLines[0] || "", 315, 638, 8, font, gray);
 
-      // Item table
-      const tableY = 580;
-      page.drawRectangle({ x: 30, y: tableY - 20, width: 535, height: 24, color: green });
-      drawText("Description", 40, tableY - 12, 10, bold, rgb(1, 1, 1));
-      drawText("HSN", 300, tableY - 12, 10, bold, rgb(1, 1, 1));
-      drawText("Qty", 360, tableY - 12, 10, bold, rgb(1, 1, 1));
-      drawText("Rate", 410, tableY - 12, 10, bold, rgb(1, 1, 1));
-      drawText("Amount", 500, tableY - 12, 10, bold, rgb(1, 1, 1));
+      drawText(`Package: ${pkgLabel}`, 30, 600, 10, bold, green);
 
-      drawText(`${pkg} Package - Joining Kit`, 40, tableY - 42, 10);
-      drawText("9971", 300, tableY - 42, 10);
-      drawText("1", 360, tableY - 42, 10);
-      drawText(`Rs.${taxableAmount.toFixed(2)}`, 410, tableY - 42, 10);
-      drawText(`Rs.${taxableAmount.toFixed(2)}`, 500, tableY - 42, 10);
+      // Item table header
+      const headerY = 580;
+      page.drawRectangle({ x: 30, y: headerY - 20, width: 535, height: 24, color: green });
+      drawText("Item", 40, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("HSN", 280, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("Qty", 330, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("MRP", 370, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("Rate", 425, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("GST%", 475, headerY - 12, 9, bold, rgb(1, 1, 1));
+      drawText("Amount", 515, headerY - 12, 9, bold, rgb(1, 1, 1));
+
+      let ry = headerY - 40;
+      for (const it of items) {
+        const nm = it.name.length > 40 ? it.name.slice(0, 38) + "…" : it.name;
+        drawText(nm, 40, ry, 9);
+        drawText(it.hsn, 280, ry, 9);
+        drawText(String(it.qty), 330, ry, 9);
+        drawText(it.mrp.toFixed(0), 370, ry, 9);
+        drawText(it.dp.toFixed(0), 425, ry, 9);
+        drawText(it.gstP.toFixed(0), 475, ry, 9);
+        drawText(it.lineTotal.toFixed(0), 515, ry, 9);
+        ry -= 16;
+        if (ry < 200) break;
+      }
 
       // Totals
-      let ty = tableY - 90;
+      let ty = Math.max(ry - 20, 180);
       const drawRow = (label: string, val: string, bold_ = false) => {
         drawText(label, 380, ty, 10, bold_ ? bold : font);
         drawText(val, 500, ty, 10, bold_ ? bold : font);
         ty -= 18;
       };
-      drawRow("Subtotal:", `Rs.${taxableAmount.toFixed(2)}`);
-      drawRow("CGST (9%):", `Rs.${cgst.toFixed(2)}`);
-      drawRow("SGST (9%):", `Rs.${sgst.toFixed(2)}`);
+      drawRow("Subtotal:", `Rs.${taxable.toFixed(2)}`);
+      drawRow("CGST:", `Rs.${cgst.toFixed(2)}`);
+      drawRow("SGST:", `Rs.${sgst.toFixed(2)}`);
       page.drawLine({ start: { x: 380, y: ty + 8 }, end: { x: 565, y: ty + 8 }, color: dark, thickness: 1 });
-      drawRow("TOTAL:", `Rs.${amt.toFixed(2)}`, true);
+      drawRow("TOTAL:", `Rs.${grandTotal.toFixed(2)}`, true);
 
       drawText("Thank you for your business!", 30, 100, 11, bold, green);
       drawText("This is a computer-generated invoice.", 30, 80, 9, font, gray);
 
-      metadata = { amount: amt, package: pkg, gst, taxable: taxableAmount };
+      metadata = { amount: grandTotal, package: pkgLabel, package_id: package_id || null, gst, taxable, items: items.length };
     }
 
     // Footer
