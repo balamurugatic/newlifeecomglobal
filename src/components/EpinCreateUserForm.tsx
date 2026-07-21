@@ -47,6 +47,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const [emailTaken, setEmailTaken] = useState<boolean | null>(null);
   const [mobileTaken, setMobileTaken] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
+  const [pickedPackage, setPickedPackage] = useState<PackageOption | null>(null);
   const [terms, setTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
