@@ -66,7 +66,8 @@ const AdminMlmSlabs = () => {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="font-display text-2xl font-bold flex items-center gap-2"><Sliders className="w-6 h-6" /> Pair Matching Slabs</h1>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <Button variant="outline" size="sm" onClick={loadDefaults}>Load Defaults</Button>
             <Button variant="outline" size="sm" onClick={() => exportToExcel(exportRows, "matching_slabs")}><FileSpreadsheet className="w-4 h-4 mr-1" /> Excel</Button>
             <Button variant="outline" size="sm" onClick={() => exportToPDF("Pair Matching Slabs", ["Matching PV", "Pair Income", "Active"], exportRows.map((r) => Object.values(r) as any), "matching_slabs")}><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
             <Button onClick={() => setEditing({ id: "", ...empty })} className="rounded-full"><Plus className="w-4 h-4 mr-1" /> Add Slab</Button>
