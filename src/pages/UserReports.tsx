@@ -141,9 +141,6 @@ const UserReports = () => {
   });
 
   const buildSalesReport = (): RoyalReportInput => {
-    const byProduct: Record<string, number> = {};
-    orders.forEach(o => { const k = (o.customers as any)?.name || "Customer"; byProduct[k] = (byProduct[k] || 0) + Number(o.total); });
-    const top = Object.entries(byProduct).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return {
       title: titleFor("Weekly Sales Report"),
       subtitle: `${from} → ${to}`,
@@ -154,22 +151,20 @@ const UserReports = () => {
         { label: "Total Sales", value: fmtINR(totals.salesAmt) },
         { label: "Orders", value: String(totals.salesCount) },
         { label: "Avg Order", value: fmtINR(totals.salesCount ? totals.salesAmt / totals.salesCount : 0) },
+        { label: "Business Volume (Subtotal)", value: fmtINR(totals.salesSub) },
       ],
       sections: [
         {
           title: "Order Details",
-          head: ["Invoice #", "Customer", "Date", "Subtotal", "GST", "Total"],
+          head: ["Order #", "Date", "Type", "Subtotal", "Total", "Status"],
           rows: orders.map(o => [
-            o.invoice_number, (o.customers as any)?.name || "-", o.invoice_date,
-            fmtINR(Number(o.subtotal)),
-            fmtINR(Number(o.cgst) + Number(o.sgst) + Number(o.igst)),
-            fmtINR(Number(o.total)),
+            o.order_number || o.id?.slice(0, 8),
+            new Date(o.created_at).toLocaleDateString(),
+            o.is_repurchase ? "Repurchase" : "Shop",
+            fmtINR(Number(o.subtotal || 0)),
+            fmtINR(Number(o.total || 0)),
+            o.order_status || o.payment_status || "-",
           ]),
-        },
-        {
-          title: "Top Customers",
-          head: ["Customer", "Total"],
-          rows: top.map(([k, v]) => [k, fmtINR(v)]),
         },
       ],
       fileBaseName: `NewLife-${mode === "monthly" ? "Monthly" : "Weekly"}-Sales-${from}_${to}`,
