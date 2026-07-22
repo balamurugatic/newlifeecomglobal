@@ -2543,7 +2543,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           gst_amount?: number
-          gst_percent: number
+          gst_percent?: number
           id?: string
           image_url?: string | null
           invoice_amount?: number
