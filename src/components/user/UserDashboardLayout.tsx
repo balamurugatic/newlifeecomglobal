@@ -34,6 +34,7 @@ const navItems = [
   { label: "Weekly Reports", icon: Crown, href: "/dashboard/reports" },
   { label: "Weekly Team Report", icon: Users, href: "/dashboard/weekly-team-report" },
   { label: "Training", icon: GraduationCap, href: "/dashboard/training" },
+  { label: "My Bills", icon: FileText, href: "/dashboard/bills" },
   { label: "My Documents", icon: FileText, href: "/dashboard/documents" },
   { label: "Support", icon: HeadphonesIcon, href: "/dashboard/support" },
 ];
