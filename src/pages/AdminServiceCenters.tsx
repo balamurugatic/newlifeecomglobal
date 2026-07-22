@@ -62,8 +62,17 @@ const AdminServiceCenters = () => {
     });
     setBusy(false);
     if (error || data?.error) return toast({ title: "Reset failed", description: data?.error || error?.message, variant: "destructive" });
-    toast({ title: "Password updated", description: `New password for ${resetOpen.center_code}` });
+    setCreatedInfo({ code: resetOpen.center_code, password: newPassword });
     setResetOpen(null); setNewPassword("");
+  };
+
+  const generatePassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    let pw = "";
+    const buf = new Uint8Array(10);
+    crypto.getRandomValues(buf);
+    for (let i = 0; i < buf.length; i++) pw += chars[buf[i] % chars.length];
+    setNewPassword(pw + "@9");
   };
 
   const handleDelete = async () => {
