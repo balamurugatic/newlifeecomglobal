@@ -25,6 +25,8 @@ const ProductCatalogue = lazy(() => import("./pages/ProductCatalogue"));
 const CertificateGenerator = lazy(() => import("./pages/CertificateGenerator"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminGate = lazy(() => import("./pages/gates/AdminGate"));
+const ServiceGate = lazy(() => import("./pages/gates/ServiceGate"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -241,7 +243,7 @@ const App = () => (
             <Route path="/dashboard/weekly-team-report" element={<UserWeeklyTeamReport />} />
             <Route path="/dashboard/pv-history" element={<UserPVHistory />} />
             {/* Admin */}
-            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin" element={<AdminGate />} />
             <Route path="/admin/products" element={<AdminProducts />} />
             <Route path="/admin/pv-settings" element={<AdminPVSettings />} />
             <Route path="/admin/income-plans" element={<AdminIncomePlans />} />
@@ -302,8 +304,8 @@ const App = () => (
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
-            <Route path="/service" element={<Navigate to="/service-center/login" replace />} />
-            <Route path="/service-center" element={<Navigate to="/service-center/login" replace />} />
+            <Route path="/service" element={<ServiceGate />} />
+            <Route path="/service-center" element={<Navigate to="/service" replace />} />
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
