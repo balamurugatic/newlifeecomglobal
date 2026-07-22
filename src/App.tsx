@@ -231,6 +231,7 @@ const App = () => (
             <Route path="/dashboard/training" element={<UserTraining />} />
             <Route path="/dashboard/training/:category" element={<UserTrainingCategory />} />
             <Route path="/dashboard/documents" element={<UserDocuments />} />
+            <Route path="/dashboard/bills" element={<UserBills />} />
             <Route path="/dashboard/payouts" element={<UserPayouts />} />
             <Route path="/dashboard/direct-wallet" element={<UserDirectWallet />} />
             <Route path="/dashboard/affiliate-transactions" element={<UserAffiliateTransactions />} />
