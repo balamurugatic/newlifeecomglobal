@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import Index from "./pages/Index";
@@ -302,6 +302,8 @@ const App = () => (
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
+            <Route path="/service" element={<Navigate to="/service-center/login" replace />} />
+            <Route path="/service-center" element={<Navigate to="/service-center/login" replace />} />
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
