@@ -34,7 +34,7 @@ const UserReports = () => {
       supabase.from("statement_settings").select("*").limit(1).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("mlm_matching_income_logs").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
-      supabase.from("invoices").select("*, customers(name)").eq("created_by", user.id).gte("invoice_date", from).lte("invoice_date", to).order("invoice_date", { ascending: false }),
+      supabase.from("orders").select("id,order_number,total,subtotal,created_at,payment_status,order_status,is_repurchase").eq("user_id", user.id).eq("payment_status", "paid").gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
     ]);
     setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address, photo_url: (p as any)?.photo_url });
     setSettings(s as any);
@@ -46,6 +46,19 @@ const UserReports = () => {
 
   useEffect(() => { load(); }, [user, from, to]);
 
+  // Realtime auto-refresh: refetch when income / pair-matching / orders change for this user
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`user-reports-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "mlm_income", filter: `user_id=eq.${user.id}` }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "mlm_matching_income_logs", filter: `user_id=eq.${user.id}` }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `user_id=eq.${user.id}` }, () => load())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, from, to]);
+
   const isPairMatching = (t: string) => /match|pair/i.test(t || "");
 
   const totals = useMemo(() => {
@@ -55,9 +68,13 @@ const UserReports = () => {
     const pairTds = pairLogs.reduce((s, l) => s + Number(l.tds_amount || 0), 0);
     const pairRep = pairLogs.reduce((s, l) => s + Number(l.repurchase_amount || 0), 0);
     const teamIncome = income.filter(i => !isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
-    const salesAmt = orders.reduce((s, o) => s + Number(o.total), 0);
-    return { pairNet, pairGross, pairAdmin, pairTds, pairRep, teamIncome, total: pairNet + teamIncome, salesAmt, salesCount: orders.length };
+    const salesAmt = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const salesSub = orders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
+    return { pairNet, pairGross, pairAdmin, pairTds, pairRep, teamIncome, total: pairNet + teamIncome, salesAmt, salesSub, salesCount: orders.length };
   }, [income, pairLogs, orders]);
+
+  const hasAnyActivity = income.length > 0 || pairLogs.length > 0 || orders.length > 0;
+
 
   const fmtPeriod = (d: string) => { const x = new Date(d); return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
   const periodLabel = `${fmtPeriod(from)} to ${fmtPeriod(to)}`;
@@ -124,9 +141,6 @@ const UserReports = () => {
   });
 
   const buildSalesReport = (): RoyalReportInput => {
-    const byProduct: Record<string, number> = {};
-    orders.forEach(o => { const k = (o.customers as any)?.name || "Customer"; byProduct[k] = (byProduct[k] || 0) + Number(o.total); });
-    const top = Object.entries(byProduct).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return {
       title: titleFor("Weekly Sales Report"),
       subtitle: `${from} → ${to}`,
@@ -137,22 +151,20 @@ const UserReports = () => {
         { label: "Total Sales", value: fmtINR(totals.salesAmt) },
         { label: "Orders", value: String(totals.salesCount) },
         { label: "Avg Order", value: fmtINR(totals.salesCount ? totals.salesAmt / totals.salesCount : 0) },
+        { label: "Business Volume (Subtotal)", value: fmtINR(totals.salesSub) },
       ],
       sections: [
         {
           title: "Order Details",
-          head: ["Invoice #", "Customer", "Date", "Subtotal", "GST", "Total"],
+          head: ["Order #", "Date", "Type", "Subtotal", "Total", "Status"],
           rows: orders.map(o => [
-            o.invoice_number, (o.customers as any)?.name || "-", o.invoice_date,
-            fmtINR(Number(o.subtotal)),
-            fmtINR(Number(o.cgst) + Number(o.sgst) + Number(o.igst)),
-            fmtINR(Number(o.total)),
+            o.order_number || o.id?.slice(0, 8),
+            new Date(o.created_at).toLocaleDateString(),
+            o.is_repurchase ? "Repurchase" : "Shop",
+            fmtINR(Number(o.subtotal || 0)),
+            fmtINR(Number(o.total || 0)),
+            o.order_status || o.payment_status || "-",
           ]),
-        },
-        {
-          title: "Top Customers",
-          head: ["Customer", "Total"],
-          rows: top.map(([k, v]) => [k, fmtINR(v)]),
         },
       ],
       fileBaseName: `NewLife-${mode === "monthly" ? "Monthly" : "Weekly"}-Sales-${from}_${to}`,
@@ -211,7 +223,17 @@ const UserReports = () => {
           </CardContent>
         </Card>
 
+        {!loading && !hasAnyActivity && (
+          <Card className="border-dashed">
+            <CardContent className="p-8 text-center space-y-1">
+              <p className="text-sm font-semibold text-muted-foreground">No business activity found for the selected period.</p>
+              <p className="text-xs text-muted-foreground">Try a different date range or wait for your next payout / order to be processed.</p>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid sm:grid-cols-2 gap-4">
+
           <Card>
             <CardContent className="p-5 space-y-3">
               <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
