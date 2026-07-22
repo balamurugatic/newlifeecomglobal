@@ -79,6 +79,7 @@ const ServiceCenterCreateUser = lazy(() => import("./pages/ServiceCenterCreateUs
 const ServiceCenterWallet = lazy(() => import("./pages/ServiceCenterWallet"));
 const ServiceCenterBank = lazy(() => import("./pages/ServiceCenterBank"));
 const ServiceCenterWithdrawals = lazy(() => import("./pages/ServiceCenterWithdrawals"));
+const ServiceCenterChangePassword = lazy(() => import("./pages/ServiceCenterChangePassword"));
 const AdminServiceCenterWallets = lazy(() => import("./pages/AdminServiceCenterWallets"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const UserCreateMember = lazy(() => import("./pages/UserCreateMember"));
@@ -307,6 +308,7 @@ const App = () => (
             <Route path="/service-center/wallet" element={<ServiceCenterWallet />} />
             <Route path="/service-center/bank" element={<ServiceCenterBank />} />
             <Route path="/service-center/withdrawals" element={<ServiceCenterWithdrawals />} />
+            <Route path="/service-center/change-password" element={<ServiceCenterChangePassword />} />
             <Route path="/admin/service-center-wallets" element={<AdminServiceCenterWallets />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/dashboard/create-member" element={<UserCreateMember />} />

@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, KeyRound, History, LogOut, ArrowLeft, UserPlus, Wallet, Landmark, ArrowDownToLine } from "lucide-react";
+import { LayoutDashboard, KeyRound, History, LogOut, ArrowLeft, UserPlus, Wallet, Landmark, ArrowDownToLine, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
@@ -15,6 +15,7 @@ const navItems = [
   { label: "Bank Details", icon: Landmark, href: "/service-center/bank" },
   { label: "Withdrawals", icon: ArrowDownToLine, href: "/service-center/withdrawals" },
   { label: "History", icon: History, href: "/service-center/history" },
+  { label: "Change Password", icon: Lock, href: "/service-center/change-password" },
 ];
 
 const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;

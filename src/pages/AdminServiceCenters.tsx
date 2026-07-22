@@ -62,8 +62,17 @@ const AdminServiceCenters = () => {
     });
     setBusy(false);
     if (error || data?.error) return toast({ title: "Reset failed", description: data?.error || error?.message, variant: "destructive" });
-    toast({ title: "Password updated", description: `New password for ${resetOpen.center_code}` });
+    setCreatedInfo({ code: resetOpen.center_code, password: newPassword });
     setResetOpen(null); setNewPassword("");
+  };
+
+  const generatePassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    let pw = "";
+    const buf = new Uint8Array(10);
+    crypto.getRandomValues(buf);
+    for (let i = 0; i < buf.length; i++) pw += chars[buf[i] % chars.length];
+    setNewPassword(pw + "@9");
   };
 
   const handleDelete = async () => {
@@ -184,7 +193,9 @@ const AdminServiceCenters = () => {
           <div className="space-y-4">
             <div><Label>New Password</Label>
               <Input type="text" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Min 6 characters" /></div>
-            <Button className="w-full" onClick={handleResetPassword} disabled={busy}>{busy ? "Updating..." : "Update Password"}</Button>
+            <Button type="button" variant="outline" className="w-full" onClick={generatePassword}>Generate Strong Password</Button>
+            <p className="text-xs text-muted-foreground">Once saved, the new password will be shown so you can share it. Passwords are stored hashed and cannot be viewed later.</p>
+            <Button className="w-full" onClick={handleResetPassword} disabled={busy}>{busy ? "Updating..." : "Update & Reveal Password"}</Button>
           </div>
         </DialogContent>
       </Dialog>
