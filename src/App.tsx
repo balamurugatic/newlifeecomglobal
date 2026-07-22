@@ -302,6 +302,8 @@ const App = () => (
             <Route path="/admin/registration-audit" element={<AdminRegistrationAudit />} />
             <Route path="/admin/2fa-challenge" element={<Admin2FAChallenge />} />
             {/* Service Center */}
+            <Route path="/service" element={<Navigate to="/service-center/login" replace />} />
+            <Route path="/service-center" element={<Navigate to="/service-center/login" replace />} />
             <Route path="/service-center/login" element={<ServiceCenterLogin />} />
             <Route path="/service-center/dashboard" element={<ServiceCenterDashboard />} />
             <Route path="/service-center/epins" element={<ServiceCenterEpins />} />
