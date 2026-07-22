@@ -33,9 +33,9 @@ type Pkg = {
   total_pv: number;
   total_mrp: number;
   total_dp: number;
-  gst_percent: number;
   gst_amount: number;
   invoice_amount: number;
+  pv_override: number | null;
   active: boolean;
   sort_order: number;
 };
@@ -50,8 +50,6 @@ type Item = {
   unit_dp: number;
   unit_pv: number;
   gst_percent: number;
-  gst_amount?: number;
-  line_total?: number;
   sort_order: number;
 };
 
@@ -65,17 +63,18 @@ type Product = {
   gst_percent: number;
 };
 
-const emptyPkg: Omit<Pkg, "id" | "total_pv" | "total_mrp" | "total_dp" | "gst_amount" | "invoice_amount"> = {
+const emptyForm = {
   name: "",
   category: "other",
   image_url: "",
   description: "",
-  gst_percent: 18,
+  pv_override: "" as string, // blank = auto
   active: true,
   sort_order: 0,
 };
 
 const money = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const num = (v: any) => (v === "" || v === null || v === undefined ? 0 : Number(v)) || 0;
 
 const AdminPackageMaster = () => {
   const { toast } = useToast();
@@ -86,13 +85,13 @@ const AdminPackageMaster = () => {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Pkg | null>(null);
-  const [form, setForm] = useState({ ...emptyPkg });
+  const [form, setForm] = useState({ ...emptyForm });
   const [items, setItems] = useState<Item[]>([]);
 
   const load = async () => {
     setLoading(true);
     const [{ data: pkgs }, { data: prods }] = await Promise.all([
-      supabase.from("packages" as any).select("*").order("total_pv", { ascending: true }).order("sort_order"),
+      supabase.from("packages" as any).select("*").order("sort_order").order("total_pv"),
       supabase.from("products").select("id,name,hsn_code,mrp,distributor_price,pv,gst_percent").eq("active", true).order("name"),
     ]);
     setRows((pkgs as any) ?? []);
@@ -103,7 +102,7 @@ const AdminPackageMaster = () => {
 
   const openNew = () => {
     setEditing(null);
-    setForm({ ...emptyPkg });
+    setForm({ ...emptyForm });
     setItems([]);
     setOpen(true);
   };
@@ -114,12 +113,22 @@ const AdminPackageMaster = () => {
       category: p.category,
       image_url: p.image_url ?? "",
       description: p.description ?? "",
-      gst_percent: p.gst_percent,
+      pv_override: p.pv_override == null ? "" : String(p.pv_override),
       active: p.active,
       sort_order: p.sort_order,
     });
     const { data } = await supabase.from("package_items" as any).select("*").eq("package_id", p.id).order("sort_order");
-    setItems(((data as any) ?? []).map((i: any) => ({ ...i })));
+    setItems(((data as any) ?? []).map((i: any) => ({
+      product_id: i.product_id,
+      product_name: i.product_name,
+      hsn_code: i.hsn_code,
+      quantity: Number(i.quantity),
+      unit_mrp: Number(i.unit_mrp),
+      unit_dp: Number(i.unit_dp),
+      unit_pv: Number(i.unit_pv),
+      gst_percent: Number(i.gst_percent),
+      sort_order: Number(i.sort_order),
+    })));
     setOpen(true);
   };
 
@@ -132,10 +141,10 @@ const AdminPackageMaster = () => {
         product_name: pr?.name ?? "",
         hsn_code: pr?.hsn_code ?? "",
         quantity: 1,
-        unit_mrp: pr?.mrp ?? 0,
-        unit_dp: pr?.distributor_price ?? 0,
-        unit_pv: pr?.pv ?? 0,
-        gst_percent: pr?.gst_percent ?? form.gst_percent ?? 18,
+        unit_mrp: Number(pr?.mrp ?? 0),
+        unit_dp: Number(pr?.distributor_price ?? 0),
+        unit_pv: Number(pr?.pv ?? 0),
+        gst_percent: Number(pr?.gst_percent ?? 0),
         sort_order: items.length,
       },
     ]);
@@ -145,34 +154,58 @@ const AdminPackageMaster = () => {
     next[idx] = { ...next[idx], ...patch };
     setItems(next);
   };
+  const pickProduct = (idx: number, productId: string) => {
+    const pr = products.find((x) => x.id === productId);
+    if (!pr) return;
+    updateItem(idx, {
+      product_id: pr.id,
+      product_name: pr.name,
+      hsn_code: pr.hsn_code,
+      unit_mrp: Number(pr.mrp) || 0,
+      unit_dp: Number(pr.distributor_price) || 0,
+      unit_pv: Number(pr.pv) || 0,
+      gst_percent: Number(pr.gst_percent) || 0,
+    });
+  };
   const removeItem = (idx: number) => setItems(items.filter((_, i) => i !== idx));
 
   const totals = useMemo(() => {
     let mrp = 0, dp = 0, pv = 0, gst = 0, total = 0;
     for (const it of items) {
-      const q = Number(it.quantity) || 0;
-      const lineMrp = (Number(it.unit_mrp) || 0) * q;
-      const lineDp = (Number(it.unit_dp) || 0) * q;
-      const linePv = (Number(it.unit_pv) || 0) * q;
-      const lineGst = (lineDp * (Number(it.gst_percent) || 0)) / 100;
+      const q = num(it.quantity);
+      const lineMrp = num(it.unit_mrp) * q;
+      const lineDp = num(it.unit_dp) * q;
+      const linePv = num(it.unit_pv) * q;
+      const lineGst = (lineDp * num(it.gst_percent)) / 100;
       mrp += lineMrp; dp += lineDp; pv += linePv; gst += lineGst; total += lineDp + lineGst;
     }
-    return { mrp, dp, pv, gst, total };
-  }, [items]);
+    const override = form.pv_override.trim() === "" ? null : Number(form.pv_override);
+    const displayPv = override != null && !isNaN(override) ? override : pv;
+    return { mrp, dp, pv: displayPv, computedPv: pv, gst, total };
+  }, [items, form.pv_override]);
 
   const save = async () => {
     if (!form.name.trim()) return toast({ title: "Package name is required", variant: "destructive" });
     if (items.length === 0) return toast({ title: "Add at least one product", variant: "destructive" });
     for (const it of items) {
       if (!it.product_name.trim()) return toast({ title: "Every item needs a product name", variant: "destructive" });
+      if (num(it.quantity) < 1) return toast({ title: "Quantity must be at least 1", variant: "destructive" });
     }
+    if (totals.total <= 0 || totals.dp <= 0) {
+      return toast({ title: "Totals cannot be zero — check DP / quantity on products", variant: "destructive" });
+    }
+    if (totals.pv <= 0) {
+      return toast({ title: "Package PV cannot be zero — set product PV or a manual PV override", variant: "destructive" });
+    }
+
     setSaving(true);
+    const override = form.pv_override.trim() === "" ? null : Number(form.pv_override);
     const payload: any = {
       name: form.name.trim(),
       category: form.category,
       image_url: form.image_url || null,
       description: form.description || null,
-      gst_percent: Number(form.gst_percent) || 0,
+      pv_override: override != null && !isNaN(override) ? override : null,
       active: form.active,
       sort_order: Number(form.sort_order) || 0,
     };
@@ -185,24 +218,23 @@ const AdminPackageMaster = () => {
       if (error || !data) { setSaving(false); return toast({ title: "Create failed", description: error?.message, variant: "destructive" }); }
       pkgId = (data as any).id;
     }
-    // replace items
+    // replace items — trigger will recompute totals
     await supabase.from("package_items" as any).delete().eq("package_id", pkgId!);
-    if (items.length) {
-      const rowsToInsert = items.map((it, i) => ({
-        package_id: pkgId,
-        product_id: it.product_id,
-        product_name: it.product_name.trim(),
-        hsn_code: it.hsn_code || null,
-        quantity: Number(it.quantity) || 1,
-        unit_mrp: Number(it.unit_mrp) || 0,
-        unit_dp: Number(it.unit_dp) || 0,
-        unit_pv: Number(it.unit_pv) || 0,
-        gst_percent: Number(it.gst_percent) || 0,
-        sort_order: i,
-      }));
-      const { error } = await supabase.from("package_items" as any).insert(rowsToInsert);
-      if (error) { setSaving(false); return toast({ title: "Item save failed", description: error.message, variant: "destructive" }); }
-    }
+    const rowsToInsert = items.map((it, i) => ({
+      package_id: pkgId,
+      product_id: it.product_id,
+      product_name: it.product_name.trim(),
+      hsn_code: it.hsn_code || null,
+      quantity: num(it.quantity) || 1,
+      unit_mrp: num(it.unit_mrp),
+      unit_dp: num(it.unit_dp),
+      unit_pv: num(it.unit_pv),
+      gst_percent: num(it.gst_percent),
+      sort_order: i,
+    }));
+    const { error: itemErr } = await supabase.from("package_items" as any).insert(rowsToInsert);
+    if (itemErr) { setSaving(false); return toast({ title: "Item save failed", description: itemErr.message, variant: "destructive" }); }
+
     setSaving(false);
     toast({ title: editing ? "Package updated" : "Package created" });
     setOpen(false);
@@ -223,7 +255,7 @@ const AdminPackageMaster = () => {
     { key: "total_mrp", header: "Total MRP", render: (p) => money(p.total_mrp), exportValue: (p) => p.total_mrp },
     { key: "total_dp", header: "DP Price", render: (p) => money(p.total_dp), exportValue: (p) => p.total_dp },
     { key: "gst_amount", header: "GST", render: (p) => money(p.gst_amount), exportValue: (p) => p.gst_amount },
-    { key: "invoice_amount", header: "Invoice Total", render: (p) => <span className="font-semibold">{money(p.invoice_amount)}</span>, exportValue: (p) => p.invoice_amount },
+    { key: "invoice_amount", header: "Grand Total", render: (p) => <span className="font-semibold">{money(p.invoice_amount)}</span>, exportValue: (p) => p.invoice_amount },
     {
       key: "active", header: "Status",
       render: (p) => p.active
@@ -246,7 +278,7 @@ const AdminPackageMaster = () => {
     <AdminLayout>
       <PageHeader
         title="Package Master"
-        subtitle="One unified module for member registration, billing, invoicing, PV and commission."
+        subtitle="Products drive their own GST — package totals recalculate automatically."
         actions={
           <Button onClick={openNew} className="bg-[#16A34A] hover:bg-[#15803D] text-white">
             <Plus className="w-4 h-4 mr-1" /> New Package
@@ -255,7 +287,7 @@ const AdminPackageMaster = () => {
       />
 
       {loading ? (
-        <div className="bg-white border border-[#E5E7EB] rounded-lg p-10 text-center text-[#6B7280]">Loading…</div>
+        <div className="text-center text-[#6B7280] py-10">Loading…</div>
       ) : (
         <DataTable
           columns={columns}
@@ -284,7 +316,15 @@ const AdminPackageMaster = () => {
                   <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
                 </Select>
               </Field>
-              <Field label="GST % (default)"><Input className="h-11" type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: Number(e.target.value) })} /></Field>
+              <Field label="Manual PV (optional)" hint="Leave blank to auto-total from products.">
+                <Input
+                  className="h-11"
+                  type="number"
+                  placeholder={`Auto: ${totals.computedPv.toFixed(0)}`}
+                  value={form.pv_override}
+                  onChange={(e) => setForm({ ...form, pv_override: e.target.value })}
+                />
+              </Field>
               <Field label="Sort Order"><Input className="h-11" type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} /></Field>
               <Field label="Status">
                 <div className="flex items-center gap-3 h-11">
@@ -305,7 +345,7 @@ const AdminPackageMaster = () => {
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-base font-semibold">Products in Package</h3>
-                <p className="text-xs text-[#6B7280]">Totals are recalculated automatically.</p>
+                <p className="text-xs text-[#6B7280]">Each line uses the product's own GST — you can override PV or GST% per line.</p>
               </div>
               <div className="flex items-center gap-2">
                 <Select onValueChange={(v) => addItem(v)}>
@@ -324,36 +364,46 @@ const AdminPackageMaster = () => {
               <table className="w-full text-sm">
                 <thead className="bg-[#F9FAFB] text-[#6B7280]">
                   <tr>
-                    <th className="text-left px-3 py-2 font-medium">Product</th>
+                    <th className="text-left px-3 py-2 font-medium min-w-[220px]">Product</th>
                     <th className="text-right px-2 py-2 font-medium w-20">Qty</th>
                     <th className="text-right px-2 py-2 font-medium w-24">MRP</th>
                     <th className="text-right px-2 py-2 font-medium w-24">DP</th>
                     <th className="text-right px-2 py-2 font-medium w-20">PV</th>
                     <th className="text-right px-2 py-2 font-medium w-20">GST %</th>
                     <th className="text-right px-2 py-2 font-medium w-28">GST ₹</th>
+                    <th className="text-right px-2 py-2 font-medium w-28">Subtotal</th>
                     <th className="text-right px-2 py-2 font-medium w-28">Total</th>
                     <th className="w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.length === 0 && (
-                    <tr><td colSpan={9} className="text-center text-[#6B7280] py-6">No products added yet.</td></tr>
+                    <tr><td colSpan={10} className="text-center text-[#6B7280] py-6">No products added yet.</td></tr>
                   )}
                   {items.map((it, idx) => {
-                    const q = Number(it.quantity) || 0;
-                    const dpLine = (Number(it.unit_dp) || 0) * q;
-                    const gstLine = (dpLine * (Number(it.gst_percent) || 0)) / 100;
+                    const q = num(it.quantity);
+                    const dpLine = num(it.unit_dp) * q;
+                    const gstLine = (dpLine * num(it.gst_percent)) / 100;
                     return (
-                      <tr key={idx} className="border-t border-[#E5E7EB]">
-                        <td className="px-3 py-2">
-                          <Input value={it.product_name} onChange={(e) => updateItem(idx, { product_name: e.target.value })} className="h-9" />
+                      <tr key={idx} className="border-t border-[#E5E7EB] align-top">
+                        <td className="px-3 py-2 space-y-1">
+                          <Select value={it.product_id ?? ""} onValueChange={(v) => pickProduct(idx, v)}>
+                            <SelectTrigger className="h-9"><SelectValue placeholder="Select product…" /></SelectTrigger>
+                            <SelectContent className="max-h-72">
+                              {products.map((p) => (
+                                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input value={it.product_name} onChange={(e) => updateItem(idx, { product_name: e.target.value })} className="h-8 text-xs" placeholder="Product name" />
                         </td>
-                        <td className="px-2 py-2"><Input type="number" value={it.quantity} onChange={(e) => updateItem(idx, { quantity: Number(e.target.value) })} className="h-9 text-right" /></td>
+                        <td className="px-2 py-2"><Input type="number" min={1} value={it.quantity} onChange={(e) => updateItem(idx, { quantity: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.unit_mrp} onChange={(e) => updateItem(idx, { unit_mrp: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.unit_dp} onChange={(e) => updateItem(idx, { unit_dp: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.unit_pv} onChange={(e) => updateItem(idx, { unit_pv: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.gst_percent} onChange={(e) => updateItem(idx, { gst_percent: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2 text-right text-[#6B7280]">{money(gstLine)}</td>
+                        <td className="px-2 py-2 text-right">{money(dpLine)}</td>
                         <td className="px-2 py-2 text-right font-medium">{money(dpLine + gstLine)}</td>
                         <td className="px-1 py-2 text-right">
                           <Button size="icon" variant="ghost" onClick={() => removeItem(idx)} aria-label="Remove"><X className="w-4 h-4 text-red-600" /></Button>
@@ -362,22 +412,33 @@ const AdminPackageMaster = () => {
                     );
                   })}
                 </tbody>
-                {items.length > 0 && (
-                  <tfoot className="bg-[#F9FAFB] font-semibold">
-                    <tr className="border-t border-[#E5E7EB]">
-                      <td className="px-3 py-2 text-right" colSpan={2}>Totals</td>
-                      <td className="px-2 py-2 text-right">{money(totals.mrp)}</td>
-                      <td className="px-2 py-2 text-right">{money(totals.dp)}</td>
-                      <td className="px-2 py-2 text-right text-[#15803D]">{totals.pv.toFixed(0)} PV</td>
-                      <td></td>
-                      <td className="px-2 py-2 text-right">{money(totals.gst)}</td>
-                      <td className="px-2 py-2 text-right text-[#15803D]">{money(totals.total)}</td>
-                      <td></td>
-                    </tr>
-                  </tfoot>
-                )}
               </table>
             </div>
+
+            {items.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div className="rounded-lg border border-[#E5E7EB] p-3">
+                  <div className="text-xs text-[#6B7280]">Total MRP</div>
+                  <div className="text-base font-semibold">{money(totals.mrp)}</div>
+                </div>
+                <div className="rounded-lg border border-[#E5E7EB] p-3">
+                  <div className="text-xs text-[#6B7280]">Total DP</div>
+                  <div className="text-base font-semibold">{money(totals.dp)}</div>
+                </div>
+                <div className="rounded-lg border border-[#E5E7EB] p-3">
+                  <div className="text-xs text-[#6B7280]">Total PV {form.pv_override.trim() !== "" && <span className="text-[#15803D]">(manual)</span>}</div>
+                  <div className="text-base font-semibold text-[#15803D]">{Number(totals.pv).toFixed(0)}</div>
+                </div>
+                <div className="rounded-lg border border-[#E5E7EB] p-3">
+                  <div className="text-xs text-[#6B7280]">Total GST</div>
+                  <div className="text-base font-semibold">{money(totals.gst)}</div>
+                </div>
+                <div className="rounded-lg border border-[#16A34A] bg-[#F0FDF4] p-3">
+                  <div className="text-xs text-[#15803D]">Grand Total</div>
+                  <div className="text-base font-bold text-[#15803D]">{money(totals.total)}</div>
+                </div>
+              </div>
+            )}
           </FormCard>
 
           <FormActions>
