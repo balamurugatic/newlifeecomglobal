@@ -208,6 +208,7 @@ const AdminPackageMaster = () => {
       pv_override: override != null && !isNaN(override) ? override : null,
       active: form.active,
       sort_order: Number(form.sort_order) || 0,
+      gst_percent: 0,
     };
     let pkgId = editing?.id;
     if (editing) {
