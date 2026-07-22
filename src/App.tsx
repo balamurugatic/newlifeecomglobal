@@ -79,6 +79,7 @@ const ServiceCenterCreateUser = lazy(() => import("./pages/ServiceCenterCreateUs
 const ServiceCenterWallet = lazy(() => import("./pages/ServiceCenterWallet"));
 const ServiceCenterBank = lazy(() => import("./pages/ServiceCenterBank"));
 const ServiceCenterWithdrawals = lazy(() => import("./pages/ServiceCenterWithdrawals"));
+const ServiceCenterChangePassword = lazy(() => import("./pages/ServiceCenterChangePassword"));
 const AdminServiceCenterWallets = lazy(() => import("./pages/AdminServiceCenterWallets"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const UserCreateMember = lazy(() => import("./pages/UserCreateMember"));
