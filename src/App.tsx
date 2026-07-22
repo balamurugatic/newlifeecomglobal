@@ -103,6 +103,7 @@ const AdminTraining = lazy(() => import("./pages/AdminTraining"));
 const UserTraining = lazy(() => import("./pages/UserTraining"));
 const UserTrainingCategory = lazy(() => import("./pages/UserTrainingCategory"));
 const UserDocuments = lazy(() => import("./pages/UserDocuments"));
+const UserBills = lazy(() => import("./pages/UserBills"));
 const AdminDocuments = lazy(() => import("./pages/AdminDocuments"));
 const UserPayouts = lazy(() => import("./pages/UserPayouts"));
 const AdminPayoutManagement = lazy(() => import("./pages/AdminPayoutManagement"));
