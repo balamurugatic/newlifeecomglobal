@@ -2469,7 +2469,7 @@ export type Database = {
         Insert: {
           created_at?: string
           gst_amount?: number
-          gst_percent?: number
+          gst_percent: number
           hsn_code?: string | null
           id?: string
           line_total?: number
@@ -2529,6 +2529,7 @@ export type Database = {
           invoice_amount: number
           legacy_mlm_package_id: string | null
           name: string
+          pv_override: number | null
           sort_order: number
           total_dp: number
           total_mrp: number
@@ -2542,12 +2543,13 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           gst_amount?: number
-          gst_percent?: number
+          gst_percent: number
           id?: string
           image_url?: string | null
           invoice_amount?: number
           legacy_mlm_package_id?: string | null
           name: string
+          pv_override?: number | null
           sort_order?: number
           total_dp?: number
           total_mrp?: number
@@ -2567,6 +2569,7 @@ export type Database = {
           invoice_amount?: number
           legacy_mlm_package_id?: string | null
           name?: string
+          pv_override?: number | null
           sort_order?: number
           total_dp?: number
           total_mrp?: number
