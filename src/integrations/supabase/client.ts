@@ -42,7 +42,7 @@ export type AppRole = 'admin' | 'center' | 'user';
 
 export const resolveRoleFromPath = (pathname: string): AppRole => {
   if (pathname.startsWith('/admin')) return 'admin';
-  if (pathname.startsWith('/service-center')) return 'center';
+  if (pathname.startsWith('/service-center') || pathname === '/service' || pathname.startsWith('/service/')) return 'center';
   return 'user';
 };
 
