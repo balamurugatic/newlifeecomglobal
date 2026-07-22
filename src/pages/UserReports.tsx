@@ -68,9 +68,13 @@ const UserReports = () => {
     const pairTds = pairLogs.reduce((s, l) => s + Number(l.tds_amount || 0), 0);
     const pairRep = pairLogs.reduce((s, l) => s + Number(l.repurchase_amount || 0), 0);
     const teamIncome = income.filter(i => !isPairMatching(i.type)).reduce((s, i) => s + Number(i.amount), 0);
-    const salesAmt = orders.reduce((s, o) => s + Number(o.total), 0);
-    return { pairNet, pairGross, pairAdmin, pairTds, pairRep, teamIncome, total: pairNet + teamIncome, salesAmt, salesCount: orders.length };
+    const salesAmt = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const salesSub = orders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
+    return { pairNet, pairGross, pairAdmin, pairTds, pairRep, teamIncome, total: pairNet + teamIncome, salesAmt, salesSub, salesCount: orders.length };
   }, [income, pairLogs, orders]);
+
+  const hasAnyActivity = income.length > 0 || pairLogs.length > 0 || orders.length > 0;
+
 
   const fmtPeriod = (d: string) => { const x = new Date(d); return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
   const periodLabel = `${fmtPeriod(from)} to ${fmtPeriod(to)}`;
