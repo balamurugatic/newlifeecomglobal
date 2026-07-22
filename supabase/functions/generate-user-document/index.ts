@@ -159,66 +159,85 @@ Deno.serve(async (req) => {
       drawText(`Date: ${new Date().toLocaleDateString("en-IN")}`, 400, 718, 10, font, gray);
 
       // Bill to / From
-      page.drawRectangle({ x: 30, y: 620, width: 260, height: 80, borderColor: gray, borderWidth: 0.5 });
+      page.drawRectangle({ x: 30, y: 604, width: 260, height: 96, borderColor: gray, borderWidth: 0.5 });
       drawText("BILL TO", 40, 685, 9, bold, gray);
       drawText(profile.full_name, 40, 668, 11, bold);
-      drawText(`Member ID: ${member?.member_code || "—"}`, 40, 652, 10);
-      drawText(`Mobile: ${profile.mobile || "—"}`, 40, 638, 10);
+      drawText(`Customer ID: ${member?.member_code || "—"}`, 40, 652, 9);
+      drawText(`Mobile: ${profile.mobile || "—"}`, 40, 638, 9);
+      const custAddrLines = wrapText(profile.address || "Address not provided", 42);
+      let cy = 624;
+      for (const l of custAddrLines.slice(0, 2)) { drawText(l, 40, cy, 8, font, gray); cy -= 10; }
 
-      page.drawRectangle({ x: 305, y: 620, width: 260, height: 80, borderColor: gray, borderWidth: 0.5 });
+      page.drawRectangle({ x: 305, y: 604, width: 260, height: 96, borderColor: gray, borderWidth: 0.5 });
       drawText("FROM", 315, 685, 9, bold, gray);
       drawText(company.company_name, 315, 668, 10, bold);
       drawText(`GSTIN: ${company.gstin}`, 315, 652, 9);
-      const addrLines = wrapText(company.company_address || "", 38);
-      drawText(addrLines[0] || "", 315, 638, 8, font, gray);
+      const addrLines = wrapText(company.company_address || "", 42);
+      let fy = 638;
+      for (const l of addrLines.slice(0, 3)) { drawText(l, 315, fy, 8, font, gray); fy -= 10; }
 
-      drawText(`Package: ${pkgLabel}`, 30, 600, 10, bold, green);
-      drawText("GST applied on product prices only.", 30, 586, 8, font, gray);
+      drawText(`Package: ${pkgLabel}`, 30, 590, 10, bold, green);
+      drawText("GST applied on product prices only.", 30, 576, 8, font, gray);
 
       // Item table header
-      const headerY = 574;
+      const headerY = 564;
       page.drawRectangle({ x: 30, y: headerY - 20, width: 535, height: 24, color: green });
-      drawText("Item", 40, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("HSN", 280, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("Qty", 330, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("MRP", 370, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("Rate", 425, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("GST%", 475, headerY - 12, 9, bold, rgb(1, 1, 1));
-      drawText("Amount", 515, headerY - 12, 9, bold, rgb(1, 1, 1));
+      const cols = [
+        { x: 34,  label: "Item" },
+        { x: 235, label: "HSN" },
+        { x: 275, label: "Qty" },
+        { x: 305, label: "MRP" },
+        { x: 345, label: "Rate" },
+        { x: 388, label: "Taxable" },
+        { x: 438, label: "GST%" },
+        { x: 470, label: "GST" },
+        { x: 515, label: "Amount" },
+      ];
+      cols.forEach(c => drawText(c.label, c.x, headerY - 12, 9, bold, rgb(1, 1, 1)));
 
       let ry = headerY - 40;
       for (const it of items) {
-        const nm = it.name.length > 40 ? it.name.slice(0, 38) + "…" : it.name;
-        drawText(nm, 40, ry, 9);
-        drawText(it.hsn, 280, ry, 9);
-        drawText(String(it.qty), 330, ry, 9);
-        drawText(it.mrp.toFixed(0), 370, ry, 9);
-        drawText(it.dp.toFixed(0), 425, ry, 9);
-        drawText(it.gstP.toFixed(0), 475, ry, 9);
-        drawText(it.lineTotal.toFixed(0), 515, ry, 9);
-        ry -= 16;
-        if (ry < 200) break;
+        const rate = it.gstP || gstPercent;
+        const itemTaxable = +(it.lineTotal / (1 + rate / 100)).toFixed(2);
+        const itemGst = +(it.lineTotal - itemTaxable).toFixed(2);
+        const nm = it.name.length > 32 ? it.name.slice(0, 30) + "…" : it.name;
+        drawText(nm, 34, ry, 8);
+        drawText(it.hsn, 235, ry, 8);
+        drawText(String(it.qty), 275, ry, 8);
+        drawText(it.mrp.toFixed(0), 305, ry, 8);
+        drawText(it.dp.toFixed(0), 345, ry, 8);
+        drawText(itemTaxable.toFixed(2), 388, ry, 8);
+        drawText(rate.toFixed(0), 438, ry, 8);
+        drawText(itemGst.toFixed(2), 470, ry, 8);
+        drawText(it.lineTotal.toFixed(2), 515, ry, 8);
+        ry -= 14;
+        if (ry < 220) break;
       }
 
       // Totals — GST scoped to products only
-      let ty = Math.max(ry - 20, 170);
+      let ty = Math.max(ry - 20, 190);
       const drawRow = (label: string, val: string, bold_ = false) => {
-        drawText(label, 360, ty, 10, bold_ ? bold : font);
-        drawText(val, 500, ty, 10, bold_ ? bold : font);
-        ty -= 18;
+        drawText(label, 340, ty, 10, bold_ ? bold : font);
+        drawText(val, 490, ty, 10, bold_ ? bold : font);
+        ty -= 16;
       };
-      drawRow("Products (Taxable):", `Rs.${taxable.toFixed(2)}`);
+      drawRow("Taxable Value:", `Rs.${taxable.toFixed(2)}`);
       drawRow("CGST:", `Rs.${cgst.toFixed(2)}`);
       drawRow("SGST:", `Rs.${sgst.toFixed(2)}`);
       drawRow("Products Total (incl GST):", `Rs.${productsTotal.toFixed(2)}`);
       if (adminCharge > 0.5) {
         drawRow("Package / Admin Charge (No GST):", `Rs.${adminCharge.toFixed(2)}`);
       }
-      page.drawLine({ start: { x: 360, y: ty + 8 }, end: { x: 565, y: ty + 8 }, color: dark, thickness: 1 });
+      page.drawLine({ start: { x: 340, y: ty + 8 }, end: { x: 565, y: ty + 8 }, color: dark, thickness: 1 });
       drawRow("GRAND TOTAL:", `Rs.${grandTotal.toFixed(2)}`, true);
 
+      // Authorized signature block
+      page.drawLine({ start: { x: 400, y: 130 }, end: { x: 560, y: 130 }, color: dark, thickness: 0.8 });
+      drawText("Authorized Signatory", 420, 116, 10, bold, dark);
+      drawText(`for ${company.company_name}`, 400, 102, 8, font, gray);
+
       drawText("Thank you for your business!", 30, 100, 11, bold, green);
-      drawText("This is a computer-generated invoice. GST is levied only on product value.", 30, 80, 9, font, gray);
+      drawText("This is a computer-generated invoice, valid for GST filing.", 30, 82, 8, font, gray);
 
       metadata = {
         amount: grandTotal, package: pkgLabel, package_id: package_id || null,
