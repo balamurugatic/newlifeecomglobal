@@ -307,6 +307,7 @@ const App = () => (
             <Route path="/service-center/wallet" element={<ServiceCenterWallet />} />
             <Route path="/service-center/bank" element={<ServiceCenterBank />} />
             <Route path="/service-center/withdrawals" element={<ServiceCenterWithdrawals />} />
+            <Route path="/service-center/change-password" element={<ServiceCenterChangePassword />} />
             <Route path="/admin/service-center-wallets" element={<AdminServiceCenterWallets />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/dashboard/create-member" element={<UserCreateMember />} />
