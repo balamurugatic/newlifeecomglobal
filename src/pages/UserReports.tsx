@@ -223,7 +223,17 @@ const UserReports = () => {
           </CardContent>
         </Card>
 
+        {!loading && !hasAnyActivity && (
+          <Card className="border-dashed">
+            <CardContent className="p-8 text-center space-y-1">
+              <p className="text-sm font-semibold text-muted-foreground">No business activity found for the selected period.</p>
+              <p className="text-xs text-muted-foreground">Try a different date range or wait for your next payout / order to be processed.</p>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid sm:grid-cols-2 gap-4">
+
           <Card>
             <CardContent className="p-5 space-y-3">
               <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
