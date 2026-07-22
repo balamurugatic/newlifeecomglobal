@@ -34,7 +34,7 @@ const UserReports = () => {
       supabase.from("statement_settings").select("*").limit(1).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("mlm_matching_income_logs").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
-      supabase.from("invoices").select("*, customers(name)").eq("created_by", user.id).gte("invoice_date", from).lte("invoice_date", to).order("invoice_date", { ascending: false }),
+      supabase.from("orders").select("id,order_number,total,subtotal,created_at,payment_status,order_status,is_repurchase").eq("user_id", user.id).eq("payment_status", "paid").gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
     ]);
     setProfile({ full_name: p?.full_name || "Member", email: user.email, member_code: m?.member_code, mobile: (p as any)?.mobile, address: (p as any)?.address, photo_url: (p as any)?.photo_url });
     setSettings(s as any);
@@ -45,6 +45,19 @@ const UserReports = () => {
   };
 
   useEffect(() => { load(); }, [user, from, to]);
+
+  // Realtime auto-refresh: refetch when income / pair-matching / orders change for this user
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`user-reports-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "mlm_income", filter: `user_id=eq.${user.id}` }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "mlm_matching_income_logs", filter: `user_id=eq.${user.id}` }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `user_id=eq.${user.id}` }, () => load())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, from, to]);
 
   const isPairMatching = (t: string) => /match|pair/i.test(t || "");
 
