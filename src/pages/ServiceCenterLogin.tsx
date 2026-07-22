@@ -48,7 +48,7 @@ const ServiceCenterLogin = () => {
         return;
       }
       toast({ title: `Welcome, ${center.name}!` });
-      navigate("/service-center/dashboard");
+      navigate("/service");
     } catch (err: any) {
       toast({ title: "Login error", description: err.message, variant: "destructive" });
       setLoading(false);
