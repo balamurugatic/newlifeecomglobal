@@ -102,18 +102,19 @@ const TrainingQuizzes = () => {
             </p>
             <div className="space-y-3 text-left max-w-lg mx-auto mb-6">
               {questions.map((q, i) => {
-                const isCorrect = answers[q.id] === q.correct_index;
+                const isCorrect = results[q.id]?.is_correct ?? false;
                 return (
                   <div key={q.id} className={`p-3 rounded-lg border ${isCorrect ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}`}>
                     <div className="flex items-start gap-2">
                       {isCorrect ? <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" /> : <XCircle className="w-4 h-4 text-red-600 mt-0.5" />}
                       <div>
                         <p className="text-sm font-medium">{i + 1}. {q.question}</p>
-                        {!isCorrect && (
+                        {!isCorrect && results[q.id]?.correct_option != null && (
                           <p className="text-xs text-green-700 mt-1">
-                            Correct: {(q.options as string[])[q.correct_index]}
+                            Correct: {results[q.id].correct_option}
                           </p>
                         )}
+
                       </div>
                     </div>
                   </div>
