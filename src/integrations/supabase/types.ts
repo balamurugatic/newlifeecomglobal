@@ -4818,6 +4818,16 @@ export type Database = {
       }
       get_package_pv: { Args: { p_package: string }; Returns: number }
       get_pair_pv_size: { Args: never; Returns: number }
+      get_quiz_questions: {
+        Args: { p_quiz_id: string }
+        Returns: {
+          id: string
+          options: Json
+          question: string
+          quiz_id: string
+          sort_order: number
+        }[]
+      }
       get_sponsor_tree_preview: {
         Args: { p_sponsor_member_id: string }
         Returns: Json
@@ -4913,6 +4923,10 @@ export type Database = {
       resolve_login_identifier: {
         Args: { p_identifier: string }
         Returns: string
+      }
+      submit_quiz_attempt: {
+        Args: { p_answers: Json; p_quiz_id: string }
+        Returns: Json
       }
       transfer_affiliate_to_main: { Args: { p_amount: number }; Returns: Json }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
