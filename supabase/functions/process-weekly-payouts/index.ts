@@ -87,11 +87,10 @@ Deno.serve(async (req) => {
       });
       created.push(req.id);
 
-      // Deduct from wallet immediately (will refund on failure)
-      await supabase.from("wallets").update({
-        balance: 0, total_withdrawn: (await supabase.from("wallets").select("total_withdrawn").eq("user_id", w.user_id).single()).data!.total_withdrawn + Number(w.balance),
-        updated_at: new Date().toISOString(),
-      }).eq("user_id", w.user_id);
+      // Deduct from wallet immediately (will refund once on failure).
+      // Derived recalculation keeps balance = credited earnings - approved/paid payouts.
+      await supabase.rpc("recalc_main_wallet", { p_user_id: w.user_id });
+
 
       // Auto-process via gateway
       if (isAuto) {

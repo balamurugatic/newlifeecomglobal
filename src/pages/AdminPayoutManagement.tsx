@@ -86,22 +86,27 @@ const AdminPayoutManagement = () => {
   };
 
   const rejectOne = async (id: string, p: Payout) => {
-    // Refund wallet
-    const { data: w } = await supabase.from("wallets").select("*").eq("user_id", p.user_id).single();
-    if (w) {
-      await supabase.from("wallets").update({
-        balance: Number(w.balance) + Number(p.amount),
-        total_withdrawn: Math.max(0, Number(w.total_withdrawn) - Number(p.amount)),
-      }).eq("user_id", p.user_id);
+    if (p.status === "rejected" || p.status === "paid") {
+      toast({ title: "Already processed", description: `Status: ${p.status}`, variant: "destructive" });
+      return;
+    }
+    // Refund once only, then re-derive the wallet from actual credited earnings
+    const { data: fresh } = await supabase
+      .from("payout_requests").select("wallet_refunded").eq("id", id).maybeSingle();
+    if (!fresh?.wallet_refunded) {
+      await supabase.from("payout_requests").update({ wallet_refunded: true })
+        .eq("id", id).eq("wallet_refunded", false);
     }
     await supabase.from("payout_requests").update({ status: "rejected" }).eq("id", id);
+    await supabase.rpc("recalc_main_wallet", { p_user_id: p.user_id });
     await supabase.from("payout_logs").insert({
       payout_request_id: id, user_id: p.user_id, action: "admin_action",
-      to_status: "rejected", details: { refunded: p.amount },
+      to_status: "rejected", details: { refunded: fresh?.wallet_refunded ? 0 : p.amount },
     });
-    toast({ title: "Rejected & refunded" });
+    toast({ title: "Rejected & wallet restored" });
     fetchAll();
   };
+
 
   const blockUser = async (userId: string) => {
     const reason = prompt("Reason to block user?");

@@ -63,50 +63,31 @@ const AdminPayouts = () => {
     const adminNotes = notes[id] || "";
     const req = requests.find(r => r.id === id);
     if (!req) return;
-
-    // On approval or paid: deduct from wallet balance
-    if (status === "approved" || status === "paid") {
-      const { data: w, error: we } = await supabase
-        .from("wallets")
-        .select("balance, total_withdrawn")
-        .eq("user_id", req.user_id)
-        .single();
-      if (we || !w) {
-        toast({ title: "Wallet not found", description: we?.message, variant: "destructive" });
-        return;
-      }
-      const bal = Number(w.balance || 0);
-      if (bal < Number(req.amount)) {
-        toast({ title: "Insufficient wallet balance", description: `Available ₹${bal}, requested ₹${req.amount}`, variant: "destructive" });
-        return;
-      }
-      const { error: ue } = await supabase.from("wallets").update({
-        balance: bal - Number(req.amount),
-        total_withdrawn: Number(w.total_withdrawn || 0) + Number(req.amount),
-      }).eq("user_id", req.user_id);
-      if (ue) {
-        toast({ title: "Wallet update failed", description: ue.message, variant: "destructive" });
-        return;
-      }
+    if (req.status !== "pending") {
+      toast({ title: "Already processed", description: `This request is ${req.status}`, variant: "destructive" });
+      return;
     }
 
-    const { error } = await supabase
-      .from("withdrawal_requests")
-      .update({
-        status,
-        admin_notes: adminNotes,
-        processed_at: new Date().toISOString(),
-        processed_by: user?.id,
-      })
-      .eq("id", id);
+    // Single atomic, idempotent backend action: deducts wallet on approve/paid,
+    // leaves wallet untouched on reject, and can only run once per request.
+    const { data, error } = await supabase.rpc("admin_process_withdrawal", {
+      p_request_id: id,
+      p_status: status,
+      p_notes: adminNotes,
+    });
 
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+    if ((data as any)?.skipped) {
+      toast({ title: "Already processed", description: `Status: ${(data as any).status}`, variant: "destructive" });
     } else {
       toast({ title: `Request ${status}` });
-      fetchData();
     }
+    fetchData();
   };
+
 
   const [filter, setFilter] = useState<Filter>("all");
   const [from, setFrom] = useState("");
