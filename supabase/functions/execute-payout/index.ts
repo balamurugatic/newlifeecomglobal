@@ -140,21 +140,44 @@ Deno.serve(async (req) => {
         });
       } catch (e) { console.error("notify failed", e); }
     } else {
-      // Refund wallet
-      const { data: wallet } = await supabase.from("wallets").select("*").eq("user_id", pr.user_id).single();
-      await supabase.from("wallets").update({
-        balance: Number(wallet!.balance) + Number(pr.amount),
-        total_withdrawn: Math.max(0, Number(wallet!.total_withdrawn) - Number(pr.amount)),
-        updated_at: new Date().toISOString(),
-      }).eq("user_id", pr.user_id);
+      // Refund wallet — exactly once per payout request
+      const { data: fresh } = await supabase
+        .from("payout_requests")
+        .select("wallet_refunded")
+        .eq("id", pr.id)
+        .single();
+
+      let refunded = 0;
+      if (!fresh?.wallet_refunded) {
+        const { error: markErr } = await supabase
+          .from("payout_requests")
+          .update({ wallet_refunded: true })
+          .eq("id", pr.id)
+          .eq("wallet_refunded", false);
+        if (!markErr) {
+          const { data: wallet } = await supabase.from("wallets").select("*").eq("user_id", pr.user_id).single();
+          if (wallet) {
+            await supabase.from("wallets").update({
+              balance: Number(wallet.balance) + Number(pr.amount),
+              total_withdrawn: Math.max(0, Number(wallet.total_withdrawn) - Number(pr.amount)),
+              updated_at: new Date().toISOString(),
+            }).eq("user_id", pr.user_id);
+            refunded = Number(pr.amount);
+          }
+        }
+      }
 
       await supabase.from("payout_requests").update({
         status: "failed", failure_reason: failureReason,
       }).eq("id", pr.id);
       await supabase.from("payout_logs").insert({
         payout_request_id: pr.id, user_id: pr.user_id, action: "status_change",
-        from_status: "processing", to_status: "failed", details: { reason: failureReason, refunded: pr.amount },
+        from_status: "processing", to_status: "failed", details: { reason: failureReason, refunded },
       });
+
+      // Re-derive wallet from actual credited earnings so no drift can accumulate
+      await supabase.rpc("recalc_main_wallet", { p_user_id: pr.user_id });
+
 
       try {
         await fetch(`${SUPABASE_URL}/functions/v1/send-payout-notification`, {
