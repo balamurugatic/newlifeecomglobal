@@ -49,12 +49,13 @@ Deno.serve(async (req) => {
 
     if (RZP_KEY && RZP_SECRET && RZP_ACCOUNT) {
       try {
-        // 1. Create contact
+        // 1. Create contact (reference_id max 40 chars)
         const contact = await rzpFetch("/v1/contacts", {
           name: pr.account_holder_name || "Distributor",
           type: "vendor",
-          reference_id: `user_${pr.user_id}`,
+          reference_id: `u_${String(pr.user_id).replace(/-/g, "").slice(0, 32)}`,
         });
+
         if (!contact.ok) throw new Error("contact: " + JSON.stringify(contact.data));
 
         // 2. Create fund account (UPI preferred, else bank)
