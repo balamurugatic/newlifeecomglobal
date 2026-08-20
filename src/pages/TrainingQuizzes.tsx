@@ -7,15 +7,24 @@ import { ArrowLeft, HelpCircle, CheckCircle, XCircle } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import logo from "@/assets/logo.png";
 
+type QuizQuestion = {
+  id: string;
+  quiz_id: string;
+  question: string;
+  options: unknown;
+  sort_order: number;
+};
+
 const TrainingQuizzes = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState<Tables<"quizzes">[]>([]);
   const [activeQuiz, setActiveQuiz] = useState<Tables<"quizzes"> | null>(null);
-  const [questions, setQuestions] = useState<Tables<"quiz_questions">[]>([]);
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [results, setResults] = useState<Record<string, { is_correct: boolean; correct_option: string | null }>>({});
 
   useEffect(() => {
     if (!loading && !user) navigate("/training/login");
@@ -30,32 +39,29 @@ const TrainingQuizzes = () => {
   const startQuiz = async (quiz: Tables<"quizzes">) => {
     setActiveQuiz(quiz);
     setAnswers({});
+    setResults({});
     setSubmitted(false);
-    const { data } = await supabase
-      .from("quiz_questions")
-      .select("*")
-      .eq("quiz_id", quiz.id)
-      .order("sort_order");
-    setQuestions(data || []);
+    const { data } = await (supabase as any).rpc("get_quiz_questions", { p_quiz_id: quiz.id });
+    setQuestions((data as QuizQuestion[]) || []);
   };
 
   const submitQuiz = async () => {
-    let correct = 0;
-    questions.forEach((q) => {
-      if (answers[q.id] === q.correct_index) correct++;
+    if (!activeQuiz) return;
+    const { data, error } = await (supabase as any).rpc("submit_quiz_attempt", {
+      p_quiz_id: activeQuiz.id,
+      p_answers: answers,
     });
-    setScore({ correct, total: questions.length });
+    if (error || !data || (data as any).error) return;
+    const payload = data as { score: number; total: number; details: Array<{ question_id: string; is_correct: boolean; correct_option: string | null }> };
+    const map: Record<string, { is_correct: boolean; correct_option: string | null }> = {};
+    (payload.details || []).forEach((d) => {
+      map[d.question_id] = { is_correct: d.is_correct, correct_option: d.correct_option };
+    });
+    setResults(map);
+    setScore({ correct: payload.score, total: payload.total });
     setSubmitted(true);
-
-    if (user && activeQuiz) {
-      await supabase.from("quiz_results").insert({
-        quiz_id: activeQuiz.id,
-        user_id: user.id,
-        score: correct,
-        total: questions.length,
-      });
-    }
   };
+
 
   if (loading || !user) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
@@ -104,18 +110,19 @@ const TrainingQuizzes = () => {
             </p>
             <div className="space-y-3 text-left max-w-lg mx-auto mb-6">
               {questions.map((q, i) => {
-                const isCorrect = answers[q.id] === q.correct_index;
+                const isCorrect = results[q.id]?.is_correct ?? false;
                 return (
                   <div key={q.id} className={`p-3 rounded-lg border ${isCorrect ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}`}>
                     <div className="flex items-start gap-2">
                       {isCorrect ? <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" /> : <XCircle className="w-4 h-4 text-red-600 mt-0.5" />}
                       <div>
                         <p className="text-sm font-medium">{i + 1}. {q.question}</p>
-                        {!isCorrect && (
+                        {!isCorrect && results[q.id]?.correct_option != null && (
                           <p className="text-xs text-green-700 mt-1">
-                            Correct: {(q.options as string[])[q.correct_index]}
+                            Correct: {results[q.id].correct_option}
                           </p>
                         )}
+
                       </div>
                     </div>
                   </div>
