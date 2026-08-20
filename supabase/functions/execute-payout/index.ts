@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
           mode: pr.upi_id ? "UPI" : "IMPS",
           purpose: "payout",
           queue_if_low_balance: true,
-          reference_id: `payout_${pr.id}`,
+          reference_id: `po_${String(pr.id).replace(/-/g, "").slice(0, 32)}`,
           narration: "NEWLIFE Weekly Payout",
         });
         if (!po.ok) throw new Error("payout: " + JSON.stringify(po.data));
