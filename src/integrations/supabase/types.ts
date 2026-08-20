@@ -2647,6 +2647,7 @@ export type Database = {
           updated_at: string
           upi_id: string | null
           user_id: string
+          wallet_refunded: boolean
           week_tag: string
         }
         Insert: {
@@ -2673,6 +2674,7 @@ export type Database = {
           updated_at?: string
           upi_id?: string | null
           user_id: string
+          wallet_refunded?: boolean
           week_tag: string
         }
         Update: {
@@ -2699,6 +2701,7 @@ export type Database = {
           updated_at?: string
           upi_id?: string | null
           user_id?: string
+          wallet_refunded?: boolean
           week_tag?: string
         }
         Relationships: []
@@ -4661,7 +4664,12 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_process_withdrawal: {
+        Args: { p_notes?: string; p_request_id: string; p_status: string }
+        Returns: Json
+      }
       admin_pv_dashboard: { Args: never; Returns: Json }
+      admin_recalc_all_main_wallets: { Args: never; Returns: Json }
       admin_reset_business_volume: {
         Args: { p_notes?: string; p_reset_orders?: boolean }
         Returns: Json
@@ -4897,6 +4905,7 @@ export type Database = {
       }
       rebuild_all_pair_matching: { Args: never; Returns: Json }
       rebuild_all_pv_matching: { Args: never; Returns: Json }
+      recalc_main_wallet: { Args: { p_user_id: string }; Returns: Json }
       request_service_center_withdrawal: {
         Args: { p_amount: number }
         Returns: Json
