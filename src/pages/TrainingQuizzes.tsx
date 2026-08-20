@@ -7,6 +7,14 @@ import { ArrowLeft, HelpCircle, CheckCircle, XCircle } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import logo from "@/assets/logo.png";
 
+type QuizQuestion = {
+  id: string;
+  quiz_id: string;
+  question: string;
+  options: unknown;
+  sort_order: number;
+};
+
 const TrainingQuizzes = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
