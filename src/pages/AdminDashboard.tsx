@@ -174,6 +174,11 @@ const AdminDashboard = () => {
           ))}
         </div>
 
+        {/* Weekly finance snapshot (DB-computed) */}
+        <WeeklyFinanceSummary />
+
+
+
         {/* Charts */}
         <div className="grid lg:grid-cols-3 gap-4">
           <Card className="lg:col-span-2 border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
