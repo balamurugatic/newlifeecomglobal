@@ -7,7 +7,7 @@ describe("pair matching commission (Admin 5% + TDS 2% + Repurchase 3%)", () => {
     [270, 243],
     [837, 753.3],
     [558, 502.2],
-    [300, 279 + 9 - 9], // 300 -> 270
+    [300, 270],
   ];
 
   it.each(cases)("gross %s -> net %s", (gross, net) => {
