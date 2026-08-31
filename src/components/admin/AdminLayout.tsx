@@ -23,12 +23,23 @@ const primaryNav: NavItem[] = [
   { label: "Users", icon: Users, href: "/admin/users" },
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
   { label: "Wallet", icon: Wallet, href: "/admin/repurchase-wallet" },
-  { label: "Withdrawals", icon: Banknote, href: "/admin/payout-management" },
+  { label: "Withdrawals", icon: Banknote, href: "/admin/withdrawals" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
+const financeNav: NavItem[] = [
+  { label: "Weekly Business Report", icon: BarChart3, href: "/admin/reports/business" },
+  { label: "Commission Report", icon: Percent, href: "/admin/reports/commission" },
+  { label: "User Payment Report", icon: Banknote, href: "/admin/reports/payments" },
+  { label: "Withdrawal Report", icon: Wallet, href: "/admin/reports/withdrawals" },
+  { label: "Finance Reconciliation", icon: ShieldCheck, href: "/admin/reports/reconciliation" },
+  { label: "Weekly Payout Cycle", icon: Banknote, href: "/admin/payout-management" },
+];
+
+
 const moreNav: NavItem[] = [
+  ...financeNav,
   { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
   { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
   { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
