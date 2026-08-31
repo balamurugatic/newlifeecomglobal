@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
+import WeeklyFinanceSummary from "@/components/admin/WeeklyFinanceSummary";
 import {
   Users, UserPlus, Wallet, TrendingUp, ShoppingBag, IndianRupee,
   Clock, Activity, Bell, ArrowUpRight, Sparkles, ShieldCheck,
