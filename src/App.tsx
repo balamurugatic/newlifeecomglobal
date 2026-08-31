@@ -121,6 +121,12 @@ const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
 const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
+const AdminWeeklyBusiness = lazy(() => import("./pages/AdminWeeklyBusiness"));
+const AdminWeeklyCommission = lazy(() => import("./pages/AdminWeeklyCommission"));
+const AdminWeeklyPayments = lazy(() => import("./pages/AdminWeeklyPayments"));
+const AdminWithdrawalReport = lazy(() => import("./pages/AdminWithdrawalReport"));
+const AdminWithdrawalRequests = lazy(() => import("./pages/AdminWithdrawalRequests"));
+const AdminReconciliation = lazy(() => import("./pages/AdminReconciliation"));
 const AdminStatementSettings = lazy(() => import("./pages/AdminStatementSettings"));
 const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
@@ -280,6 +286,12 @@ const App = () => (
             <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
+            <Route path="/admin/reports/business" element={<AdminWeeklyBusiness />} />
+            <Route path="/admin/reports/commission" element={<AdminWeeklyCommission />} />
+            <Route path="/admin/reports/payments" element={<AdminWeeklyPayments />} />
+            <Route path="/admin/reports/withdrawals" element={<AdminWithdrawalReport />} />
+            <Route path="/admin/reports/reconciliation" element={<AdminReconciliation />} />
+            <Route path="/admin/withdrawals" element={<AdminWithdrawalRequests />} />
             <Route path="/admin/statement-settings" element={<AdminStatementSettings />} />
             
             <Route path="/admin/mlm/packages" element={<AdminPackageMaster />} />
