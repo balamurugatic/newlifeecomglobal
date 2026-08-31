@@ -1292,6 +1292,54 @@ export type Database = {
         }
         Relationships: []
       }
+      financial_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_kind: string
+          amount: number | null
+          created_at: string
+          id: string
+          new_balance: number | null
+          new_status: string | null
+          old_status: string | null
+          previous_balance: number | null
+          reason: string | null
+          reference_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_kind?: string
+          amount?: number | null
+          created_at?: string
+          id?: string
+          new_balance?: number | null
+          new_status?: string | null
+          old_status?: string | null
+          previous_balance?: number | null
+          reason?: string | null
+          reference_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_kind?: string
+          amount?: number | null
+          created_at?: string
+          id?: string
+          new_balance?: number | null
+          new_status?: string | null
+          old_status?: string | null
+          previous_balance?: number | null
+          reason?: string | null
+          reference_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       follow_ups: {
         Row: {
           completed_date: string | null
@@ -4334,6 +4382,59 @@ export type Database = {
           },
         ]
       }
+      wallet_ledger: {
+        Row: {
+          admin_id: string | null
+          amount: number
+          created_at: string
+          id: string
+          new_balance: number
+          note: string | null
+          previous_balance: number
+          reference: string | null
+          status: string
+          transaction_type: string
+          user_id: string
+          withdrawal_id: string | null
+        }
+        Insert: {
+          admin_id?: string | null
+          amount: number
+          created_at?: string
+          id?: string
+          new_balance?: number
+          note?: string | null
+          previous_balance?: number
+          reference?: string | null
+          status?: string
+          transaction_type: string
+          user_id: string
+          withdrawal_id?: string | null
+        }
+        Update: {
+          admin_id?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          new_balance?: number
+          note?: string | null
+          previous_balance?: number
+          reference?: string | null
+          status?: string
+          transaction_type?: string
+          user_id?: string
+          withdrawal_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_ledger_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "withdrawal_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           balance: number
@@ -4527,46 +4628,67 @@ export type Database = {
           account_number: string | null
           admin_notes: string | null
           amount: number
+          approved_at: string | null
           bank_name: string | null
           created_at: string
+          failure_reason: string | null
           id: string
           ifsc_code: string | null
+          paid_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
           payout_request_id: string | null
           processed_at: string | null
           processed_by: string | null
           status: string
           upi_id: string | null
           user_id: string
+          wallet_deducted: boolean
+          wallet_released: boolean
         }
         Insert: {
           account_number?: string | null
           admin_notes?: string | null
           amount: number
+          approved_at?: string | null
           bank_name?: string | null
           created_at?: string
+          failure_reason?: string | null
           id?: string
           ifsc_code?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
           payout_request_id?: string | null
           processed_at?: string | null
           processed_by?: string | null
           status?: string
           upi_id?: string | null
           user_id: string
+          wallet_deducted?: boolean
+          wallet_released?: boolean
         }
         Update: {
           account_number?: string | null
           admin_notes?: string | null
           amount?: number
+          approved_at?: string | null
           bank_name?: string | null
           created_at?: string
+          failure_reason?: string | null
           id?: string
           ifsc_code?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
           payout_request_id?: string | null
           processed_at?: string | null
           processed_by?: string | null
           status?: string
           upi_id?: string | null
           user_id?: string
+          wallet_deducted?: boolean
+          wallet_released?: boolean
         }
         Relationships: [
           {
@@ -4664,14 +4786,35 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_business_report: {
+        Args: { p_end: string; p_start: string }
+        Returns: Json
+      }
+      admin_commission_report: {
+        Args: { p_end: string; p_start: string }
+        Returns: Json
+      }
+      admin_finance_reconciliation: { Args: never; Returns: Json }
+      admin_payments_report: {
+        Args: { p_end: string; p_start: string }
+        Returns: Json
+      }
       admin_process_withdrawal: {
         Args: { p_notes?: string; p_request_id: string; p_status: string }
         Returns: Json
       }
       admin_pv_dashboard: { Args: never; Returns: Json }
       admin_recalc_all_main_wallets: { Args: never; Returns: Json }
+      admin_release_withdrawal_hold: {
+        Args: { p_reason?: string; p_request_id: string }
+        Returns: Json
+      }
       admin_reset_business_volume: {
         Args: { p_notes?: string; p_reset_orders?: boolean }
+        Returns: Json
+      }
+      admin_withdrawal_report: {
+        Args: { p_end: string; p_start: string }
         Returns: Json
       }
       apply_repurchase_to_order: {
