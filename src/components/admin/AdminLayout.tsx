@@ -39,6 +39,7 @@ const financeNav: NavItem[] = [
 
 
 const moreNav: NavItem[] = [
+  ...financeNav,
   { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
   { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
   { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
