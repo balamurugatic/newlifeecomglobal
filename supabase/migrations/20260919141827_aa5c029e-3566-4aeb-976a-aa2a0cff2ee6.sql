@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS trg_generate_member_code ON public.mlm_members;

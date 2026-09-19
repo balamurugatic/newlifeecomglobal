@@ -7,14 +7,24 @@
 //   -> return wa.me link with credentials.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.23.8";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 const json = (b: any, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const fail = (msg: string) => json({ error: msg }, 200);
+const fail = (msg: string, status = 400) => json({ error: msg }, status);
+
+const BodySchema = z.object({
+  pin_code: z.string().trim().min(1).max(100),
+  sponsor_id_input: z.string().trim().min(1).max(100),
+  position: z.enum(["auto", "left", "right"]).default("auto"),
+  package_id: z.string().uuid(),
+  full_name: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(320),
+  mobile: z.string().regex(/^\d{10,15}$/),
+  password: z.string().min(6).max(128).optional(),
+  terms_accepted: z.literal(true),
+});
 
 function genPassword(): string {
   const L = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -26,26 +36,30 @@ function genPassword(): string {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body = await req.json();
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return fail("Invalid request body");
+    }
+    const parsed = BodySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return fail(firstIssue?.message || "Invalid registration details");
+    }
     const {
       pin_code,
       sponsor_id_input,
-      position = "auto",
+      position,
       package_id,
       full_name,
       email,
       mobile,
       password: providedPassword,
-      terms_accepted,
-    } = body || {};
-
-    if (!terms_accepted) return fail("Terms must be accepted");
-    if (!pin_code) return fail("E-PIN is required");
-    if (!full_name || !email || !mobile) return fail("Name, mobile and email are required");
-    if (!sponsor_id_input) return fail("Sponsor ID is required");
+    } = parsed.data;
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -55,9 +69,9 @@ Deno.serve(async (req) => {
     // Auth caller
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
-    if (!token) return fail("Not authenticated");
+    if (!token) return fail("Not authenticated", 401);
     const { data: callerUser } = await admin.auth.getUser(token);
-    if (!callerUser?.user) return fail("Unauthorized");
+    if (!callerUser?.user) return fail("Unauthorized", 401);
     const callerId = callerUser.user.id;
 
     // Determine caller kind: service center or regular user
@@ -92,10 +106,11 @@ Deno.serve(async (req) => {
     const sCode = String(sponsor_id_input).trim().toUpperCase();
     const { data: sp } = await admin
       .from("mlm_members")
-      .select("id, member_code")
+      .select("id, member_code, status")
       .eq("member_code", sCode)
+      .eq("status", "active")
       .maybeSingle();
-    if (!sp) return fail("Sponsor not found");
+    if (!sp) return fail("Sponsor not found or inactive");
 
     // Centralized duplicate check (mobile/email/pan/aadhaar policy)
     const { data: dupRes } = await admin.rpc("check_registration_duplicates", {
@@ -128,7 +143,6 @@ Deno.serve(async (req) => {
     let pkgName: string;
     let pkgAmount: number;
     let resolvedPackageId: string;
-    if (!package_id) return fail("Package selection is required");
 
     const { data: pk } = await admin
       .from("packages")
@@ -158,56 +172,38 @@ Deno.serve(async (req) => {
     if (cuErr || !created.user) return fail(cuErr?.message || "Failed to create user");
     const userId = created.user.id;
 
-    await admin.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
-
-    // Place in MLM tree — pass unified package id when available so PV resolves via packages.total_pv
-    const { error: placeErr } = await admin.rpc("auto_place_member", {
-      p_sponsor_id: sp.id,
-      p_user_id: userId,
-      p_package: resolvedPackageId || pkgName,
-      p_preferred_position: position === "auto" ? null : position,
-    });
-    if (placeErr) console.warn("auto_place_member:", placeErr.message);
-
-    await admin
-      .from("mlm_members")
-      .update({ registration_status: "approved", status: "active" })
-      .eq("user_id", userId);
-
-    // Consume E-PIN
-    await admin
-      .from("epins")
-      .update({ status: "used", used_by_user: userId, used_at: new Date().toISOString() })
-      .eq("id", epin.id);
-
-    // Credit commission to service center wallet (only when used by a center)
-    if (kind === "center") {
-      const { data: mcRow } = await admin
-        .from("mlm_members").select("member_code").eq("user_id", userId).maybeSingle();
-      await admin.rpc("credit_service_center_commission", {
-        p_center_id: center!.id,
+    // Placement, activation, package assignment, E-PIN consumption, history and
+    // service-center commission are committed by one locked database transaction.
+    const { data: registration, error: registrationError } = await admin.rpc(
+      "complete_epin_member_registration",
+      {
         p_epin_id: epin.id,
         p_user_id: userId,
-        p_user_name: full_name,
-        p_member_code: mcRow?.member_code || null,
-        p_package: pkgName,
-      });
+        p_caller_id: callerId,
+        p_sponsor_member_id: sp.id,
+        p_package_id: resolvedPackageId,
+        p_preferred_position: position === "auto" ? null : position,
+        p_full_name: full_name,
+        p_email: email,
+      },
+    );
+
+    if (registrationError || !registration?.member_code) {
+      const reason = registrationError?.message || "Member placement did not complete";
+      const { error: rollbackError } = await admin.auth.admin.deleteUser(userId);
+      if (rollbackError) {
+        console.error("Registration rollback failed", {
+          userId,
+          reason,
+          rollbackError: rollbackError.message,
+        });
+        return fail(`Registration failed: ${reason}. The new account could not be rolled back automatically; contact support.`, 500);
+      }
+      console.error("Registration rolled back", { userId, reason });
+      return fail(`Registration failed: ${reason}`);
     }
 
-    await admin.from("epin_transaction_log").insert({
-      epin_id: epin.id,
-      action: "used",
-      from_entity: kind === "center" ? `Center: ${center!.name}` : `User: ${callerId}`,
-      to_entity: `New User: ${email}`,
-      performed_by: callerId,
-      notes: `E-PIN ${epin.pin_code} consumed to create user ${full_name} (${email})`,
-    });
-
-    const { data: m } = await admin
-      .from("mlm_members")
-      .select("member_code")
-      .eq("user_id", userId)
-      .maybeSingle();
+    const memberCode = String(registration.member_code);
 
     // Documents + welcome email (non-blocking)
     await Promise.allSettled([
@@ -228,7 +224,7 @@ Deno.serve(async (req) => {
           user_id: userId,
           email,
           full_name,
-          member_code: m?.member_code,
+          member_code: memberCode,
           password,
           sponsor_id: sCode,
         },
@@ -240,7 +236,7 @@ Deno.serve(async (req) => {
     const waMsg =
       `🎉 Welcome to NEWLIFE GLOBAL!\n\n` +
       `Hi ${full_name},\nYour account is ready.\n\n` +
-      `🆔 Member ID: ${m?.member_code || "Pending"}\n` +
+      `🆔 Member ID: ${memberCode}\n` +
       `📧 Email: ${email}\n` +
       `🔐 Password: ${password}\n` +
       `🌐 Login: ${loginUrl}\n\n` +
@@ -254,7 +250,7 @@ Deno.serve(async (req) => {
     return json({
       success: true,
       user_id: userId,
-      member_code: m?.member_code,
+      member_code: memberCode,
       password,
       wa_link: waLink,
       package: pkgName,

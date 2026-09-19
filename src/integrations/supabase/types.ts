@@ -4853,6 +4853,19 @@ export type Database = {
         }
         Returns: Json
       }
+      complete_epin_member_registration: {
+        Args: {
+          p_caller_id: string
+          p_email: string
+          p_epin_id: string
+          p_full_name: string
+          p_package_id: string
+          p_preferred_position: string
+          p_sponsor_member_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       credit_direct_referral: {
         Args: {
           p_basis_amount?: number
