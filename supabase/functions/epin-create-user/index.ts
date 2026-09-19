@@ -38,6 +38,9 @@ function genPassword(): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  let createdUserId: string | null = null;
+  let adminClient: ReturnType<typeof createClient> | null = null;
+
   try {
     let rawBody: unknown;
     try {
@@ -65,6 +68,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    adminClient = admin;
 
     // Auth caller
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -171,6 +175,7 @@ Deno.serve(async (req) => {
     });
     if (cuErr || !created.user) return fail(cuErr?.message || "Failed to create user");
     const userId = created.user.id;
+    createdUserId = userId;
 
     // Placement, activation, package assignment, E-PIN consumption, history and
     // service-center commission are committed by one locked database transaction.
@@ -199,6 +204,7 @@ Deno.serve(async (req) => {
         });
         return fail(`Registration failed: ${reason}. The new account could not be rolled back automatically; contact support.`, 500);
       }
+      createdUserId = null;
       console.error("Registration rolled back", { userId, reason });
       return fail(`Registration failed: ${reason}`);
     }
@@ -257,6 +263,23 @@ Deno.serve(async (req) => {
       amount: pkgAmount,
     });
   } catch (e: any) {
+    if (createdUserId && adminClient) {
+      const { error: rollbackError } = await adminClient.auth.admin.deleteUser(createdUserId);
+      if (rollbackError) {
+        console.error("Registration exception rollback failed", {
+          userId: createdUserId,
+          reason: e?.message || String(e),
+          rollbackError: rollbackError.message,
+        });
+        return json({
+          error: "Registration failed and the incomplete account could not be rolled back automatically; contact support.",
+        }, 500);
+      }
+      console.error("Registration exception rolled back", {
+        userId: createdUserId,
+        reason: e?.message || String(e),
+      });
+    }
     console.error("epin-create-user", e);
     return json({ error: e?.message || String(e) }, 500);
   }
