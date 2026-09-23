@@ -171,7 +171,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       : (positionAvail ? positionAvail[position] : true);
     return [
       { key: "pin", label: "E-PIN selected", ok: !!pickedEpin, error: pinCode.trim() && !pickedEpin ? "Choose one of your available E-PINs" : undefined },
-      { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && pickedEpinPv != null, error: pickedEpin && pickedEpinPv == null ? "This PIN is not linked to an active Package Master PV" : undefined },
+      { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && (pickedEpinPv != null || !!pickedPackage), error: pickedEpin && pickedEpinPv == null && !pickedPackage ? "Choose the PV package for this PIN" : undefined },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
       { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose the matching PV package" : undefined },
