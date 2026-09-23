@@ -159,9 +159,20 @@ const EpinCreateUserForm = ({ source }: Props) => {
       || activePackages.find((p) => Number(p.invoice_amount || p.total_dp) === Number(pickedEpin.package_amount))
       || null;
   }, [activePackages, pickedEpin]);
-  const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Number(pickedEpin.package_pv) : pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null) : null;
+  const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Math.round(Number(pickedEpin.package_pv)) : pickedEpinPackage ? Math.round(Number(pickedEpinPackage.total_pv)) : null) : null;
+
+  // Auto-select the matching PV package once the E-PIN's PV is known.
+  useEffect(() => {
+    if (!pickedEpin || pickedPackage || pickedEpinPv == null || pickedEpinPv <= 0) return;
+    const match =
+      (pickedEpinPackage && Math.round(Number(pickedEpinPackage.total_pv)) === pickedEpinPv ? pickedEpinPackage : null)
+      || activePackages.find((p) => Math.round(Number(p.total_pv)) === pickedEpinPv)
+      || null;
+    if (match) setPickedPackage(match as PackageOption);
+  }, [pickedEpin, pickedPackage, pickedEpinPv, pickedEpinPackage, activePackages]);
+
   // When the E-PIN carries no PV snapshot, the selected package's PV is authoritative.
-  const packagePvMatchesPin = !!pickedPackage && (pickedEpinPv == null || pickedEpinPv <= 0 || Number(pickedPackage.total_pv) === pickedEpinPv);
+  const packagePvMatchesPin = !!pickedPackage && (pickedEpinPv == null || pickedEpinPv <= 0 || Math.round(Number(pickedPackage.total_pv)) === pickedEpinPv);
 
   // Real-time checks
   const cleanMobile = mobile.replace(/\D/g, "");
