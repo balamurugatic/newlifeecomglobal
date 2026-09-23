@@ -153,6 +153,11 @@ Deno.serve(async (req) => {
       .select("id,name,invoice_amount,total_dp,total_pv,active")
       .eq("id", package_id)
       .maybeSingle();
+    console.log("Registration package validation", {
+      packageId: package_id,
+      packagePv: pk ? Number(pk.total_pv || 0) : null,
+      epinPv: Number(epin.package_pv || 0),
+    });
     if (!pk || !pk.active) return fail("Selected package is not active");
 
     // Package Master is the source of truth for PV. A stale/zero PV snapshot on the
