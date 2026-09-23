@@ -215,10 +215,16 @@ const EpinCreateUserForm = ({ source }: Props) => {
         // FunctionsHttpError hides the response body — read it to surface the real reason
         let detail = error.message;
         try {
-          const res = (error as any)?.context?.response;
+          const ctx = (error as any)?.context;
+          const res = ctx && typeof ctx.clone === "function" ? ctx : ctx?.response;
           if (res && typeof res.clone === "function") {
-            const body = await res.clone().json();
-            if (body?.error) detail = body.error;
+            const text = await res.clone().text();
+            try {
+              const body = JSON.parse(text);
+              if (body?.error) detail = typeof body.error === "string" ? body.error : JSON.stringify(body.error);
+            } catch {
+              if (text) detail = text;
+            }
           }
         } catch { /* ignore */ }
         throw new Error(detail);
