@@ -160,7 +160,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
       || null;
   }, [activePackages, pickedEpin]);
   const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Number(pickedEpin.package_pv) : pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null) : null;
-  const packagePvMatchesPin = !!pickedPackage && pickedEpinPv != null && Number(pickedPackage.total_pv) === pickedEpinPv;
+  // When the E-PIN carries no PV snapshot, the selected package's PV is authoritative.
+  const packagePvMatchesPin = !!pickedPackage && (pickedEpinPv == null || pickedEpinPv <= 0 || Number(pickedPackage.total_pv) === pickedEpinPv);
 
   // Real-time checks
   const cleanMobile = mobile.replace(/\D/g, "");
