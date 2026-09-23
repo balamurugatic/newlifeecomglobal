@@ -155,11 +155,15 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!pk || !pk.active) return fail("Selected package is not active");
 
+    // Package Master is the source of truth for PV. A stale/zero PV snapshot on the
+    // E-PIN is adopted from the package instead of blocking registration.
     const epinPv = Number(epin.package_pv || 0);
     const selectedPv = Number(pk.total_pv || 0);
-    if (!epinPv) return fail("This E-PIN is not linked to a Package Master PV. Please generate a new Package Master PIN.");
-    if (selectedPv !== epinPv) return fail(`Package PV mismatch. Select a ${epinPv.toLocaleString("en-IN")} PV package for this E-PIN.`);
+    if (!selectedPv) return fail("Selected package has no PV configured. Choose an active PV package.");
     if (epin.package_id && epin.package_id !== pk.id) return fail("Selected package does not match this E-PIN package.");
+    if (epinPv > 0 && selectedPv !== epinPv) {
+      return fail(`Package PV mismatch. Select a ${epinPv.toLocaleString("en-IN")} PV package for this E-PIN.`);
+    }
 
     pkgName = pk.name;
     pkgAmount = Number(pk.invoice_amount || pk.total_dp) || Number(epin.package_amount) || 0;
