@@ -160,7 +160,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
       || null;
   }, [activePackages, pickedEpin]);
   const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Number(pickedEpin.package_pv) : pickedEpinPackage ? Number(pickedEpinPackage.total_pv) : null) : null;
-  const packagePvMatchesPin = !!pickedPackage && pickedEpinPv != null && Number(pickedPackage.total_pv) === pickedEpinPv;
+  // When the E-PIN carries no PV snapshot, the selected package's PV is authoritative.
+  const packagePvMatchesPin = !!pickedPackage && (pickedEpinPv == null || pickedEpinPv <= 0 || Number(pickedPackage.total_pv) === pickedEpinPv);
 
   // Real-time checks
   const cleanMobile = mobile.replace(/\D/g, "");
@@ -170,7 +171,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       : (positionAvail ? positionAvail[position] : true);
     return [
       { key: "pin", label: "E-PIN selected", ok: !!pickedEpin, error: pinCode.trim() && !pickedEpin ? "Choose one of your available E-PINs" : undefined },
-      { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && pickedEpinPv != null, error: pickedEpin && pickedEpinPv == null ? "This PIN is not linked to an active Package Master PV" : undefined },
+      { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && (pickedEpinPv != null || !!pickedPackage), error: pickedEpin && pickedEpinPv == null && !pickedPackage ? "Choose the PV package for this PIN" : undefined },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
       { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose the matching PV package" : undefined },
@@ -214,10 +215,16 @@ const EpinCreateUserForm = ({ source }: Props) => {
         // FunctionsHttpError hides the response body — read it to surface the real reason
         let detail = error.message;
         try {
-          const res = (error as any)?.context?.response;
+          const ctx = (error as any)?.context;
+          const res = ctx && typeof ctx.clone === "function" ? ctx : ctx?.response;
           if (res && typeof res.clone === "function") {
-            const body = await res.clone().json();
-            if (body?.error) detail = body.error;
+            const text = await res.clone().text();
+            try {
+              const body = JSON.parse(text);
+              if (body?.error) detail = typeof body.error === "string" ? body.error : JSON.stringify(body.error);
+            } catch {
+              if (text) detail = text;
+            }
           }
         } catch { /* ignore */ }
         throw new Error(detail);
