@@ -50,7 +50,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const [emailTaken, setEmailTaken] = useState<boolean | null>(null);
   const [mobileTaken, setMobileTaken] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
-  const [pickedPackage, setPickedPackage] = useState<PackageOption | null>(null);
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [terms, setTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -147,7 +147,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   }, [email, mobile]);
 
 
-  const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); setPickedPackage(null); };
+  const pickEpin = (e: Epin) => { setPickedEpin(e); setPinCode(e.pin_code); setSelectedPackageId(null); };
 
   const pickedEpinPackage = useMemo(() => {
     if (!pickedEpin) return null;
@@ -160,6 +160,10 @@ const EpinCreateUserForm = ({ source }: Props) => {
       || null;
   }, [activePackages, pickedEpin]);
   const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Math.round(Number(pickedEpin.package_pv)) : pickedEpinPackage ? Math.round(Number(pickedEpinPackage.total_pv)) : null) : null;
+  const pickedPackage = useMemo(
+    () => selectedPackageId ? activePackages.find((pkg) => pkg.id === selectedPackageId) ?? null : null,
+    [activePackages, selectedPackageId],
+  );
 
   // Auto-select the matching PV package once the E-PIN's PV is known.
   useEffect(() => {
@@ -168,7 +172,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       (pickedEpinPackage && Math.round(Number(pickedEpinPackage.total_pv)) === pickedEpinPv ? pickedEpinPackage : null)
       || activePackages.find((p) => Math.round(Number(p.total_pv)) === pickedEpinPv)
       || null;
-    if (match) setPickedPackage(match as PackageOption);
+    if (match) setSelectedPackageId(match.id);
   }, [pickedEpin, pickedPackage, pickedEpinPv, pickedEpinPackage, activePackages]);
 
   // When the E-PIN carries no PV snapshot, the selected package's PV is authoritative.
@@ -211,14 +215,19 @@ const EpinCreateUserForm = ({ source }: Props) => {
       pin_code: pinCode.trim().toUpperCase(),
       sponsor_id_input: sponsorInput.trim().toUpperCase(),
       position,
-      package_id: pickedPackage?.id,
+      package_id: selectedPackageId,
       full_name: fullName.trim(),
       email: email.trim().toLowerCase(),
       mobile: cleanMobile,
       password: password.trim() || undefined,
       terms_accepted: true,
     };
-    console.log("[EpinCreateUser] submitting:", { ...payload, password: payload.password ? "***" : undefined });
+    console.log("[EpinCreateUser] submitting:", {
+      ...payload,
+      selected_package_pv: pickedPackage?.total_pv,
+      epin_pv: pickedEpinPv,
+      password: payload.password ? "***" : undefined,
+    });
     try {
       const { data, error } = await supabase.functions.invoke("epin-create-user", { body: payload });
       console.log("[EpinCreateUser] response:", { data, error });
@@ -284,7 +293,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <Button variant="outline" onClick={() => {
             setResult(null); setFullName(""); setEmail(""); setMobile(""); setPassword("");
             setSponsorInput(""); setSponsorName(""); setSponsorValid(null); setSponsorMemberId(null);
-            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null); setPickedPackage(null);
+            setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null); setSelectedPackageId(null);
           }}>
             <UserPlus className="w-4 h-4 mr-1" /> Create another
           </Button>
@@ -394,7 +403,12 @@ const EpinCreateUserForm = ({ source }: Props) => {
       <Card>
         <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
         <CardContent>
-          <PackagePicker value={pickedPackage?.id ?? null} onChange={setPickedPackage} allowedPv={pickedEpinPv} disabled={!pickedEpin || pickedEpinPv == null} />
+          <PackagePicker
+            value={selectedPackageId}
+            onChange={(pkg) => setSelectedPackageId(pkg?.id ?? null)}
+            allowedPv={pickedEpinPv}
+            disabled={!pickedEpin || pickedEpinPv == null}
+          />
           {!pickedEpin && <p className="mt-2 text-xs text-amber-600">Select an E-PIN first. Package options unlock after PIN PV is detected.</p>}
           {pickedPackage && (
             <div className="mt-3 text-xs text-muted-foreground">
