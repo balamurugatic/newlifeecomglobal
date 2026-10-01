@@ -925,6 +925,33 @@ export type Database = {
         }
         Relationships: []
       }
+      direct_seller_onboarding: {
+        Row: {
+          admin_approved_at: string | null
+          admin_approved_by: string | null
+          created_at: string
+          final_submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_approved_at?: string | null
+          admin_approved_by?: string | null
+          created_at?: string
+          final_submitted_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_approved_at?: string | null
+          admin_approved_by?: string | null
+          created_at?: string
+          final_submitted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       direct_wallet_transactions: {
         Row: {
           amount: number
@@ -1774,6 +1801,47 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_acceptances: {
+        Row: {
+          accepted_at: string
+          id: string
+          member_code: string | null
+          page_slug: string
+          status: string
+          user_id: string
+          version: number
+          version_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          id?: string
+          member_code?: string | null
+          page_slug: string
+          status?: string
+          user_id: string
+          version: number
+          version_id: string
+        }
+        Update: {
+          accepted_at?: string
+          id?: string
+          member_code?: string | null
+          page_slug?: string
+          status?: string
+          user_id?: string
+          version?: number
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_acceptances_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "legal_page_versions"
             referencedColumns: ["id"]
           },
         ]
@@ -5037,6 +5105,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_direct_seller_terms: { Args: never; Returns: undefined }
       add_bv_to_tree: {
         Args: { p_bv: number; p_member_id: string }
         Returns: undefined
@@ -5060,6 +5129,10 @@ export type Database = {
       admin_adjust_repurchase_wallet: {
         Args: { p_amount: number; p_note: string; p_user_id: string }
         Returns: Json
+      }
+      admin_approve_direct_seller: {
+        Args: { p_approve: boolean; p_user_id: string }
+        Returns: undefined
       }
       admin_binary_dashboard: {
         Args: never

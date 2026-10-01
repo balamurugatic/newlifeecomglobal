@@ -14,6 +14,7 @@ const navItems = [
   { label: "AI Business Assistant", icon: Sparkles, href: "/dashboard/ai-assistant" },
   { label: "My Profile", icon: User, href: "/dashboard/profile" },
   { label: "KYC Verification", icon: ShieldCheck, href: "/dashboard/kyc" },
+  { label: "Seller Agreement", icon: FileText, href: "/dashboard/agreement" },
   { label: "Bank Details", icon: Landmark, href: "/dashboard/bank" },
   { label: "ID Card", icon: IdCard, href: "/dashboard/id-card" },
   { label: "Create Member (E-PIN)", icon: UserPlus, href: "/dashboard/create-member" },
