@@ -276,6 +276,61 @@ const Grievances = () => {
   );
 };
 
+/* ---------------- Seller Agreements ---------------- */
+const SellerAgreements = () => {
+  const { toast } = useToast();
+  const [rows, setRows] = useState<any[]>([]);
+  const [acc, setAcc] = useState<any[]>([]);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [kyc, setKyc] = useState<Record<string, string>>({});
+  const load = async () => {
+    const [{ data: o }, { data: a }] = await Promise.all([
+      T("direct_seller_onboarding").select("*").order("final_submitted_at", { ascending: false }),
+      T("legal_acceptances").select("*").order("accepted_at", { ascending: false }),
+    ]);
+    setRows(o || []); setAcc(a || []);
+    const ids = Array.from(new Set([...(o || []), ...(a || [])].map((r: any) => r.user_id)));
+    if (ids.length) {
+      const [{ data: p }, { data: k }] = await Promise.all([
+        supabase.from("profiles").select("user_id,full_name").in("user_id", ids),
+        supabase.from("user_kyc").select("user_id,status").in("user_id", ids),
+      ]);
+      setNames(Object.fromEntries((p || []).map((x: any) => [x.user_id, x.full_name])));
+      setKyc(Object.fromEntries((k || []).map((x: any) => [x.user_id, x.status])));
+    }
+  };
+  useEffect(() => { load(); }, []);
+  const approve = async (uid: string, ok: boolean) => {
+    const { error } = await supabase.rpc("admin_approve_direct_seller" as any, { p_user_id: uid, p_approve: ok });
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    toast({ title: ok ? "Seller approved" : "Approval withdrawn" }); load();
+  };
+  return (
+    <div className="space-y-4">
+      {rows.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">No submissions yet.</p>}
+      {rows.map((r) => (
+        <Card key={r.user_id}><CardContent className="p-3 flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <p className="font-semibold text-sm">{names[r.user_id] || r.user_id}</p>
+            <p className="text-xs text-muted-foreground">KYC: {kyc[r.user_id] || "not_submitted"} · Submitted {r.final_submitted_at ? new Date(r.final_submitted_at).toLocaleString() : "—"}
+              {r.admin_approved_at && ` · Approved ${new Date(r.admin_approved_at).toLocaleString()}`}</p>
+            <p className="text-xs">{acc.filter((a) => a.user_id === r.user_id).map((a) => `${a.page_slug === "code-of-conduct" ? "CoC" : "Agreement"} v${a.version}`).join(" · ")}</p>
+          </div>
+          {r.admin_approved_at
+            ? <Button size="sm" variant="outline" onClick={() => approve(r.user_id, false)}>Withdraw approval</Button>
+            : <Button size="sm" onClick={() => approve(r.user_id, true)}>Approve seller</Button>}
+        </CardContent></Card>
+      ))}
+      <Card><CardContent className="p-4">
+        <p className="font-semibold text-sm mb-2">Full acceptance history (permanent)</p>
+        {acc.map((a) => (
+          <p key={a.id} className="text-xs text-muted-foreground">{new Date(a.accepted_at).toLocaleString()} · {names[a.user_id] || a.user_id} {a.member_code && `(${a.member_code})`} · {a.page_slug === "code-of-conduct" ? "Code of Conduct" : "Direct Seller Agreement"} v{a.version} · {a.status}</p>
+        ))}
+      </CardContent></Card>
+    </div>
+  );
+};
+
 const AdminCompliance = () => (
   <AdminLayout>
     <div className="p-6 space-y-6">
@@ -285,10 +340,12 @@ const AdminCompliance = () => (
           <TabsTrigger value="officers">Nodal & Grievance Officers</TabsTrigger>
           <TabsTrigger value="documents">Document Repository</TabsTrigger>
           <TabsTrigger value="grievances">Grievance Tickets</TabsTrigger>
+          <TabsTrigger value="agreements">Seller Agreements</TabsTrigger>
         </TabsList>
         <TabsContent value="officers" className="mt-4"><Officers /></TabsContent>
         <TabsContent value="documents" className="mt-4"><Documents /></TabsContent>
         <TabsContent value="grievances" className="mt-4"><Grievances /></TabsContent>
+        <TabsContent value="agreements" className="mt-4"><SellerAgreements /></TabsContent>
       </Tabs>
     </div>
   </AdminLayout>
