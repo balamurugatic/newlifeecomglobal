@@ -536,6 +536,105 @@ export type Database = {
           },
         ]
       }
+      compliance_documents: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          expiry_date: string | null
+          file_name: string | null
+          file_path: string
+          folder: string
+          id: string
+          notes: string | null
+          status: string
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          file_name?: string | null
+          file_path: string
+          folder: string
+          id?: string
+          notes?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          file_name?: string | null
+          file_path?: string
+          folder?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
+      compliance_officers: {
+        Row: {
+          address: string | null
+          appointment_date: string | null
+          appointment_letter_path: string | null
+          created_at: string
+          designation: string | null
+          effective_date: string | null
+          email: string | null
+          id: string
+          mobile: string | null
+          name: string
+          officer_type: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          appointment_date?: string | null
+          appointment_letter_path?: string | null
+          created_at?: string
+          designation?: string | null
+          effective_date?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          name: string
+          officer_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          appointment_date?: string | null
+          appointment_letter_path?: string | null
+          created_at?: string
+          designation?: string | null
+          effective_date?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          officer_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       crm_lead_activities: {
         Row: {
           created_at: string
@@ -1454,6 +1553,115 @@ export type Database = {
         }
         Relationships: []
       }
+      grievance_ticket_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          from_status: string | null
+          id: string
+          remarks: string | null
+          ticket_id: string
+          to_status: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          remarks?: string | null
+          ticket_id: string
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          remarks?: string | null
+          ticket_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grievance_ticket_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "grievance_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grievance_tickets: {
+        Row: {
+          assigned_officer_id: string | null
+          category: string
+          created_at: string
+          description: string
+          email: string | null
+          id: string
+          member_code: string | null
+          mobile: string
+          name: string
+          priority: string
+          resolution_remarks: string | null
+          resolved_at: string | null
+          response_at: string | null
+          status: string
+          ticket_no: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          assigned_officer_id?: string | null
+          category: string
+          created_at?: string
+          description: string
+          email?: string | null
+          id?: string
+          member_code?: string | null
+          mobile: string
+          name: string
+          priority?: string
+          resolution_remarks?: string | null
+          resolved_at?: string | null
+          response_at?: string | null
+          status?: string
+          ticket_no: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          assigned_officer_id?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          email?: string | null
+          id?: string
+          member_code?: string | null
+          mobile?: string
+          name?: string
+          priority?: string
+          resolution_remarks?: string | null
+          resolved_at?: string | null
+          response_at?: string | null
+          status?: string
+          ticket_no?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grievance_tickets_assigned_officer_id_fkey"
+            columns: ["assigned_officer_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_officers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_items: {
         Row: {
           amount: number
@@ -1569,6 +1777,95 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      legal_page_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          change_note: string | null
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          page_id: string
+          published_at: string | null
+          status: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          change_note?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          page_id: string
+          published_at?: string | null
+          status?: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          change_note?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          page_id?: string
+          published_at?: string | null
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_page_versions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "legal_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_pages: {
+        Row: {
+          created_at: string
+          id: string
+          published_at: string | null
+          published_content: string | null
+          published_version: number | null
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          published_content?: string | null
+          published_version?: number | null
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          published_content?: string | null
+          published_version?: number | null
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       managed_distributors: {
         Row: {
@@ -5062,6 +5359,10 @@ export type Database = {
         Args: { p_action: string; p_notes?: string; p_request_id: string }
         Returns: Json
       }
+      publish_legal_version: {
+        Args: { p_version_id: string }
+        Returns: undefined
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -5081,9 +5382,31 @@ export type Database = {
         Args: { p_identifier: string }
         Returns: string
       }
+      submit_grievance: {
+        Args: {
+          p_category: string
+          p_description: string
+          p_email: string
+          p_member_code: string
+          p_mobile: string
+          p_name: string
+        }
+        Returns: string
+      }
       submit_quiz_attempt: {
         Args: { p_answers: Json; p_quiz_id: string }
         Returns: Json
+      }
+      track_grievance: {
+        Args: { p_mobile: string; p_ticket_no: string }
+        Returns: {
+          category: string
+          created_at: string
+          resolution_remarks: string
+          resolved_at: string
+          status: string
+          ticket_no: string
+        }[]
       }
       transfer_affiliate_to_main: { Args: { p_amount: number }; Returns: Json }
       transfer_direct_to_main: { Args: { p_amount: number }; Returns: Json }
