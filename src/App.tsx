@@ -132,6 +132,11 @@ const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const LegalIndex = lazy(() => import("./pages/LegalIndex"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const Grievance = lazy(() => import("./pages/Grievance"));
+const AdminLegalPages = lazy(() => import("./pages/AdminLegalPages"));
+const AdminCompliance = lazy(() => import("./pages/AdminCompliance"));
 const Webinars = lazy(() => import("./pages/Webinars"));
 const WebinarRegister = lazy(() => import("./pages/WebinarRegister"));
 const AdminWebinars = lazy(() => import("./pages/AdminWebinars"));
@@ -216,6 +221,9 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/legal" element={<LegalIndex />} />
+            <Route path="/legal/:slug" element={<LegalPage />} />
+            <Route path="/grievance" element={<Grievance />} />
             <Route path="/webinars" element={<Webinars />} />
             <Route path="/webinars/:id" element={<WebinarRegister />} />
             <Route path="/admin/webinars" element={<AdminWebinars />} />
@@ -279,6 +287,8 @@ const App = () => (
             <Route path="/admin/epins/logs" element={<AdminEpinLogs />} />
             <Route path="/admin/training" element={<AdminTraining />} />
             <Route path="/admin/documents" element={<AdminDocuments />} />
+            <Route path="/admin/legal-pages" element={<AdminLegalPages />} />
+            <Route path="/admin/compliance" element={<AdminCompliance />} />
             <Route path="/admin/popups" element={<AdminPopups />} />
             <Route path="/admin/packages" element={<AdminPackageMaster />} />
             <Route path="/admin/packages/legacy" element={<AdminPackages />} />

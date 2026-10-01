@@ -62,6 +62,8 @@ const moreNav: NavItem[] = [
   { label: "Training", icon: BarChart3, href: "/admin/training" },
   { label: "Home Page (CMS)", icon: Settings, href: "/admin/cms/home" },
   { label: "Pages (CMS)", icon: Settings, href: "/admin/cms/pages" },
+  { label: "Legal Pages", icon: ShieldCheck, href: "/admin/legal-pages" },
+  { label: "Compliance", icon: ShieldCheck, href: "/admin/compliance" },
   { label: "Gallery", icon: Settings, href: "/admin/cms/gallery" },
   { label: "Testimonials", icon: Settings, href: "/admin/cms/testimonials" },
   { label: "Media", icon: Settings, href: "/admin/cms/media" },
