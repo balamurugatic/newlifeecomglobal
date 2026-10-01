@@ -35,6 +35,7 @@ const UserIDCard = () => {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [qr, setQr] = useState("");
+  const [sellerApproved, setSellerApproved] = useState(false);
   const [data, setData] = useState({
     name: "",
     member_code: "",
@@ -51,6 +52,9 @@ const UserIDCard = () => {
         supabase.from("mlm_members").select("member_code").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_kyc").select("status,photo_url").eq("user_id", user.id).maybeSingle(),
       ]);
+      const { data: onb } = await (supabase.from("direct_seller_onboarding" as any) as any)
+        .select("admin_approved_at").eq("user_id", user.id).maybeSingle();
+      setSellerApproved(!!onb?.admin_approved_at);
 
       let photo = profile?.photo_url || "";
       if (!photo && kyc?.photo_url) {
@@ -95,7 +99,7 @@ const UserIDCard = () => {
     }
   };
 
-  const canDownload = data.kyc_status === "approved";
+  const canDownload = data.kyc_status === "approved" && sellerApproved;
   const initial = (data.name.charAt(0) || "M").toUpperCase();
 
   return (
@@ -116,7 +120,7 @@ const UserIDCard = () => {
               <Lock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-semibold text-yellow-700 dark:text-yellow-400">ID Card Locked</p>
-                <p className="text-xs text-muted-foreground mt-1">Your ID card will unlock once your KYC is approved by the admin.</p>
+                <p className="text-xs text-muted-foreground mt-1">Your ID card unlocks once KYC is verified, you accept the <a href="/dashboard/agreement" className="text-primary underline">Direct Seller Agreement & Code of Conduct</a>, and the admin approves.</p>
               </div>
             </CardContent>
           </Card>

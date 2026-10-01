@@ -132,6 +132,7 @@ const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const UserAgreement = lazy(() => import("./pages/UserAgreement"));
 const LegalIndex = lazy(() => import("./pages/LegalIndex"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const Grievance = lazy(() => import("./pages/Grievance"));
@@ -242,6 +243,7 @@ const App = () => (
             <Route path="/dashboard/support" element={<UserSupport />} />
             <Route path="/dashboard/ai-assistant" element={<UserAIAssistant />} />
             <Route path="/dashboard/kyc" element={<UserKYC />} />
+            <Route path="/dashboard/agreement" element={<UserAgreement />} />
             <Route path="/dashboard/bank" element={<UserBank />} />
             <Route path="/dashboard/id-card" element={<UserIDCard />} />
             <Route path="/dashboard/training" element={<UserTraining />} />
