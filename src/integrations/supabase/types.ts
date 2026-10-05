@@ -2991,6 +2991,66 @@ export type Database = {
         }
         Relationships: []
       }
+      pair_match_records: {
+        Row: {
+          commission_amount: number
+          commission_status: string
+          created_at: string
+          id: string
+          income_log_id: string | null
+          left_count_consumed: number
+          left_pv_consumed: number
+          matching_ratio: string
+          member_id: string
+          net_amount: number
+          pair_number: number
+          processed_at: string
+          right_count_consumed: number
+          right_pv_consumed: number
+          source_member_id: string | null
+          strong_side: string | null
+          user_id: string
+        }
+        Insert: {
+          commission_amount?: number
+          commission_status?: string
+          created_at?: string
+          id?: string
+          income_log_id?: string | null
+          left_count_consumed?: number
+          left_pv_consumed?: number
+          matching_ratio: string
+          member_id: string
+          net_amount?: number
+          pair_number: number
+          processed_at?: string
+          right_count_consumed?: number
+          right_pv_consumed?: number
+          source_member_id?: string | null
+          strong_side?: string | null
+          user_id: string
+        }
+        Update: {
+          commission_amount?: number
+          commission_status?: string
+          created_at?: string
+          id?: string
+          income_log_id?: string | null
+          left_count_consumed?: number
+          left_pv_consumed?: number
+          matching_ratio?: string
+          member_id?: string
+          net_amount?: number
+          pair_number?: number
+          processed_at?: string
+          right_count_consumed?: number
+          right_pv_consumed?: number
+          source_member_id?: string | null
+          strong_side?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       payout_logs: {
         Row: {
           action: string
@@ -5439,6 +5499,10 @@ export type Database = {
       }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
+      parse_pair_ratio: {
+        Args: { p_default: string; p_key: string }
+        Returns: number[]
+      }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
       process_pair_matching_v2: {
         Args: { p_member_id: string; p_trigger_pv?: number }

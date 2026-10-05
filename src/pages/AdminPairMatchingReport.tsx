@@ -22,6 +22,7 @@ const startOfWeek = (d: Date) => {
 
 const AdminPairMatchingReport = () => {
   const [logs, setLogs] = useState<any[]>([]);
+  const [pairRecs, setPairRecs] = useState<any[]>([]);
   const [profiles, setProfiles] = useState<Record<string, any>>({});
   const [members, setMembers] = useState<Record<string, any>>({});
   const [wallets, setWallets] = useState<Record<string, number>>({});
@@ -47,6 +48,9 @@ const AdminPairMatchingReport = () => {
           .order("created_at", { ascending: false }),
       ]);
       setLogs(l || []);
+      const { data: pr } = await supabase.from("pair_match_records" as any)
+        .select("*").order("created_at", { ascending: false }).limit(2000);
+      setPairRecs((pr as any[]) || []);
       const pm: Record<string, any> = {}; (p || []).forEach((r: any) => pm[r.user_id] = r); setProfiles(pm);
       const mm: Record<string, any> = {}; (m || []).forEach((r: any) => mm[r.user_id] = r); setMembers(mm);
       const wm: Record<string, number> = {}; (w || []).forEach((r: any) => wm[r.user_id] = Number(r.balance || 0)); setWallets(wm);
@@ -184,6 +188,39 @@ const AdminPairMatchingReport = () => {
               </tbody>
             </table>
           )}
+        </CardContent></Card>
+
+        <h2 className="font-display text-lg font-bold">Pair History (First pair 2:1, then 1:1)</h2>
+        <Card><CardContent className="p-0 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40">
+              <tr>
+                <th className="text-left p-3">User ID</th>
+                <th className="text-right p-3">Pair #</th>
+                <th className="text-center p-3">Ratio</th>
+                <th className="text-right p-3">Left</th>
+                <th className="text-right p-3">Right</th>
+                <th className="text-right p-3">Commission</th>
+                <th className="text-center p-3">Status</th>
+                <th className="text-left p-3">Date & Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pairRecs.filter(p => !q.trim() || (members[p.user_id]?.member_code || "").toLowerCase().includes(q.toLowerCase()) || (profiles[p.user_id]?.full_name || "").toLowerCase().includes(q.toLowerCase())).map(p => (
+                <tr key={p.id} className="border-t border-border">
+                  <td className="p-3 font-mono">{members[p.user_id]?.member_code || "—"}</td>
+                  <td className="p-3 text-right">#{p.pair_number}</td>
+                  <td className="p-3 text-center"><Badge variant={p.pair_number === 1 ? "default" : "outline"}>{p.matching_ratio}</Badge></td>
+                  <td className="p-3 text-right">{p.left_count_consumed}</td>
+                  <td className="p-3 text-right">{p.right_count_consumed}</td>
+                  <td className="p-3 text-right">₹{Number(p.commission_amount).toFixed(2)}</td>
+                  <td className="p-3 text-center">{p.commission_status}</td>
+                  <td className="p-3">{new Date(p.created_at).toLocaleString()}</td>
+                </tr>
+              ))}
+              {!pairRecs.length && <tr><td colSpan={8} className="text-center py-8 text-muted-foreground">No pairs recorded under the new rule yet</td></tr>}
+            </tbody>
+          </table>
         </CardContent></Card>
       </div>
     </AdminLayout>
