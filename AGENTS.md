@@ -1,1 +1,2 @@
 - Pair matching plan lives in process_pv_matching (DB) and is mirrored in src/lib/pairMatching.ts for tests; each pair is stored in pair_match_records — keep both in sync so commissions stay auditable.
+- Star Bonus (Rising/Shining) lives in evaluate_star_bonus, triggered by first pair records and new members; one star_bonus_status row per member with unique txn ids prevents double credit, and credits go through mlm_income so wallet recalcs include them.

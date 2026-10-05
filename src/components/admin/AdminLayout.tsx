@@ -49,6 +49,7 @@ const moreNav: NavItem[] = [
   { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
   { label: "MLM Reports", icon: BarChart3, href: "/admin/mlm/reports" },
   { label: "Pair Matching Report", icon: BarChart3, href: "/admin/mlm/pair-matching" },
+  { label: "Star Bonus Report", icon: BarChart3, href: "/admin/mlm/star-bonus" },
   { label: "PV Dashboard", icon: BarChart3, href: "/admin/pv-dashboard" },
   { label: "PV Report", icon: BarChart3, href: "/admin/pv-report" },
   { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
