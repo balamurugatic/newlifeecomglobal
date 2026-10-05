@@ -238,6 +238,7 @@ const App = () => (
             <Route path="/dashboard/orders" element={<UserOrders />} />
             <Route path="/dashboard/referrals" element={<UserReferrals />} />
             <Route path="/dashboard/network" element={<UserNetwork />} />
+            <Route path="/dashboard/downlines" element={<UserDownlines />} />
             <Route path="/dashboard/income" element={<UserIncome />} />
             <Route path="/dashboard/wallet" element={<UserWallet />} />
             <Route path="/dashboard/support" element={<UserSupport />} />
