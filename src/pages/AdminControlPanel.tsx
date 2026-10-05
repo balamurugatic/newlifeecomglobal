@@ -36,6 +36,8 @@ const DEFAULTS: KV = {
   // Binary
   bin_matching_pv: "1",
   bin_pair_amount: "500",
+  first_pair_ratio: "2:1",
+  subsequent_pair_ratio: "1:1",
   bin_flush_type: "carry_weaker",
   bin_capping_type: "daily",
   bin_ceiling_pairs: "20",
@@ -266,6 +268,8 @@ const AdminControlPanel = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Field k="bin_matching_pv" label="Matching PV (pair ratio)" type="number" />
                   <Field k="bin_pair_amount" label="Pair Match Amount (₹)" type="number" />
+                  <Field k="first_pair_ratio" label="First Pair Matching Ratio (e.g. 2:1)" />
+                  <Field k="subsequent_pair_ratio" label="Subsequent Pair Matching Ratio (e.g. 1:1)" />
                   <SelectField k="bin_flush_type" label="Flush Out Type" options={[
                     { value: "carry_weaker", label: "Carry Weaker Leg" },
                     { value: "flush_daily", label: "Flush Daily" },
