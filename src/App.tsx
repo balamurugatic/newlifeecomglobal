@@ -92,6 +92,7 @@ const UserShop = lazy(() => import("./pages/UserShop"));
 const UserOrders = lazy(() => import("./pages/UserOrders"));
 const UserReferrals = lazy(() => import("./pages/UserReferrals"));
 const UserNetwork = lazy(() => import("./pages/UserNetwork"));
+const UserDownlines = lazy(() => import("./pages/UserDownlines"));
 const UserIncome = lazy(() => import("./pages/UserIncome"));
 const UserWallet = lazy(() => import("./pages/UserWallet"));
 const UserSupport = lazy(() => import("./pages/UserSupport"));
