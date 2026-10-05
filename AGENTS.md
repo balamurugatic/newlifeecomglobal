@@ -1,0 +1,1 @@
+- Pair matching plan lives in process_pv_matching (DB) and is mirrored in src/lib/pairMatching.ts for tests; each pair is stored in pair_match_records — keep both in sync so commissions stay auditable.
