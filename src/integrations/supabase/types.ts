@@ -5301,6 +5301,37 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_downlines: {
+        Args: {
+          p_from?: string
+          p_kyc?: string
+          p_limit?: number
+          p_member_id?: string
+          p_offset?: number
+          p_package?: string
+          p_referrer?: string
+          p_search?: string
+          p_side?: string
+          p_status?: string
+          p_to?: string
+          p_week?: number
+          p_year?: number
+        }
+        Returns: {
+          full_name: string
+          joined_at: string
+          kyc_status: string
+          member_code: string
+          mobile: string
+          package: string
+          placement: string
+          pv: number
+          referrer_code: string
+          referrer_name: string
+          status: string
+          total: number
+        }[]
+      }
       get_mlm_profiles_public: {
         Args: never
         Returns: {

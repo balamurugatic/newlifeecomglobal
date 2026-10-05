@@ -92,6 +92,7 @@ const UserShop = lazy(() => import("./pages/UserShop"));
 const UserOrders = lazy(() => import("./pages/UserOrders"));
 const UserReferrals = lazy(() => import("./pages/UserReferrals"));
 const UserNetwork = lazy(() => import("./pages/UserNetwork"));
+const UserDownlines = lazy(() => import("./pages/UserDownlines"));
 const UserIncome = lazy(() => import("./pages/UserIncome"));
 const UserWallet = lazy(() => import("./pages/UserWallet"));
 const UserSupport = lazy(() => import("./pages/UserSupport"));
@@ -238,6 +239,7 @@ const App = () => (
             <Route path="/dashboard/orders" element={<UserOrders />} />
             <Route path="/dashboard/referrals" element={<UserReferrals />} />
             <Route path="/dashboard/network" element={<UserNetwork />} />
+            <Route path="/dashboard/downlines" element={<UserDownlines />} />
             <Route path="/dashboard/income" element={<UserIncome />} />
             <Route path="/dashboard/wallet" element={<UserWallet />} />
             <Route path="/dashboard/support" element={<UserSupport />} />

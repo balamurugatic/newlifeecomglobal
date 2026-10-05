@@ -21,6 +21,7 @@ const navItems = [
   { label: "Shop Products", icon: ShoppingBag, href: "/dashboard/shop" },
   { label: "My Orders", icon: ShoppingBag, href: "/dashboard/orders" },
   { label: "My Network", icon: Network, href: "/dashboard/network" },
+  { label: "Down Lines", icon: Users, href: "/dashboard/downlines" },
   { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
   { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
   { label: "PV / BV History", icon: Network, href: "/dashboard/pv-history" },
