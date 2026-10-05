@@ -153,6 +153,7 @@ const AdminMlmReports = lazy(() => import("./pages/AdminMlmReports"));
 const AdminBinaryDashboard = lazy(() => import("./pages/AdminBinaryDashboard"));
 const AdminPairReports = lazy(() => import("./pages/AdminPairReports"));
 const AdminPairMatchingReport = lazy(() => import("./pages/AdminPairMatchingReport"));
+const AdminStarBonusReport = lazy(() => import("./pages/AdminStarBonusReport"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const UserAffiliateWallet = lazy(() => import("./pages/UserAffiliateWallet"));
 const UserAffiliateHistory = lazy(() => import("./pages/UserAffiliateHistory"));
@@ -317,6 +318,7 @@ const App = () => (
             <Route path="/admin/mlm/binary-dashboard" element={<AdminBinaryDashboard />} />
             <Route path="/admin/mlm/pair-reports" element={<AdminPairReports />} />
             <Route path="/admin/mlm/pair-matching" element={<AdminPairMatchingReport />} />
+            <Route path="/admin/mlm/star-bonus" element={<AdminStarBonusReport />} />
             {/* CRM (admin) */}
             <Route path="/admin/crm/leads" element={<AdminCrmLeads />} />
             <Route path="/admin/crm/followups" element={<AdminCrmFollowups />} />
