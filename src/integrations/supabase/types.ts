@@ -4220,6 +4220,72 @@ export type Database = {
         }
         Relationships: []
       }
+      star_bonus_status: {
+        Row: {
+          id: string
+          join_at: string
+          left_star_member_id: string | null
+          member_id: string
+          right_star_member_id: string | null
+          rising_amount: number
+          rising_credited_at: string | null
+          rising_qualified_at: string | null
+          rising_status: string
+          rising_txn_id: string | null
+          shining_amount: number
+          shining_credited_at: string | null
+          shining_qualified_at: string | null
+          shining_status: string
+          shining_txn_id: string | null
+          updated_at: string
+          user_id: string
+          week1_close: string
+          week2_close: string
+        }
+        Insert: {
+          id?: string
+          join_at: string
+          left_star_member_id?: string | null
+          member_id: string
+          right_star_member_id?: string | null
+          rising_amount?: number
+          rising_credited_at?: string | null
+          rising_qualified_at?: string | null
+          rising_status?: string
+          rising_txn_id?: string | null
+          shining_amount?: number
+          shining_credited_at?: string | null
+          shining_qualified_at?: string | null
+          shining_status?: string
+          shining_txn_id?: string | null
+          updated_at?: string
+          user_id: string
+          week1_close: string
+          week2_close: string
+        }
+        Update: {
+          id?: string
+          join_at?: string
+          left_star_member_id?: string | null
+          member_id?: string
+          right_star_member_id?: string | null
+          rising_amount?: number
+          rising_credited_at?: string | null
+          rising_qualified_at?: string | null
+          rising_status?: string
+          rising_txn_id?: string | null
+          shining_amount?: number
+          shining_credited_at?: string | null
+          shining_qualified_at?: string | null
+          shining_status?: string
+          shining_txn_id?: string | null
+          updated_at?: string
+          user_id?: string
+          week1_close?: string
+          week2_close?: string
+        }
+        Relationships: []
+      }
       statement_settings: {
         Row: {
           auto_email_monthly: boolean
@@ -5243,6 +5309,29 @@ export type Database = {
         Args: { p_notes?: string; p_reset_orders?: boolean }
         Returns: Json
       }
+      admin_star_bonus_report: {
+        Args: never
+        Returns: {
+          full_name: string
+          join_at: string
+          left_star_code: string
+          left_star_status: string
+          member_code: string
+          right_star_code: string
+          right_star_status: string
+          rising_amount: number
+          rising_credited_at: string
+          rising_qualified_at: string
+          rising_status: string
+          rising_txn_id: string
+          shining_amount: number
+          shining_credited_at: string
+          shining_qualified_at: string
+          shining_status: string
+          shining_txn_id: string
+          total_bonus: number
+        }[]
+      }
       admin_withdrawal_report: {
         Args: { p_end: string; p_start: string }
         Returns: Json
@@ -5344,6 +5433,11 @@ export type Database = {
         Args: { p_center_id: string }
         Returns: string
       }
+      evaluate_star_bonus: { Args: { p_member_id: string }; Returns: Json }
+      evaluate_star_bonus_upline: {
+        Args: { p_member_id: string }
+        Returns: undefined
+      }
       fire_pair_matching_for_new_member: {
         Args: { p_member_id: string }
         Returns: Json
@@ -5415,6 +5509,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_my_star_bonus: { Args: never; Returns: Json }
       get_order_tracking: {
         Args: { p_order_number: string }
         Returns: {
@@ -5550,6 +5645,11 @@ export type Database = {
         Args: { p_identifier: string }
         Returns: string
       }
+      star_setting: {
+        Args: { p_default: string; p_key: string }
+        Returns: string
+      }
+      star_week_close: { Args: { p_at: string }; Returns: string }
       submit_grievance: {
         Args: {
           p_category: string
