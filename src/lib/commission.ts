@@ -22,9 +22,9 @@ export type CommissionBreakdown = {
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 export const DEFAULT_DEDUCTIONS: DeductionPercents = {
-  adminPercent: 5,
+  adminPercent: 8,
   tdsPercent: 2,
-  repurchasePercent: 3,
+  repurchasePercent: 0,
 };
 
 export function computeCommission(

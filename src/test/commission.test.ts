@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { computeCommission, DEFAULT_DEDUCTIONS } from "@/lib/commission";
 
-describe("pair matching commission (Admin 5% + TDS 2% + Repurchase 3%)", () => {
+describe("pair matching commission (Admin 8% + TDS 2%, no Repurchase)", () => {
   const cases: [number, number][] = [
     [1800, 1620],
     [270, 243],
@@ -16,9 +16,9 @@ describe("pair matching commission (Admin 5% + TDS 2% + Repurchase 3%)", () => {
 
   it("splits deductions from the same gross", () => {
     const b = computeCommission(1800);
-    expect(b.admin).toBe(90);
+    expect(b.admin).toBe(144);
     expect(b.tds).toBe(36);
-    expect(b.repurchase).toBe(54);
+    expect(b.repurchase).toBe(0);
     expect(b.totalDeduction).toBe(180);
     expect(b.net).toBe(1620);
   });
