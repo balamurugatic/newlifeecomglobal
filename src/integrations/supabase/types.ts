@@ -4227,15 +4227,21 @@ export type Database = {
           left_star_member_id: string | null
           member_id: string
           right_star_member_id: string | null
+          rising_admin: number | null
           rising_amount: number
           rising_credited_at: string | null
+          rising_net: number | null
           rising_qualified_at: string | null
           rising_status: string
+          rising_tds: number | null
           rising_txn_id: string | null
+          shining_admin: number | null
           shining_amount: number
           shining_credited_at: string | null
+          shining_net: number | null
           shining_qualified_at: string | null
           shining_status: string
+          shining_tds: number | null
           shining_txn_id: string | null
           updated_at: string
           user_id: string
@@ -4248,15 +4254,21 @@ export type Database = {
           left_star_member_id?: string | null
           member_id: string
           right_star_member_id?: string | null
+          rising_admin?: number | null
           rising_amount?: number
           rising_credited_at?: string | null
+          rising_net?: number | null
           rising_qualified_at?: string | null
           rising_status?: string
+          rising_tds?: number | null
           rising_txn_id?: string | null
+          shining_admin?: number | null
           shining_amount?: number
           shining_credited_at?: string | null
+          shining_net?: number | null
           shining_qualified_at?: string | null
           shining_status?: string
+          shining_tds?: number | null
           shining_txn_id?: string | null
           updated_at?: string
           user_id: string
@@ -4269,15 +4281,21 @@ export type Database = {
           left_star_member_id?: string | null
           member_id?: string
           right_star_member_id?: string | null
+          rising_admin?: number | null
           rising_amount?: number
           rising_credited_at?: string | null
+          rising_net?: number | null
           rising_qualified_at?: string | null
           rising_status?: string
+          rising_tds?: number | null
           rising_txn_id?: string | null
+          shining_admin?: number | null
           shining_amount?: number
           shining_credited_at?: string | null
+          shining_net?: number | null
           shining_qualified_at?: string | null
           shining_status?: string
+          shining_tds?: number | null
           shining_txn_id?: string | null
           updated_at?: string
           user_id?: string

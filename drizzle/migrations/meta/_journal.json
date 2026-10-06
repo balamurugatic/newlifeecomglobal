@@ -29,6 +29,13 @@
       "when": 1791224610230,
       "tag": "0003_star_bonus_module",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791306006099,
+      "tag": "0004_star_bonus_deductions",
+      "breakpoints": true
     }
   ]
 }
