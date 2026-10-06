@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogIn, UserPlus, User, LogOut, ShoppingCart } from "lucide-react";
+import { Menu, X, LogIn, UserPlus, User, LogOut, ShoppingCart, Search } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import logo from "@/assets/logo.png";
@@ -28,7 +28,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border/50 shadow-sm">
+    <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border shadow-[var(--shadow-soft)]">
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="NEWLIFE GLOBAL" className="h-12 w-auto" />
@@ -41,7 +41,7 @@ const Navbar = () => {
               <Link
                 key={l.label}
                 to={l.href}
-                className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                className="px-3 py-2 text-[13px] font-medium tracking-wider text-foreground/80 hover:text-primary transition-colors duration-200"
               >
                 {l.label}
               </Link>
@@ -49,7 +49,7 @@ const Navbar = () => {
               <a
                 key={l.label}
                 href={l.href}
-                className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                className="px-3 py-2 text-[13px] font-medium tracking-wider text-foreground/80 hover:text-primary transition-colors duration-200"
               >
                 {l.label}
               </a>
@@ -59,6 +59,9 @@ const Navbar = () => {
 
         {/* Desktop actions */}
         <div className="hidden lg:flex items-center gap-2">
+          <Link to="/shop" aria-label="Search products" className="p-2 text-foreground/70 hover:text-primary transition-colors">
+            <Search className="w-4 h-4" />
+          </Link>
           <Link to="/cart">
             <Button size="sm" variant="outline" className="rounded-full relative border-primary/30 text-primary hover:bg-primary/5">
               <ShoppingCart className="w-4 h-4" />
@@ -69,7 +72,7 @@ const Navbar = () => {
           </Link>
           <Link to="/shop">
             <Button size="sm" className="btn-gold rounded-full text-sm font-medium">
-              <ShoppingCart className="w-4 h-4 mr-1" /> Shop Now
+              SHOP NOW
             </Button>
           </Link>
           {user ? (
