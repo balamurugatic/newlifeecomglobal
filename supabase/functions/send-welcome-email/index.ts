@@ -22,6 +22,7 @@ Deno.serve(async (req) => {
 
     const caller = await getCaller(req);
     const privileged = caller.internal || caller.isAdmin;
+    if (!privileged && !caller.userId) return json({ error: "Not authenticated" }, 401);
     if (user_id && !privileged && caller.userId !== user_id) {
       return json({ error: "Forbidden" }, 403);
     }

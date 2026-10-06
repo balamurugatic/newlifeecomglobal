@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,9 +47,11 @@ const NewLifeChatBot = () => {
     setLoading(true);
 
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token || ANON;
       const resp = await fetch(`${SUPABASE_URL}/functions/v1/ai-chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: ANON, Authorization: `Bearer ${ANON}` },
+        headers: { "Content-Type": "application/json", apikey: ANON, Authorization: `Bearer ${token}` },
         body: JSON.stringify({ messages: next }),
       });
 
