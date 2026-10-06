@@ -108,7 +108,7 @@ export const FeaturedProducts = () => {
             const pr = price(p);
             return (
               <div key={p.id} className="scroll-reveal luxe-card overflow-hidden flex flex-col group" style={{ transitionDelay: `${i * 60}ms` }}>
-                <Link to={`/product/${p.id}`} className="aspect-square bg-background overflow-hidden block">
+                <Link to={`/shop/p/${p.id}`} className="aspect-square bg-background overflow-hidden block">
                   <img src={p.image_url || "/placeholder.svg"} alt={p.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </Link>
                 <div className="p-5 flex flex-col flex-1">

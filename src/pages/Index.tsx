@@ -9,10 +9,7 @@ import Products from "@/components/Products";
 import GroceriesCatalog from "@/components/GroceriesCatalog";
 import FashionCatalog from "@/components/FashionCatalog";
 import HealthcareCatalog from "@/components/HealthcareCatalog";
-import WhyNewlife from "@/components/WhyNewlife";
-import BusinessCategories from "@/components/BusinessCategories";
 
-import Opportunity from "@/components/Opportunity";
 import DistributorJoinForm from "@/components/DistributorJoinForm";
 import HomeLeadForm from "@/components/HomeLeadForm";
 import Testimonials from "@/components/Testimonials";
@@ -24,6 +21,7 @@ import TrainingGallery from "@/components/TrainingGallery";
 import TestimonialVideos from "@/components/TestimonialVideos";
 import DailyPopup from "@/components/popups/DailyPopup";
 import NewLifeChatBot from "@/components/NewLifeChatBot";
+import { TrustStrip, ShopByCategory, FeaturedProducts, WhyChoose, OpportunityLuxe, WebinarsCTA, AssetBuilderBanner, FinalCTA } from "@/components/home/LuxeSections";
 
 interface SectionConfig {
   section: string;
@@ -57,7 +55,7 @@ const Index = () => {
   const videoContent = getContent("testimonial_videos");
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen theme-luxe bg-background text-foreground">
       <SEO
         title="NEWLIFE Global E-Commerce | Commerce, Healthcare & Wealth Creation"
         description="Your Growth Is Our Mission. Premium healthcare, personal care, groceries, garments and DTCP-approved land investment with a proven business opportunity for Indian families."
@@ -66,16 +64,16 @@ const Index = () => {
       <TopBar />
       <Navbar />
       <Hero />
-      <WhyNewlife />
+      <TrustStrip />
+      <ShopByCategory />
+      <FeaturedProducts />
+      <WhyChoose />
       {isVisible("about") && <About />}
-      <BusinessCategories />
       {isVisible("healthcare_catalog") && <HealthcareCatalog />}
       {isVisible("groceries_catalog") && <GroceriesCatalog />}
       {isVisible("fashion_catalog") && <FashionCatalog />}
       
-      <section id="opportunity">
-        {isVisible("opportunity") && <Opportunity />}
-      </section>
+      {isVisible("opportunity") && <OpportunityLuxe />}
       {isVisible("join_form") && <DistributorJoinForm />}
       {isVisible("training_gallery") && (
         <TrainingGallery title={galleryContent.title} subtitle={galleryContent.subtitle} />
@@ -84,10 +82,13 @@ const Index = () => {
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
       {isVisible("testimonials") && <Testimonials />}
+      <WebinarsCTA />
+      <AssetBuilderBanner />
       
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}
       <HomeLeadForm />
+      <FinalCTA />
       <Footer />
       <DailyPopup />
       <NewLifeChatBot />

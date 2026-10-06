@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
 
 const Footer = () => (
-  <footer className="bg-[hsl(145,55%,12%)] text-white">
+  <footer className="bg-[hsl(210,24%,12%)] text-white border-t-2 border-accent">
     {/* Contact Strip */}
-    <div className="bg-primary/90 py-6 px-6">
+    <div className="border-b border-white/10 py-6 px-6">
       <div className="max-w-7xl mx-auto grid sm:grid-cols-3 gap-6 text-center sm:text-left">
         <div className="flex items-center gap-3 justify-center sm:justify-start">
           <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
