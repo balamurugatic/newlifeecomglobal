@@ -109,7 +109,7 @@ const UserReports = () => {
     sections: [
       {
         title: "Pair Matching Statement (Week / PV / Deductions)",
-        head: ["Date", "Week", "PV", "Pairs", "Gross", "Admin 5%", "TDS 2%", "Repurchase 3%", "Net"],
+        head: ["Date", "Week", "PV", "Pairs", "Gross", "Admin 8%", "TDS 2%", "Repurchase", "Net"],
         rows: pairLogs.map(l => [
           new Date(l.created_at).toLocaleDateString(),
           l.week_tag || "-",
@@ -239,7 +239,7 @@ const UserReports = () => {
               <h2 className="font-display font-bold text-lg">{mode === "monthly" ? "Monthly" : "Weekly"} Income Statement</h2>
               <div className="text-sm space-y-1">
                 <p>Pair Matching Gross: <strong>{fmtINR(totals.pairGross)}</strong></p>
-                <p className="text-xs text-muted-foreground pl-3">− Admin 5%: {fmtINR(totals.pairAdmin)} · − TDS 2%: {fmtINR(totals.pairTds)} · − Repurchase 3%: {fmtINR(totals.pairRep)}</p>
+                <p className="text-xs text-muted-foreground pl-3">− Admin 8%: {fmtINR(totals.pairAdmin)} · − TDS 2%: {fmtINR(totals.pairTds)} · − Repurchase: {fmtINR(totals.pairRep)}</p>
                 <p>Pair Matching Net: <strong>{fmtINR(totals.pairNet)}</strong></p>
                 <p>Team Development Income: <strong>{fmtINR(totals.teamIncome)}</strong></p>
                 <p>Total (Net): <strong className="text-primary">{fmtINR(totals.total)}</strong></p>
