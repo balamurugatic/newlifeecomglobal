@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/exportUtils";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -102,7 +103,7 @@ const AdminLeads = () => {
       l.full_name, l.mobile, l.city || "", l.source || "", l.interest || "",
       l.status, (l.notes || "").replace(/,/g, ";"), new Date(l.created_at).toLocaleDateString("en-IN"),
     ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.map((c) => `"${c}"`).join(","))].join("\n");
+    const csv = [headers.join(","), ...rows.map((r) => r.map((c) => csvCell(c)).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

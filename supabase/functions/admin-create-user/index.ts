@@ -23,7 +23,7 @@ function genPassword(): string {
   const Letters = "ABCDEFGHJKMNPQRSTUVWXYZ";
   const digits = "23456789";
   const pick = (s: string, n: number) =>
-    Array.from({ length: n }, () => s[Math.floor(Math.random() * s.length)]).join("");
+    Array.from({ length: n }, () => s[crypto.getRandomValues(new Uint32Array(1))[0] % s.length]).join("");
   return `${pick(Letters, 2)}${pick(letters, 3)}${pick(digits, 4)}!`;
 }
 

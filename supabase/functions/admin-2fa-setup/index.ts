@@ -56,7 +56,12 @@ Deno.serve(async (req) => {
     // backup codes
     const backupCodes: string[] = [];
     for (let i = 0; i < 8; i++) {
-      backupCodes.push(Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase());
+      {
+        const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const r = crypto.getRandomValues(new Uint32Array(10));
+        const c = Array.from(r, (n) => A[n % A.length]).join("");
+        backupCodes.push(c.slice(0, 5) + "-" + c.slice(5));
+      }
     }
 
     // upsert (not yet enabled)

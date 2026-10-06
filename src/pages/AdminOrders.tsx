@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/exportUtils";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,10 +17,8 @@ const PAYMENT_STATUSES = ["pending", "paid", "failed"] as const;
 
 type Order = any;
 
-const csvEscape = (v: any) => {
-  const s = v == null ? "" : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
+const csvEscape = (v: any) => csvCell(v);
+const esc = (v: any) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -141,12 +140,12 @@ const AdminOrders = () => {
     const name = o.user_id ? profiles[o.user_id] : o.guest_name;
     const lineItems = (items[o.id] || []).map((it) => `
       <tr>
-        <td>${it.product_name}</td>
+        <td>${esc(it.product_name)}</td>
         <td style="text-align:center">${it.quantity}</td>
         <td style="text-align:right">₹${Number(it.unit_price).toLocaleString("en-IN")}</td>
         <td style="text-align:right">₹${Number(it.line_total).toLocaleString("en-IN")}</td>
       </tr>`).join("");
-    const html = `<!doctype html><html><head><title>${o.order_number}</title>
+    const html = `<!doctype html><html><head><title>${esc(o.order_number)}</title>
       <style>body{font-family:Inter,system-ui,sans-serif;padding:24px;color:#0f172a}
       h1{margin:0;color:#0B5D3B}table{width:100%;border-collapse:collapse;margin-top:16px}
       th,td{border-bottom:1px solid #e5e7eb;padding:8px;font-size:13px;text-align:left}
@@ -157,11 +156,11 @@ const AdminOrders = () => {
         <div><h1>NEWLIFE GLOBAL E-COMMERCE PVT LTD</h1>
           <small>No. 2/104, Othakadai Main Rd, North Ariyavoor, Trichy 620009</small></div>
         <div style="text-align:right"><h2 style="margin:0">INVOICE</h2>
-          <strong>${o.order_number}</strong><br/><small>${new Date(o.created_at).toLocaleString()}</small></div>
+          <strong>${esc(o.order_number)}</strong><br/><small>${new Date(o.created_at).toLocaleString()}</small></div>
       </div>
       <div style="margin-top:16px;display:flex;gap:24px;font-size:13px">
-        <div><strong>Bill To</strong><br/>${name || "Guest"}<br/>${o.guest_mobile || ""}<br/>${o.guest_email || ""}</div>
-        <div><strong>Shipping</strong><br/>${o.shipping_address || ""}<br/>${o.shipping_address_line2 || ""}<br/>${o.shipping_city}, ${o.shipping_state} - ${o.shipping_pincode}<br/>${o.shipping_country || "India"}</div>
+        <div><strong>Bill To</strong><br/>${esc(name || "Guest")}<br/>${esc(o.guest_mobile || "")}<br/>${esc(o.guest_email || "")}</div>
+        <div><strong>Shipping</strong><br/>${esc(o.shipping_address || "")}<br/>${esc(o.shipping_address_line2 || "")}<br/>${esc(o.shipping_city)}, ${esc(o.shipping_state)} - ${esc(o.shipping_pincode)}<br/>${esc(o.shipping_country || "India")}</div>
       </div>
       <table><thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead>
       <tbody>${lineItems}</tbody></table>
@@ -170,7 +169,7 @@ const AdminOrders = () => {
         <div>Shipping: ${Number(o.shipping_charge) === 0 ? "FREE" : "₹" + Number(o.shipping_charge).toLocaleString("en-IN")}</div>
         ${Number(o.repurchase_used) > 0 ? `<div>Repurchase Wallet: −₹${Number(o.repurchase_used).toLocaleString("en-IN")}</div>` : ""}
         <div class="grand">Total: ₹${Number(o.total).toLocaleString("en-IN")}</div>
-        <div style="margin-top:8px"><small>Payment: ${o.payment_method || "online"} — ${o.payment_status}</small></div>
+        <div style="margin-top:8px"><small>Payment: ${esc(o.payment_method || "online")} — ${esc(o.payment_status)}</small></div>
       </div>
       <script>window.print()</script></body></html>`;
     const w = window.open("", "_blank");

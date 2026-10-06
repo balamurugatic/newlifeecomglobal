@@ -106,10 +106,12 @@ const AdminMLMTree = () => {
       return;
     }
     setCreating(true);
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    const tempPassword = Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => A[n % A.length]).join("") + "@9";
     try {
       const { data: authData, error: authErr } = await supabase.auth.signUp({
         email: newEmail,
-        password: "Test@1234",
+        password: tempPassword,
         options: {
           data: {
             full_name: newName,
@@ -135,7 +137,7 @@ const AdminMLMTree = () => {
 
       toast({
         title: "🎉 Member Added",
-        description: `${newName} (${newMember?.member_code || ""}) placed ${placementPosition.toUpperCase()} under ${sponsorPreview.code}. Default password: Test@1234`,
+        description: `${newName} (${newMember?.member_code || ""}) placed ${placementPosition.toUpperCase()} under ${sponsorPreview.code}. Temporary password: ${tempPassword} — share it securely; they should change it after first login.`,
       });
 
       setShowCreateDialog(false);
