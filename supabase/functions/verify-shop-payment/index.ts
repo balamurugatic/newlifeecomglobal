@@ -35,11 +35,26 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // Bind the signed gateway order to the database order being updated
+    const { data: existing } = await admin
+      .from("orders")
+      .select("id, razorpay_order_id, payment_status")
+      .eq("id", order_id)
+      .maybeSingle();
+    if (!existing || !existing.razorpay_order_id || existing.razorpay_order_id !== razorpay_order_id) {
+      return json({ error: "Order does not match payment" }, 400);
+    }
+    if (existing.payment_status === "paid") {
+      return json({ error: "Order already paid" }, 409);
+    }
+
     if (expected !== razorpay_signature) {
       await admin
         .from("orders")
         .update({ payment_status: "failed", razorpay_payment_id, razorpay_signature })
-        .eq("id", order_id);
+        .eq("id", order_id)
+        .eq("razorpay_order_id", razorpay_order_id)
+        .neq("payment_status", "paid");
       return json({ error: "Signature verification failed" }, 400);
     }
 
@@ -52,6 +67,8 @@ Deno.serve(async (req) => {
         razorpay_signature,
       })
       .eq("id", order_id)
+      .eq("razorpay_order_id", razorpay_order_id)
+      .neq("payment_status", "paid")
       .select()
       .single();
     if (error) {

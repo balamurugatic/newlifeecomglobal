@@ -95,11 +95,47 @@ Deno.serve(async (req) => {
       }
     }
 
-    const subtotal = body.items.reduce(
+    // Server-side pricing: never trust client-supplied prices
+    const priceAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    if (body.items.length > 100) return json({ error: "Too many items" }, 400);
+    for (const i of body.items) {
+      const q = Number(i.quantity);
+      if (!isUuid(i.id) || !Number.isInteger(q) || q < 1 || q > 1000) {
+        return json({ error: "Invalid cart item" }, 400);
+      }
+    }
+    const ids = [...new Set(body.items.map((i) => i.id as string))];
+    const { data: prods, error: prodErr } = await priceAdmin
+      .from("products")
+      .select("id, name, image_url, price, discount_price, customer_price, distributor_price, active")
+      .in("id", ids);
+    if (prodErr) return json({ error: "Could not load products" }, 500);
+    let isDistributor = false;
+    if (userId) {
+      const { data: m } = await priceAdmin.from("mlm_members").select("status")
+        .eq("user_id", userId).eq("status", "active").maybeSingle();
+      isDistributor = !!m;
+    }
+    const byId = new Map((prods ?? []).map((p: any) => [p.id, p]));
+    for (const i of body.items) {
+      const p: any = byId.get(i.id as string);
+      if (!p || p.active === false) return json({ error: "A product in your cart is unavailable" }, 400);
+      const customer = Number(p.customer_price) > 0 ? Number(p.customer_price) : Number(p.discount_price || p.price);
+      const unit = isDistributor && Number(p.distributor_price) > 0 ? Number(p.distributor_price) : customer;
+      if (!isFinite(unit) || unit <= 0) return json({ error: "Invalid product price" }, 400);
+      i.price = unit;
+      i.name = p.name;
+      i.quantity = Number(i.quantity);
+    }
+
+    const subtotal = Math.round(body.items.reduce(
       (sum, i) => sum + Number(i.price) * Number(i.quantity),
       0,
-    );
-    const shipping_charge = Number(body.shipping_charge ?? 0);
+    ) * 100) / 100;
+    const shipping_charge = Math.min(Math.max(Number(body.shipping_charge ?? 0) || 0, 0), 500);
     const total = subtotal + shipping_charge;
     if (!isFinite(total) || total <= 0) return json({ error: "Invalid order total" }, 400);
 

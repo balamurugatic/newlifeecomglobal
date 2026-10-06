@@ -1,6 +1,6 @@
 // Service Center admin operations:
 //   action=create  (admin)  -> creates auth user with synthesized email + center row
-//   action=resolve (anon)   -> returns login_email for a given center_code (for login page)
+//   action=login   (anon)   -> signs in with center_code + password, returns session tokens
 //   action=set_password (admin) -> resets center password
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -24,18 +24,22 @@ Deno.serve(async (req) => {
     const action = String(body.action ?? "");
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-    // -------- PUBLIC: resolve center_code -> login_email --------
-    if (action === "resolve") {
+    // -------- PUBLIC: login with center_code + password --------
+    // The login email is never returned to the caller.
+    if (action === "login") {
       const code = String(body.center_code ?? "").trim().toUpperCase();
-      if (!code) return json({ error: "center_code required" }, 400);
+      const password = String(body.password ?? "");
+      if (!code || !password) return json({ error: "Center code and password required" }, 400);
       const { data } = await admin
         .from("service_centers")
         .select("login_email, status")
         .eq("center_code", code)
         .maybeSingle();
-      if (!data || !data.login_email) return json({ error: "Invalid center code" }, 404);
-      if (data.status !== "active") return json({ error: "Center is inactive" }, 403);
-      return json({ login_email: data.login_email });
+      if (!data?.login_email || data.status !== "active") return json({ error: "Invalid center code or password" }, 401);
+      const anon = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+      const { data: auth, error } = await anon.auth.signInWithPassword({ email: data.login_email, password });
+      if (error || !auth.session) return json({ error: "Invalid center code or password" }, 401);
+      return json({ access_token: auth.session.access_token, refresh_token: auth.session.refresh_token });
     }
 
     // -------- ADMIN-ONLY actions --------

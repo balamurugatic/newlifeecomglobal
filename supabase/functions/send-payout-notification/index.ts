@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 // Send notification email via Resend gateway
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -12,6 +13,12 @@ const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  {
+    const caller = await getCaller(req);
+    if (!caller.internal && !caller.isAdmin) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  }
 
   try {
     const { payout_request_id, event } = await req.json();

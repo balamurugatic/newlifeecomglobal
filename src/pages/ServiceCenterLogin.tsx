@@ -20,21 +20,21 @@ const ServiceCenterLogin = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Resolve center code -> login email
+      // 1. Sign in server-side with center code + password
       const { data: resolved, error: resErr } = await supabase.functions.invoke("service-center-admin", {
-        body: { action: "resolve", center_code: centerCode.trim().toUpperCase() },
+        body: { action: "login", center_code: centerCode.trim().toUpperCase(), password },
       });
-      if (resErr || !resolved?.login_email) {
-        toast({ title: "Login failed", description: resolved?.error || resErr?.message || "Invalid center code", variant: "destructive" });
+      if (resErr || !resolved?.access_token) {
+        toast({ title: "Login failed", description: "Invalid center code or password", variant: "destructive" });
         setLoading(false);
         return;
       }
-      // 2. Sign in
-      const { data: authData, error } = await supabase.auth.signInWithPassword({
-        email: resolved.login_email, password,
+      // 2. Store session
+      const { data: authData, error } = await supabase.auth.setSession({
+        access_token: resolved.access_token, refresh_token: resolved.refresh_token,
       });
-      if (error) {
-        toast({ title: "Login failed", description: "Wrong password", variant: "destructive" });
+      if (error || !authData.user) {
+        toast({ title: "Login failed", description: "Could not start session", variant: "destructive" });
         setLoading(false);
         return;
       }

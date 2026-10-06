@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 // Execute single payout via Razorpay X (or stub)
 // Called either by process-weekly-payouts (auto) or by admin approval action
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -26,6 +27,12 @@ async function rzpFetch(path: string, body: any) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  {
+    const caller = await getCaller(req);
+    if (!caller.internal && !caller.isAdmin) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  }
 
   try {
     const { payout_request_id } = await req.json();

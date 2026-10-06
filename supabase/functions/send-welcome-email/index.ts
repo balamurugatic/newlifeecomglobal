@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 // Branded welcome email via Resend (connector).
 // Sends user their login credentials and member details.
 // Accepts either { email } directly, or { user_id } to resolve email server-side.
@@ -19,6 +20,18 @@ Deno.serve(async (req) => {
   try {
     let { email, full_name, member_code, password, sponsor_id, user_id } = await req.json();
 
+    const caller = await getCaller(req);
+    const privileged = caller.internal || caller.isAdmin;
+    if (user_id && !privileged && caller.userId !== user_id) {
+      return json({ error: "Forbidden" }, 403);
+    }
+    if (!privileged && caller.userId) {
+      // Signed-in non-admins can only send to their own account email
+      const a = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data: me } = await a.auth.admin.getUserById(caller.userId);
+      email = me?.user?.email;
+      user_id = caller.userId;
+    }
     // Resolve missing fields from DB if user_id provided
     if (user_id && (!email || !full_name || !member_code)) {
       const admin = createClient(
