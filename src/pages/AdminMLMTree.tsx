@@ -106,10 +106,12 @@ const AdminMLMTree = () => {
       return;
     }
     setCreating(true);
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    const tempPassword = Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => A[n % A.length]).join("") + "@9";
     try {
       const { data: authData, error: authErr } = await supabase.auth.signUp({
         email: newEmail,
-        password: "Test@1234",
+        password: tempPassword,
         options: {
           data: {
             full_name: newName,

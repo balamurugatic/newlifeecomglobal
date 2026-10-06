@@ -1,3 +1,10 @@
+/** Escape a CSV cell and neutralize spreadsheet formula triggers (=, +, -, @, tab, CR). */
+export const csvCell = (val: any): string => {
+  let s = val == null ? "" : String(val);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) || s.startsWith("'") ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -16,10 +23,7 @@ export const exportToCSV = (rows: any[], filename: string) => {
     return;
   }
   const headers = Object.keys(rows[0]);
-  const escape = (val: any) => {
-    const s = val == null ? "" : String(val);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
+  const escape = (val: any) => csvCell(val);
   const csv = [
     headers.join(","),
     ...rows.map((r) => headers.map((h) => escape(r[h])).join(",")),
