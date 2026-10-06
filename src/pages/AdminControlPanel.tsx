@@ -40,6 +40,9 @@ const DEFAULTS: KV = {
   subsequent_pair_ratio: "1:1",
   rising_star_amount: "200",
   shining_star_amount: "400",
+  star_bonus_start_date: "2026-10-05",
+  star_admin_percent: "8",
+  star_tds_percent: "2",
   weekly_closing_time: "23:59",
   bin_flush_type: "carry_weaker",
   bin_capping_type: "daily",
@@ -275,6 +278,9 @@ const AdminControlPanel = () => {
                   <Field k="subsequent_pair_ratio" label="Subsequent Pair Matching Ratio (e.g. 1:1)" />
                   <Field k="rising_star_amount" label="Rising Star Bonus (₹)" type="number" />
                   <Field k="shining_star_amount" label="Shining Star Bonus (₹)" type="number" />
+                  <Field k="star_bonus_start_date" label="Star Bonus Eligible From (join date)" type="date" />
+                  <Field k="star_admin_percent" label="Star Bonus Admin Charge (%)" type="number" />
+                  <Field k="star_tds_percent" label="Star Bonus TDS (%)" type="number" />
                   <Field k="weekly_closing_time" label="Saturday Weekly Closing Time (IST, HH:MM)" />
                   <SelectField k="bin_flush_type" label="Flush Out Type" options={[
                     { value: "carry_weaker", label: "Carry Weaker Leg" },
