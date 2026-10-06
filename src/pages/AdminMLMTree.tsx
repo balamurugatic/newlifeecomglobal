@@ -137,7 +137,7 @@ const AdminMLMTree = () => {
 
       toast({
         title: "🎉 Member Added",
-        description: `${newName} (${newMember?.member_code || ""}) placed ${placementPosition.toUpperCase()} under ${sponsorPreview.code}. Default password: Test@1234`,
+        description: `${newName} (${newMember?.member_code || ""}) placed ${placementPosition.toUpperCase()} under ${sponsorPreview.code}. Temporary password: ${tempPassword} — share it securely; they should change it after first login.`,
       });
 
       setShowCreateDialog(false);
