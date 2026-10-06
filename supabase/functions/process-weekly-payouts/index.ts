@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 // Smart Hybrid Payout Cycle Runner
 // Triggered by pg_cron every Sunday 10:00 IST OR manually by admin
 // Creates payout_requests for all eligible users, marks them auto/manual_review,
@@ -25,6 +26,12 @@ function isoWeekTag(d = new Date()): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  {
+    const caller = await getCaller(req);
+    if (!caller.internal && !caller.isAdmin) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  }
 
   try {
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);

@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
 
@@ -11,6 +12,10 @@ Deno.serve(async (req) => {
 
   try {
     const { user_id, document_type, package_id, package_name, amount } = await req.json();
+    const caller = await getCaller(req);
+    if (!caller.internal && !caller.isAdmin && (!caller.userId || caller.userId !== user_id)) {
+      return json({ error: "Forbidden" }, 403);
+    }
     if (!user_id || !document_type) {
       return json({ error: "user_id and document_type required" }, 400);
     }

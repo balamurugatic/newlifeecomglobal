@@ -1,3 +1,4 @@
+import { getCaller } from "../_shared/caller.ts";
 // Compute a member's income totals for a period and email the statement.
 // Called on-demand by admin and by the scheduled cron auto-sender.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -29,6 +30,12 @@ const isPair = (t: string) => /match|pair/i.test(t || '')
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
+  {
+    const caller = await getCaller(req);
+    if (!caller.internal && !caller.isAdmin) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
