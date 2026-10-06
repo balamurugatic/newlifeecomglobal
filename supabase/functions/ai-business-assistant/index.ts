@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
 
     const { data: userData } = await supabase.auth.getUser();
     const user = userData?.user;
+    if (!user) return json({ error: "Please sign in to use the AI assistant" }, 401);
 
     const { messages } = await req.json();
     if (!Array.isArray(messages)) return json({ error: "messages required" }, 400);
@@ -72,13 +73,17 @@ Your role:
 6. Keep replies focused: 3–6 short lines or a small bullet list, end with ONE clear next action.
 7. Be warm, respectful, action-oriented — a partner, not a salesperson.`;
 
+    const safeMessages = (messages as any[])
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-20)
+      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         stream: true,
-        messages: [{ role: "system", content: systemPrompt }, ...messages],
+        messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
       }),
     });
 

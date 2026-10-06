@@ -12,9 +12,9 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const secretEnv = Deno.env.get("LEAD_WEBHOOK_SECRET");
-    if (secretEnv) {
+    {
       const provided = req.headers.get("x-webhook-secret") || body.secret;
-      if (provided !== secretEnv) {
+      if (!secretEnv || !provided || provided !== secretEnv) {
         return new Response(JSON.stringify({ error: "Forbidden" }), {
           status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
