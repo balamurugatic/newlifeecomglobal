@@ -108,8 +108,8 @@ const UserDashboard = () => {
               <AlertCircle className="w-8 h-8 mb-5" />
               <h2 className="font-display text-2xl font-bold">{showKycAlert || showBankAlert ? "Action Required" : "Account Verified"}</h2>
               <div className="mt-4 space-y-2 text-sm">
-                <div className="flex justify-between gap-3"><span>KYC</span><span className="capitalize">{kycStatus.replaceAll("_", " ")}</span></div>
-                <div className="flex justify-between gap-3"><span>Bank Details</span><span className="capitalize">{bankStatus.replaceAll("_", " ")}</span></div>
+                <div className="flex justify-between gap-3"><span>KYC</span><span className="capitalize">{kycStatus.replace(/_/g, " ")}</span></div>
+                <div className="flex justify-between gap-3"><span>Bank Details</span><span className="capitalize">{bankStatus.replace(/_/g, " ")}</span></div>
               </div>
             </div>
             <div className="flex flex-wrap gap-4 text-sm font-semibold">
