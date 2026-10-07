@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
+import CompanyLetterhead from "@/components/user/CompanyLetterhead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,14 +84,15 @@ const UserBills = () => {
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
             <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2">
-              <Receipt className="w-7 h-7 text-primary" /> My Bills / Purchase History
+              <Receipt className="w-7 h-7 text-primary shrink-0" /> GST Bills
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">All GST invoices for your package purchases. Valid for GST filing.</p>
           </div>
           <Button onClick={regen} disabled={busy === "regen"} variant="outline">
             <RefreshCw className="w-4 h-4 mr-1" /> {busy === "regen" ? "Generating…" : "Regenerate Latest"}
           </Button>
         </div>
+
+        <CompanyLetterhead />
 
         <div className="relative max-w-sm">
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
@@ -112,7 +114,7 @@ const UserBills = () => {
                 <Card key={b.id} className="bg-card">
                   <CardContent className="p-5 flex flex-wrap items-center gap-4 justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                         <Receipt className="w-6 h-6 text-primary" />
                       </div>
                       <div className="min-w-0">

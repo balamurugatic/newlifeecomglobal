@@ -1,6 +1,7 @@
 import { getCaller } from "../_shared/caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
+import { companyLogoBase64 } from "../_shared/company-logo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,20 +51,33 @@ Deno.serve(async (req) => {
     const page = pdfDoc.addPage([595, 842]);
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-    const green = rgb(0.1, 0.36, 0.21);
-    const gold = rgb(0.83, 0.69, 0.22);
-    const dark = rgb(0.13, 0.13, 0.13);
+    const charcoal = rgb(36 / 255, 38 / 255, 43 / 255);
+    const gold = rgb(212 / 255, 172 / 255, 99 / 255);
+    const rose = rgb(229 / 255, 185 / 255, 199 / 255);
+    const green = charcoal; // Preserve existing drawing calls; presentation only.
+    const dark = charcoal;
     const gray = rgb(0.45, 0.45, 0.45);
 
     const drawText = (t: string, x: number, y: number, size = 11, f = font, c = dark) =>
       page.drawText(t, { x, y, size, font: f, color: c });
 
-    // Header band
-    page.drawRectangle({ x: 0, y: 780, width: 595, height: 62, color: green });
-    drawText(company.company_name, 30, 810, 16, bold, rgb(1, 1, 1));
-    drawText(`GSTIN: ${company.gstin || "33ALCN1841Q1Z1"}`, 30, 792, 9, font, rgb(0.9, 0.9, 0.9));
-    drawText(`WhatsApp: +${company.whatsapp_number}`, 400, 792, 9, font, rgb(0.9, 0.9, 0.9));
-    page.drawRectangle({ x: 0, y: 776, width: 595, height: 4, color: gold });
+    // Branded letterhead shared by letters and invoices. No financial changes.
+    const logoBytes = Uint8Array.from(atob(companyLogoBase64), c => c.charCodeAt(0));
+    const logo = await pdfDoc.embedPng(logoBytes);
+    page.drawRectangle({ x: 0, y: 766, width: 595, height: 76, color: charcoal });
+    page.drawRectangle({ x: 30, y: 780, width: 58, height: 48, color: rgb(1, 1, 1) });
+    const logoSize = logo.scaleToFit(52, 42);
+    page.drawImage(logo, { x: 33 + (52 - logoSize.width) / 2, y: 783 + (42 - logoSize.height) / 2, ...logoSize });
+    const companyName = company.company_name || "NEWLIFE GLOBAL E-COMMERCE PVT LTD";
+    let nameSize = 13;
+    while (bold.widthOfTextAtSize(companyName, nameSize) > 475 && nameSize > 8) nameSize -= 0.5;
+    drawText(companyName, 104, 813, nameSize, bold, gold);
+    drawText(`GSTIN: ${company.gstin || "Not configured"}`, 104, 794, 9, font, rgb(1, 1, 1));
+    drawText(`Phone: +${company.whatsapp_number || ""}`, 350, 794, 9, font, rgb(1, 1, 1));
+    const companyAddress = company.company_address || "";
+    const addressLines = wrapText(companyAddress, 90);
+    addressLines.slice(0, 2).forEach((line, i) => drawText(line, 104, 780 - i * 9, 7.5, font, rose));
+    page.drawRectangle({ x: 0, y: 762, width: 595, height: 4, color: gold });
 
     let docNumber = "";
     let metadata: Record<string, any> = {};
@@ -88,7 +102,7 @@ Deno.serve(async (req) => {
 
       // Member details box
       y -= 20;
-      page.drawRectangle({ x: 30, y: y - 90, width: 535, height: 90, borderColor: green, borderWidth: 1, color: rgb(0.96, 0.99, 0.96) });
+      page.drawRectangle({ x: 30, y: y - 90, width: 535, height: 90, borderColor: gold, borderWidth: 1, color: rgb(0.98, 0.96, 0.97) });
       drawText("Your Account Details", 45, y - 20, 12, bold, green);
       drawText(`Name:`, 45, y - 42, 10, bold);
       drawText(profile.full_name, 130, y - 42, 10);
@@ -175,7 +189,7 @@ Deno.serve(async (req) => {
 
       page.drawRectangle({ x: 305, y: 604, width: 260, height: 96, borderColor: gray, borderWidth: 0.5 });
       drawText("FROM", 315, 685, 9, bold, gray);
-      drawText(company.company_name, 315, 668, 10, bold);
+      wrapText(companyName, 40).slice(0, 2).forEach((line, i) => drawText(line, 315, 670 - i * 11, 8, bold));
       drawText(`GSTIN: ${company.gstin}`, 315, 652, 9);
       const addrLines = wrapText(company.company_address || "", 42);
       let fy = 638;
