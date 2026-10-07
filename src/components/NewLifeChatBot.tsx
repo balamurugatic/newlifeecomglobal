@@ -202,7 +202,7 @@ const NewLifeChatBot = () => {
             </Button>
           </form>
           <p className="text-[9px] text-center text-muted-foreground pb-1.5">
-            Powered by Lovable AI · For human support: <a className="underline" href="https://wa.me/919087843077" target="_blank" rel="noreferrer">WhatsApp</a>
+            For human support: <a className="underline" href="https://wa.me/919087843077" target="_blank" rel="noreferrer">WhatsApp</a>
           </p>
         </div>
       )}
