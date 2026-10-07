@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Apply and verify the selected Premium Family homepage and remove the Asset Builder promotion.
+- [x] Apply and verify the selected Premium Family homepage and remove the Asset Builder promotion.
 
 - [ ] Verify and harden admin member placement so failures cannot leave partial accounts.
 - [ ] Confirm the live matching function uses the correct repurchase wallet field.
