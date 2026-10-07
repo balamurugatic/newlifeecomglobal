@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Apply selected obsidian/gold member dashboard without changing business behavior.
+- [ ] Brand welcome letters and GST documents using existing company details and logo.
+- [ ] Verify authenticated dashboard, document presentation and compact screens.
+
 - [x] Apply and verify the selected Premium Family homepage and remove the Asset Builder promotion.
 
 - [ ] Verify and harden admin member placement so failures cannot leave partial accounts.

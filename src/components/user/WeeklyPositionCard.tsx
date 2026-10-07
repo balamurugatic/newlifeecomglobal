@@ -47,16 +47,16 @@ export default function WeeklyPositionCard() {
         )}
 
         <div className="grid sm:grid-cols-3 gap-3">
-          <div className="rounded-lg border border-border p-3">
+          <div className="py-2">
             <p className="text-xs text-muted-foreground">Current Position</p>
             <p className="font-bold">{rank ?? "Not ranked yet"}</p>
             {manual && <Badge variant="secondary" className="mt-1">Manual Override Active</Badge>}
           </div>
-          <div className="rounded-lg border border-border p-3">
+          <div className="py-2">
             <p className="text-xs text-muted-foreground">This Week's Matched Pairs</p>
             <p className="font-bold">{x.weekly_pairs} Pairs</p>
           </div>
-          <div className="rounded-lg border border-border p-3">
+          <div className="py-2">
             <p className="text-xs text-muted-foreground">Next Position</p>
             <p className="font-bold">{next?.name ?? "Top position reached"}</p>
             {next && <p className="text-xs text-muted-foreground">{Math.max(0, next.min - x.weekly_pairs)} more pairs</p>}

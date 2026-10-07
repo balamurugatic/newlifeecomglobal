@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
+import CompanyLetterhead from "@/components/user/CompanyLetterhead";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -86,9 +87,10 @@ const UserDocuments = () => {
     <UserDashboardLayout>
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-6">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground">📄 My Documents</h1>
-          <p className="text-sm text-muted-foreground mt-1">Download your welcome letter and GST invoice anytime.</p>
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground">My Documents</h1>
         </div>
+
+        <CompanyLetterhead />
 
         {loading ? (
           <p className="text-muted-foreground text-sm">Loading...</p>
@@ -125,7 +127,7 @@ const DocCard = ({ title, icon: Icon, doc, busy, onGenerate, onDownload, onShare
   <Card className="bg-card">
     <CardContent className="p-6">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
           <Icon className="w-6 h-6 text-primary" />
         </div>
         <div className="flex-1">

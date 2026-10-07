@@ -50,7 +50,7 @@ const PvSummaryCard = () => {
   return (
     <div className="space-y-4">
       {/* PV Summary strip */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+      <Card className="border-border bg-card">
         <CardContent className="p-5">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="w-5 h-5 text-primary" />
@@ -61,9 +61,9 @@ const PvSummaryCard = () => {
             <Stat label="Self PV" value={num(pv.self_pv)} accent="text-primary" />
             <Stat label="Total Left PV" value={num(pv.total_left_pv)} />
             <Stat label="Total Right PV" value={num(pv.total_right_pv)} />
-            <Stat label="Matched PV" value={num(pv.matched_pv)} accent="text-emerald-600" />
-            <Stat label="CF Left PV" value={num(pv.cf_left_pv)} accent="text-amber-600" />
-            <Stat label="CF Right PV" value={num(pv.cf_right_pv)} accent="text-amber-600" />
+            <Stat label="Matched PV" value={num(pv.matched_pv)} accent="text-primary" />
+            <Stat label="CF Left PV" value={num(pv.cf_left_pv)} accent="text-primary" />
+            <Stat label="CF Right PV" value={num(pv.cf_right_pv)} accent="text-primary" />
             <Stat label="Today's PV" value={num(pv.today_pv)} />
             <Stat label="This Week PV" value={num(pv.week_pv)} />
             <Stat label="This Month PV" value={num(pv.month_pv)} />
@@ -78,14 +78,14 @@ const PvSummaryCard = () => {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center gap-2 mb-3">
-              <ArrowLeftRight className="w-4 h-4 text-blue-600" />
+              <ArrowLeftRight className="w-4 h-4 text-primary" />
               <h3 className="font-display font-bold text-sm">Left Team</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Stat label="Total Left PV" value={num(pv.total_left_pv)} />
               <Stat label="Active Left PV" value={num(pv.active_left_pv)} />
-              <Stat label="Matched Left PV" value={num(pv.matched_left_pv)} accent="text-emerald-600" />
-              <Stat label="Carry Fwd Left" value={num(pv.cf_left_pv)} accent="text-amber-600" />
+              <Stat label="Matched Left PV" value={num(pv.matched_left_pv)} accent="text-primary" />
+              <Stat label="Carry Fwd Left" value={num(pv.cf_left_pv)} accent="text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -94,14 +94,14 @@ const PvSummaryCard = () => {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center gap-2 mb-3">
-              <ArrowLeftRight className="w-4 h-4 text-purple-600 rotate-180" />
+              <ArrowLeftRight className="w-4 h-4 text-accent rotate-180" />
               <h3 className="font-display font-bold text-sm">Right Team</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Stat label="Total Right PV" value={num(pv.total_right_pv)} />
               <Stat label="Active Right PV" value={num(pv.active_right_pv)} />
-              <Stat label="Matched Right PV" value={num(pv.matched_right_pv)} accent="text-emerald-600" />
-              <Stat label="Carry Fwd Right" value={num(pv.cf_right_pv)} accent="text-amber-600" />
+              <Stat label="Matched Right PV" value={num(pv.matched_right_pv)} accent="text-primary" />
+              <Stat label="Carry Fwd Right" value={num(pv.cf_right_pv)} accent="text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -110,25 +110,25 @@ const PvSummaryCard = () => {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center gap-2 mb-3">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              <TrendingUp className="w-4 h-4 text-primary" />
               <h3 className="font-display font-bold text-sm">Matching</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Stat label="Total Matching PV" value={num(pv.total_matching_pv)} accent="text-emerald-600" />
+              <Stat label="Total Matching PV" value={num(pv.total_matching_pv)} accent="text-primary" />
               <Stat label="Total Pairs" value={num(pv.total_matching_pairs)} />
               <Stat label="Bonus Earned" value={"₹" + num(pv.matching_bonus_earned)} accent="text-primary" />
-              <Stat label="Pending Match PV" value={num(pv.pending_matching_pv)} accent="text-amber-600" />
+              <Stat label="Pending Match PV" value={num(pv.pending_matching_pv)} accent="text-primary" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Carry forward summary */}
-      <Card className="border-amber-500/20 bg-amber-500/5">
+      <Card className="border-primary/20 bg-primary/5">
         <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-              <Layers className="w-5 h-5 text-amber-600" />
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Layers className="w-5 h-5 text-primary" />
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Left Carry Forward</p>
