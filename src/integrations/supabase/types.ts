@@ -5093,6 +5093,129 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_rank_levels: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          level: number
+          max_pairs: number | null
+          min_pairs: number
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          level: number
+          max_pairs?: number | null
+          min_pairs: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          level?: number
+          max_pairs?: number | null
+          min_pairs?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      weekly_rank_override_audit: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          id: string
+          new_rank: string | null
+          old_rank: string | null
+          reason: string | null
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          new_rank?: string | null
+          old_rank?: string | null
+          reason?: string | null
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          new_rank?: string | null
+          old_rank?: string | null
+          reason?: string | null
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      weekly_rank_results: {
+        Row: {
+          achieved_at: string | null
+          auto_level: number | null
+          auto_rank: string | null
+          calculated_at: string
+          id: string
+          override_at: string | null
+          override_by: string | null
+          override_level: number | null
+          override_rank: string | null
+          override_reason: string | null
+          previous_rank: string | null
+          upgraded: boolean
+          user_id: string
+          week_end: string
+          week_start: string
+          weekly_pairs: number
+        }
+        Insert: {
+          achieved_at?: string | null
+          auto_level?: number | null
+          auto_rank?: string | null
+          calculated_at?: string
+          id?: string
+          override_at?: string | null
+          override_by?: string | null
+          override_level?: number | null
+          override_rank?: string | null
+          override_reason?: string | null
+          previous_rank?: string | null
+          upgraded?: boolean
+          user_id: string
+          week_end: string
+          week_start: string
+          weekly_pairs?: number
+        }
+        Update: {
+          achieved_at?: string | null
+          auto_level?: number | null
+          auto_rank?: string | null
+          calculated_at?: string
+          id?: string
+          override_at?: string | null
+          override_by?: string | null
+          override_level?: number | null
+          override_rank?: string | null
+          override_reason?: string | null
+          previous_rank?: string | null
+          upgraded?: boolean
+          user_id?: string
+          week_end?: string
+          week_start?: string
+          weekly_pairs?: number
+        }
+        Relationships: []
+      }
       weekly_report_snapshots: {
         Row: {
           data: Json
@@ -5249,6 +5372,10 @@ export type Database = {
       }
     }
     Functions: {
+      _upsert_weekly_rank: {
+        Args: { _uid: string; _ws: string }
+        Returns: undefined
+      }
       accept_direct_seller_terms: { Args: never; Returns: undefined }
       add_bv_to_tree: {
         Args: { p_bv: number; p_member_id: string }
@@ -5327,6 +5454,15 @@ export type Database = {
         Args: { p_notes?: string; p_reset_orders?: boolean }
         Returns: Json
       }
+      admin_set_rank_override: {
+        Args: {
+          _level: number
+          _reason: string
+          _user_id: string
+          _week_start: string
+        }
+        Returns: undefined
+      }
       admin_star_bonus_report: {
         Args: never
         Returns: {
@@ -5403,6 +5539,7 @@ export type Database = {
         }
         Returns: Json
       }
+      compute_weekly_ranks: { Args: { _week_start?: string }; Returns: number }
       credit_direct_referral: {
         Args: {
           p_basis_amount?: number
@@ -5528,6 +5665,7 @@ export type Database = {
         }[]
       }
       get_my_star_bonus: { Args: never; Returns: Json }
+      get_my_weekly_rank: { Args: never; Returns: Json }
       get_order_tracking: {
         Args: { p_order_number: string }
         Returns: {
@@ -5644,6 +5782,7 @@ export type Database = {
         Args: { p_version_id: string }
         Returns: undefined
       }
+      rank_week_start: { Args: { _ts?: string }; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {

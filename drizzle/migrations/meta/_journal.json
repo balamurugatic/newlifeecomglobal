@@ -36,6 +36,13 @@
       "when": 1791306006099,
       "tag": "0004_star_bonus_deductions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791389534262,
+      "tag": "0005_weekly_rank_system",
+      "breakpoints": true
     }
   ]
 }
