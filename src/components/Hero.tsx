@@ -1,6 +1,7 @@
 import { ArrowRight, ShoppingBag, HeartPulse, Briefcase, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroBg from "@/assets/newlife-hero.jpg";
+import heroBg from "@/assets/newlife-family-premium.jpg";
+import { Button } from "@/components/ui/button";
 
 const pillars = [
   { icon: ShoppingBag, title: "E-Commerce", desc: "Quality products for everyday life" },
@@ -10,66 +11,30 @@ const pillars = [
 ];
 
 const Hero = () => (
-  <section className="relative overflow-hidden bg-background">
-    <div className="absolute -top-40 -right-40 w-[36rem] h-[36rem] rounded-full bg-cream blur-3xl pointer-events-none" />
-    <div className="relative max-w-7xl mx-auto px-6 pt-16 pb-16 md:pt-24 md:pb-20 grid lg:grid-cols-12 gap-14 items-center">
-      <div className="lg:col-span-6 animate-hero-fade">
-        <p className="brand-sweep font-display text-sm md:text-base font-bold tracking-[0.22em] uppercase">
-          NEWLIFE GLOBAL PRIVATE LIMITED
-        </p>
-        <p className="luxe-eyebrow mt-3">Where Opportunity Meets Growth</p>
-        <h1 className="font-display text-[2.1rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.1] tracking-tight mt-8 mb-6">
-          <span className="text-royal">Empowering Every Family Through</span>{" "}
-          <br className="hidden lg:block" />
-          <span className="text-emerald">Commerce,</span>{" "}
-          <span className="text-primary">Healthcare &amp;</span>{" "}
-          <br className="hidden lg:block" />
-          <span className="text-royal">Wealth Creation</span>
-        </h1>
-        <p className="text-lg font-light text-muted-foreground leading-relaxed max-w-lg mb-10">
-          A trusted platform for quality products, better opportunities, and meaningful growth for every family.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 animate-hero-fade-delay">
-          <Link
-            to="/shop"
-            className="btn-hero-primary group inline-flex items-center justify-center rounded-xl px-7 h-14 text-sm font-semibold tracking-wide"
-          >
-            Explore Our Products
-            <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-          <a
-            href="#about"
-            className="group inline-flex items-center justify-center rounded-xl px-7 h-14 text-sm font-semibold tracking-wide bg-background border-2 border-royal text-royal transition-all hover:-translate-y-0.5 hover:bg-secondary"
-          >
-            Discover NEWLIFE
-            <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </a>
-        </div>
-      </div>
-
-      <div className="lg:col-span-6 relative animate-hero-fade-delay">
-        <div className="absolute -inset-6 rounded-[2.5rem] border border-accent/30 pointer-events-none" />
-        <div className="relative rounded-[1.75rem] overflow-hidden hero-glow aspect-[4/3] animate-float" style={{ animationDuration: "7s" }}>
-          <img
-            src={heroBg}
-            alt="NEWLIFE Global families, entrepreneurs and healthcare"
-            width={1920}
-            height={1080}
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
+  <section className="family-home relative overflow-hidden bg-background">
+    <div className="family-hero relative">
+      <img src={heroBg} alt="A joyful family sharing a moment together in a sunlit home" width={1920} height={1024} fetchPriority="high" decoding="async" className="family-hero-photo" />
+      <div className="family-hero-wash absolute inset-0 pointer-events-none" />
+      <div className="family-hero-inner relative max-w-7xl mx-auto px-6 md:px-10 flex items-center">
+        <div className="family-hero-copy animate-hero-fade">
+          <p className="luxe-eyebrow">Where Opportunity Meets Growth</p>
+          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.04] mt-6 mb-5">NEWLIFE<br /><span className="brand-sweep">GLOBAL</span></h1>
+          <p className="font-display text-2xl sm:text-3xl font-medium leading-tight mb-5">For the life you love.<br /><span className="text-accent">For the people you love.</span></p>
+          <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-sm mb-8">Quality essentials, everyday wellbeing and meaningful opportunities — for your family, and your future.</p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button asChild size="lg" className="family-shop-button rounded-full px-6 h-12 group"><Link to="/shop">Explore Our Products <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link></Button>
+            <Button asChild variant="outline" size="lg" className="rounded-full px-6 h-12 border-accent/50 bg-background/80"><a href="#opportunity">Discover NEWLIFE</a></Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-7">NEWLIFE GLOBAL PRIVATE LIMITED</p>
         </div>
       </div>
     </div>
-
-    <div className="relative max-w-7xl mx-auto px-6 pb-20 md:pb-28">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div className="relative bg-background border-b border-border">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 py-9 grid grid-cols-2 lg:grid-cols-4 gap-8">
         {pillars.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="luxe-card !rounded-xl p-6">
-            <Icon className="w-7 h-7 text-royal mb-4" strokeWidth={1.5} />
-            <h3 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-foreground mb-2">{title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+          <div key={title} className="flex items-start gap-3">
+            <Icon className="w-6 h-6 shrink-0 text-accent mt-1" strokeWidth={1.5} />
+            <div><h3 className="font-display text-base font-semibold text-foreground mb-1">{title}</h3><p className="text-xs text-muted-foreground leading-relaxed max-w-48">{desc}</p></div>
           </div>
         ))}
       </div>
