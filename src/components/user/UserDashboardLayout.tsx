@@ -9,37 +9,98 @@ import {
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-  { label: "AI Business Assistant", icon: Sparkles, href: "/dashboard/ai-assistant" },
-  { label: "My Profile", icon: User, href: "/dashboard/profile" },
-  { label: "KYC Verification", icon: ShieldCheck, href: "/dashboard/kyc" },
-  { label: "Seller Agreement", icon: FileText, href: "/dashboard/agreement" },
-  { label: "Bank Details", icon: Landmark, href: "/dashboard/bank" },
-  { label: "ID Card", icon: IdCard, href: "/dashboard/id-card" },
-  { label: "Create Member (E-PIN)", icon: UserPlus, href: "/dashboard/create-member" },
-  { label: "Shop Products", icon: ShoppingBag, href: "/dashboard/shop" },
-  { label: "My Orders", icon: ShoppingBag, href: "/dashboard/orders" },
-  { label: "My Network", icon: Network, href: "/dashboard/network" },
-  { label: "Down Lines", icon: Users, href: "/dashboard/downlines" },
-  { label: "Referral & Team", icon: Users, href: "/dashboard/referrals" },
-  { label: "Income", icon: IndianRupee, href: "/dashboard/income" },
-  { label: "PV / BV History", icon: Network, href: "/dashboard/pv-history" },
-  { label: "Wallet", icon: Wallet, href: "/dashboard/wallet" },
-  { label: "Affiliate Wallet", icon: Gift, href: "/dashboard/direct-wallet" },
-  { label: "Product Affiliate Wallet", icon: Gift, href: "/dashboard/affiliate-wallet" },
-  { label: "Affiliate History", icon: IndianRupee, href: "/dashboard/affiliate-history" },
-  { label: "Repurchase Wallet", icon: ShoppingCart, href: "/dashboard/repurchase-wallet" },
-  { label: "Wallet Shop", icon: ShoppingBag, href: "/dashboard/repurchase-shop" },
-  { label: "Affiliate Transactions", icon: IndianRupee, href: "/dashboard/affiliate-transactions" },
-  { label: "Payout History", icon: IndianRupee, href: "/dashboard/payouts" },
-  { label: "Weekly Reports", icon: Crown, href: "/dashboard/reports" },
-  { label: "Weekly Team Report", icon: Users, href: "/dashboard/weekly-team-report" },
-  { label: "Training", icon: GraduationCap, href: "/dashboard/training" },
-  { label: "My Bills", icon: FileText, href: "/dashboard/bills" },
-  { label: "My Documents", icon: FileText, href: "/dashboard/documents" },
+type Group = { label: string; icon: any; href?: string; children?: { label: string; href: string }[] };
+const navGroups: Group[] = [
+  { label: "Home", icon: LayoutDashboard, href: "/dashboard" },
+  { label: "My Business", icon: Crown, children: [
+    { label: "Income", href: "/dashboard/income" },
+    { label: "Weekly Reports", href: "/dashboard/reports" },
+    { label: "Weekly Team Report", href: "/dashboard/weekly-team-report" },
+    { label: "PV History", href: "/dashboard/pv-history" },
+    { label: "Create Member (E-PIN)", href: "/dashboard/create-member" },
+    { label: "Training", href: "/dashboard/training" },
+    { label: "AI Business Assistant", href: "/dashboard/ai-assistant" },
+  ]},
+  { label: "My Team", icon: Network, children: [
+    { label: "My Network", href: "/dashboard/network" },
+    { label: "Down Lines", href: "/dashboard/downlines" },
+    { label: "Referral & Team", href: "/dashboard/referrals" },
+  ]},
+  { label: "Orders", icon: ShoppingBag, children: [
+    { label: "Shop Products", href: "/dashboard/shop" },
+    { label: "My Orders", href: "/dashboard/orders" },
+    { label: "My Bills", href: "/dashboard/bills" },
+  ]},
+  { label: "Wallet", icon: Wallet, children: [
+    { label: "Main Wallet", href: "/dashboard/wallet" },
+    { label: "Payout History", href: "/dashboard/payouts" },
+    { label: "Repurchase Wallet", href: "/dashboard/repurchase-wallet" },
+    { label: "Wallet Shop", href: "/dashboard/repurchase-shop" },
+    { label: "Affiliate Wallet", href: "/dashboard/direct-wallet" },
+    { label: "Product Affiliate Wallet", href: "/dashboard/affiliate-wallet" },
+    { label: "Affiliate History", href: "/dashboard/affiliate-history" },
+    { label: "Affiliate Transactions", href: "/dashboard/affiliate-transactions" },
+  ]},
+  { label: "KYC / Bank", icon: ShieldCheck, children: [
+    { label: "KYC Verification", href: "/dashboard/kyc" },
+    { label: "Bank Details", href: "/dashboard/bank" },
+    { label: "Seller Agreement", href: "/dashboard/agreement" },
+    { label: "My Documents", href: "/dashboard/documents" },
+  ]},
+  { label: "Profile", icon: User, children: [
+    { label: "My Profile", href: "/dashboard/profile" },
+    { label: "ID Card", href: "/dashboard/id-card" },
+  ]},
   { label: "Support", icon: HeadphonesIcon, href: "/dashboard/support" },
 ];
+const allHrefs = navGroups.flatMap((g) => g.href ? [g.href] : g.children!.map((c) => c.href));
+const activeHrefOf = (path: string) => allHrefs
+  .filter((h) => h === path || (h !== "/dashboard" && path.startsWith(h + "/")) || (h !== "/dashboard" && path === h))
+  .sort((x, y) => y.length - x.length)[0];
+
+const GroupedNav = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const location = useLocation();
+  const activeHref = activeHrefOf(location.pathname);
+  const activeGroup = navGroups.find((g) => g.children?.some((c) => c.href === activeHref))?.label;
+  const [open, setOpen] = useState<string | undefined>(activeGroup);
+  useEffect(() => { if (activeGroup) setOpen(activeGroup); }, [activeGroup]);
+  const row = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all w-full";
+  return (
+    <>
+      {navGroups.map((g) => {
+        if (g.href) {
+          const active = activeHref === g.href;
+          return (
+            <Link key={g.label} to={g.href} onClick={onNavigate}
+              className={cn(row, active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
+              <g.icon className="w-4 h-4 flex-shrink-0" /><span>{g.label}</span>
+            </Link>
+          );
+        }
+        const isOpen = open === g.label;
+        return (
+          <div key={g.label}>
+            <button onClick={() => setOpen(isOpen ? undefined : g.label)}
+              className={cn(row, activeGroup === g.label ? "text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
+              <g.icon className="w-4 h-4 flex-shrink-0" /><span className="flex-1 text-left">{g.label}</span>
+              <ChevronRight className={cn("w-3 h-3 transition-transform", isOpen && "rotate-90")} />
+            </button>
+            {isOpen && (
+              <div className="ml-5 border-l border-border pl-2 space-y-0.5 my-0.5">
+                {g.children!.map((c) => (
+                  <Link key={c.href} to={c.href} onClick={onNavigate}
+                    className={cn("block px-3 py-1.5 rounded-md text-[13px]", activeHref === c.href ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
+                    {c.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+};
 
 const UserDashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user, loading, signOut } = useAuth();
@@ -69,26 +130,7 @@ const UserDashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const active = location.pathname === item.href ||
-              (item.href !== "/dashboard" && location.pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                )}
-              >
-                <item.icon className="w-4 h-4 flex-shrink-0" />
-                <span>{item.label}</span>
-                {active && <ChevronRight className="w-3 h-3 ml-auto" />}
-              </Link>
-            );
-          })}
+          <GroupedNav />
         </nav>
 
         <div className="p-3 border-t border-border space-y-1">
@@ -119,24 +161,8 @@ const UserDashboardLayout = ({ children }: { children: React.ReactNode }) => {
           </button>
         </div>
         {mobileOpen && (
-          <div className="bg-card border-t border-border px-4 py-3 space-y-1">
-            {navItems.map((item) => {
-              const active = location.pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
-                    active ? "bg-primary/10 text-primary" : "text-muted-foreground"
-                  )}
-                >
-                  <item.icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          <div className="bg-card border-t border-border px-4 py-3 space-y-1 max-h-[80vh] overflow-y-auto">
+            <GroupedNav onNavigate={() => setMobileOpen(false)} />
             <button
               onClick={() => { signOut(); navigate("/"); }}
               className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-destructive w-full"
