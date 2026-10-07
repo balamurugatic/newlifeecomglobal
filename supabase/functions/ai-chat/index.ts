@@ -27,11 +27,8 @@ Deno.serve(async (req) => {
 
   try {
     const caller = await getCaller(req);
-    if (!caller.internal && !caller.userId) {
-      return new Response(JSON.stringify({ error: "Please sign in to chat with NewLife Partner, or message us on WhatsApp wa.me/919087843077" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // Public lead-capture widget: anonymous visitors are allowed, but with
+    // tighter abuse limits than signed-in members (applied below).
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
       return new Response(JSON.stringify({ error: "AI not configured" }), {
@@ -46,10 +43,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    const isGuest = !caller.internal && !caller.userId;
+    const maxMessages = isGuest ? 10 : 20;
+    const maxChars = isGuest ? 1000 : 4000;
     const safeMessages = (messages as any[])
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(-20)
-      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+      .slice(-maxMessages)
+      .map((m) => ({ role: m.role, content: String(m.content).slice(0, maxChars) }));
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
