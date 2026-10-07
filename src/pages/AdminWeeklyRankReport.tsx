@@ -66,7 +66,7 @@ const AdminWeeklyRankReport = () => {
 
   return (
     <AdminLayout>
-      <PageHeader title="Weekly Position Report" description="Positions are calculated automatically every hour from matched pairs (Mon–Sun weeks) and finalised each Monday." />
+      <PageHeader title="Weekly Position Report" subtitle="Positions are calculated automatically every hour from matched pairs (Mon–Sun weeks) and finalised each Monday." />
       <Card><CardContent className="p-4 space-y-3">
         <div className="flex flex-wrap gap-2 items-center">
           <Input type="date" className="w-44" value={week} onChange={(e) => e.target.value && setWeek(mondayOf(new Date(e.target.value)))} />

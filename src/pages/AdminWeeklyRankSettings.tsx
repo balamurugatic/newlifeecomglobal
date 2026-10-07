@@ -62,7 +62,7 @@ const AdminWeeklyRankSettings = () => {
 
   return (
     <AdminLayout>
-      <PageHeader title="Position / Rank Settings" description="Weekly positions are assigned automatically from each member's matched pairs in the week (Mon–Sun). Leave Maximum empty for no upper limit." />
+      <PageHeader title="Position / Rank Settings" subtitle="Weekly positions are assigned automatically from each member's matched pairs in the week (Mon–Sun). Leave Maximum empty for no upper limit." />
       <Card><CardContent className="p-4 overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-muted-foreground"><th className="p-2">Level</th><th>Position Name</th><th>Minimum Weekly Pairs</th><th>Maximum Weekly Pairs</th><th>Status</th></tr></thead>
