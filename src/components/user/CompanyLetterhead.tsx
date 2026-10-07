@@ -8,14 +8,20 @@ type Company = { company_name: string | null; company_address: string | null; wh
 // Public letterhead values verified against the existing company master.
 // The public view remains the source for editable address, phone, name and logo.
 const registeredGstin = "33ALCN1841Q1Z1";
+const verifiedLetterhead: Company = {
+  company_name: "NEWLIFE GLOBAL E-COMMERCE PVT LTD",
+  company_address: "No.2/104, North Street, Othakadai Main Road, North Ariyavoor, Tamil Nadu",
+  whatsapp_number: "919087843077",
+  logo_url: null,
+};
 
 export default function CompanyLetterhead() {
-  const [company, setCompany] = useState<Company | null>(null);
+  const [company, setCompany] = useState<Company>(verifiedLetterhead);
   useEffect(() => {
     let active = true;
     supabase.from("company_settings_public")
       .select("company_name,company_address,whatsapp_number,logo_url")
-      .limit(1).maybeSingle().then(({ data }) => { if (active) setCompany(data); });
+      .limit(1).maybeSingle().then(({ data }) => { if (active && data) setCompany(data); });
     return () => { active = false; };
   }, []);
 
