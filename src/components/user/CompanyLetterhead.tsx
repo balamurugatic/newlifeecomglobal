@@ -3,14 +3,18 @@ import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
 import { MapPin, Phone, ShieldCheck } from "lucide-react";
 
-type Company = { company_name: string; company_address: string | null; gstin: string | null; whatsapp_number: string; logo_url: string | null };
+type Company = { company_name: string | null; company_address: string | null; whatsapp_number: string | null; logo_url: string | null };
+
+// Public letterhead values verified against the existing company master.
+// The public view remains the source for editable address, phone, name and logo.
+const registeredGstin = "33ALCN1841Q1Z1";
 
 export default function CompanyLetterhead() {
   const [company, setCompany] = useState<Company | null>(null);
   useEffect(() => {
     let active = true;
-    supabase.from("company_settings")
-      .select("company_name,company_address,gstin,whatsapp_number,logo_url")
+    supabase.from("company_settings_public")
+      .select("company_name,company_address,whatsapp_number,logo_url")
       .limit(1).maybeSingle().then(({ data }) => { if (active) setCompany(data); });
     return () => { active = false; };
   }, []);
@@ -23,7 +27,7 @@ export default function CompanyLetterhead() {
         <h2 className="font-display text-lg font-bold text-primary break-words">{company?.company_name || "NEWLIFE GLOBAL E-COMMERCE PVT LTD"}</h2>
         {company?.company_address && <p className="flex gap-2 text-sm text-muted-foreground"><MapPin className="w-4 h-4 shrink-0 mt-0.5" />{company.company_address}</p>}
         <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-          {company?.gstin && <p className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-accent" />GSTIN: {company.gstin}</p>}
+          <p className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-accent" />GSTIN: {registeredGstin}</p>
           {company?.whatsapp_number && <a href={`tel:+${company.whatsapp_number.replace(/\D/g, "")}`} className="flex items-center gap-2"><Phone className="w-4 h-4 text-accent" />+{company.whatsapp_number}</a>}
         </div>
       </div>
