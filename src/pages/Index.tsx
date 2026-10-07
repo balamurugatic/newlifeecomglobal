@@ -21,7 +21,7 @@ import TrainingGallery from "@/components/TrainingGallery";
 import TestimonialVideos from "@/components/TestimonialVideos";
 import DailyPopup from "@/components/popups/DailyPopup";
 import NewLifeChatBot from "@/components/NewLifeChatBot";
-import { TrustStrip, ShopByCategory, FeaturedProducts, WhyChoose, OpportunityLuxe, WebinarsCTA, AssetBuilderBanner, FinalCTA } from "@/components/home/LuxeSections";
+import { TrustStrip, ShopByCategory, FeaturedProducts, WhyChoose, OpportunityLuxe, WebinarsCTA, FinalCTA } from "@/components/home/LuxeSections";
 
 interface SectionConfig {
   section: string;
@@ -58,7 +58,7 @@ const Index = () => {
     <div className="min-h-screen theme-luxe bg-background text-foreground">
       <SEO
         title="NEWLIFE Global E-Commerce | Commerce, Healthcare & Wealth Creation"
-        description="Your Growth Is Our Mission. Premium healthcare, personal care, groceries, garments and DTCP-approved land investment with a proven business opportunity for Indian families."
+        description="Quality products for the life you love. Explore NEWLIFE healthcare, personal care and everyday essentials, with entrepreneurship training for Indian families."
         path="/"
       />
       <TopBar />
@@ -83,7 +83,6 @@ const Index = () => {
       )}
       {isVisible("testimonials") && <Testimonials />}
       <WebinarsCTA />
-      <AssetBuilderBanner />
       
       {isVisible("legal") && <LegalSection />}
       {isVisible("contact") && <Contact />}

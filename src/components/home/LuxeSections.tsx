@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   ShieldCheck, Gem, Lock, Headphones, GraduationCap, ArrowRight, ShoppingCart,
-  Award, Laptop, TrendingUp, BookOpen, Hammer, Sprout, Crown, Building2, Video,
+  Award, Laptop, TrendingUp, BookOpen, Hammer, Sprout, Crown, Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +63,7 @@ export const ShopByCategory = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
           {categories.map((c, i) => (
             <Link key={c.name} to="/shop" className="scroll-reveal luxe-card overflow-hidden group" style={{ transitionDelay: `${i * 60}ms` }}>
-              <div className="aspect-square overflow-hidden bg-secondary">
+               <div className="aspect-[3/4] overflow-hidden bg-secondary">
                 <img src={c.img} alt={c.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </div>
               <div className="p-4 flex items-center justify-between">
@@ -219,29 +219,6 @@ export const WebinarsCTA = () => (
             <p className="text-sm font-medium text-foreground mt-3">{t}</p>
           </div>
         ))}
-      </div>
-    </div>
-  </section>
-);
-
-export const AssetBuilderBanner = () => (
-  <section className="px-6 pb-20 md:pb-28 bg-background">
-    <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[1.75rem] bg-foreground text-background p-10 md:p-16">
-      <div className="absolute inset-y-0 right-0 w-1/2 opacity-[0.07] pointer-events-none"
-        style={{ backgroundImage: "repeating-linear-gradient(90deg, hsl(var(--accent)) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, hsl(var(--accent)) 0 1px, transparent 1px 48px)" }} />
-      <div className="relative grid md:grid-cols-[1fr_auto] gap-8 items-center">
-        <div>
-          <span className="luxe-eyebrow">Real Estate</span>
-          <h2 className="font-display text-3xl md:text-5xl font-semibold mt-4 tracking-tight">
-            NEWLIFE <span className="text-accent">ASSET BUILDER</span>
-          </h2>
-          <p className="text-background/70 mt-4 max-w-xl">DTCP-approved land investment options for families planning long-term assets. Speak with our team for details.</p>
-        </div>
-        <a href="#contact">
-          <Button size="lg" className="btn-gold rounded-full px-8 h-14 text-sm tracking-wider">
-            <Building2 className="mr-2 w-4 h-4" /> ENQUIRE NOW
-          </Button>
-        </a>
       </div>
     </div>
   </section>
