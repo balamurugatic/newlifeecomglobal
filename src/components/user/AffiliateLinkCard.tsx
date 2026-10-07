@@ -43,18 +43,15 @@ const AffiliateLinkCard = () => {
   };
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+    <section className="member-affiliate">
       <CardContent className="p-5 space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
             <Link2 className="w-5 h-5 text-primary" />
           </div>
           <div className="flex-1">
             <p className="font-display font-bold text-foreground">Your Affiliate Link</p>
-            <p className="text-xs text-muted-foreground">
-              Share to earn — admin-defined commission credited to your Affiliate Wallet
-              {memberCode && <> · Code: <span className="font-bold text-primary">{memberCode}</span></>}
-            </p>
+
           </div>
         </div>
         <div className="flex gap-2">
@@ -64,15 +61,15 @@ const AffiliateLinkCard = () => {
           </Button>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button onClick={shareWhatsApp} size="sm" className="btn-gold rounded-full flex-1">
+          <Button onClick={shareWhatsApp} size="sm" className="btn-gold rounded-lg flex-1">
             <MessageCircle className="w-4 h-4 mr-1" /> Share on WhatsApp
           </Button>
-          <Button onClick={nativeShare} size="sm" variant="outline" className="rounded-full">
+          <Button onClick={nativeShare} size="sm" variant="outline" className="rounded-lg">
             <Share2 className="w-4 h-4 mr-1" /> Share
           </Button>
         </div>
       </CardContent>
-    </Card>
+    </section>
   );
 };
 

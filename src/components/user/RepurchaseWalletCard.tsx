@@ -28,21 +28,21 @@ const RepurchaseWalletCard = () => {
   }, [user]);
 
   return (
-    <Card className="bg-gradient-to-br from-amber-500/10 via-yellow-500/5 to-primary/5 border-amber-500/20">
+    <Card className="member-wallet rounded-lg">
       <CardContent className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <ShoppingCart className="w-4 h-4 text-amber-600" />
-              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Repurchase Wallet</p>
+              <ShoppingCart className="w-4 h-4 text-primary" />
+              <p className="text-xs font-semibold text-primary uppercase tracking-wider">Repurchase Wallet</p>
             </div>
-            <p className="text-3xl font-bold text-foreground">₹{balance.toLocaleString()}</p>
+            <p className="font-display text-4xl sm:text-5xl font-bold text-foreground">₹{balance.toLocaleString()}</p>
             <p className="text-[11px] text-muted-foreground mt-1">
-              Total credited so far: ₹{totalCredited.toLocaleString()} • Use only at shop checkout
+              Total credited: ₹{totalCredited.toLocaleString()}
             </p>
           </div>
           <Link to="/dashboard/repurchase-wallet">
-            <Button size="sm" variant="outline" className="rounded-full">
+            <Button size="sm" variant="outline" className="wallet-history rounded-lg">
               View History <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
           </Link>
