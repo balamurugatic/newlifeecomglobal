@@ -13,109 +13,105 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
 type NavItem = { label: string; icon: any; href: string };
+type NavGroup = { label: string; icon: any; href?: string; children?: { label: string; href: string }[] };
 
-const primaryNav: NavItem[] = [
+// Clean 10-section navigation; every existing page is kept, grouped under its section.
+const navGroups: NavGroup[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
-  { label: "Products", icon: Package, href: "/admin/products" },
-  { label: "Package Master", icon: Boxes, href: "/admin/packages" },
-  { label: "E-PINs", icon: KeyRound, href: "/admin/epins" },
-  { label: "E-PIN Transfer", icon: ShieldCheck, href: "/admin/epins/transfer" },
-  { label: "Users", icon: Users, href: "/admin/users" },
+  { label: "Users", icon: Users, children: [
+    { label: "All Users", href: "/admin/users" },
+    { label: "Service Centers", href: "/admin/service-centers" },
+    { label: "CRM Leads", href: "/admin/crm/leads" },
+    { label: "CRM Follow-ups", href: "/admin/crm/followups" },
+  ]},
+  { label: "Products", icon: Package, children: [
+    { label: "Products", href: "/admin/products" },
+  ]},
   { label: "Orders", icon: ShoppingBag, href: "/admin/orders" },
-  { label: "Wallet", icon: Wallet, href: "/admin/repurchase-wallet" },
-  { label: "Withdrawals", icon: Banknote, href: "/admin/withdrawals" },
-  { label: "Reports", icon: BarChart3, href: "/admin/reports" },
-  { label: "Settings", icon: Settings, href: "/admin/settings" },
+  { label: "Packages", icon: Boxes, children: [
+    { label: "Package Master", href: "/admin/packages" },
+    { label: "E-PINs", href: "/admin/epins" },
+    { label: "E-PIN Transfer", href: "/admin/epins/transfer" },
+    { label: "E-PIN Logs", href: "/admin/epins/logs" },
+  ]},
+  { label: "Business / Binary", icon: TrendingUp, children: [
+    { label: "Binary Tree", href: "/admin/mlm/tree" },
+    { label: "Pair Matching", href: "/admin/mlm/pair-matching" },
+    { label: "Weekly Position", href: "/admin/mlm/weekly-rank-report" },
+    { label: "Star Bonus", href: "/admin/mlm/star-bonus" },
+    { label: "PV Dashboard", href: "/admin/pv-dashboard" },
+  ]},
+  { label: "Commissions", icon: Percent, children: [
+    { label: "Commission History", href: "/admin/reports/commission" },
+    { label: "Payouts", href: "/admin/payout-management" },
+    { label: "Withdrawals", href: "/admin/withdrawals" },
+    { label: "Wallets", href: "/admin/repurchase-wallet" },
+    { label: "Service Center Wallets", href: "/admin/service-center-wallets" },
+  ]},
+  { label: "KYC & Payments", icon: ShieldCheck, children: [
+    { label: "KYC", href: "/admin/kyc" },
+    { label: "Bank Approvals", href: "/admin/bank-approvals" },
+    { label: "User Payments", href: "/admin/reports/payments" },
+  ]},
+  { label: "Reports", icon: BarChart3, children: [
+    { label: "All Reports", href: "/admin/reports" },
+    { label: "Weekly Business", href: "/admin/reports/business" },
+    { label: "Withdrawal Report", href: "/admin/reports/withdrawals" },
+    { label: "Finance Reconciliation", href: "/admin/reports/reconciliation" },
+    { label: "Business Reports", href: "/admin/mlm/reports" },
+    { label: "PV Report", href: "/admin/pv-report" },
+  ]},
+  { label: "Settings", icon: Settings, children: [
+    { label: "Company", href: "/admin/settings" },
+    { label: "Commission Settings", href: "/admin/mlm/commission" },
+    { label: "Pair Matching Slabs", href: "/admin/mlm/slabs" },
+    { label: "Position Settings", href: "/admin/mlm/weekly-ranks" },
+    { label: "Lifetime Positions", href: "/admin/mlm/positions" },
+    { label: "PV Settings", href: "/admin/pv-settings" },
+    { label: "Income Plans", href: "/admin/income-plans" },
+    { label: "Affiliate Settings", href: "/admin/affiliate-settings" },
+    { label: "Statement Settings", href: "/admin/statement-settings" },
+    { label: "Control Panel", href: "/admin/control-panel" },
+    { label: "Home Page", href: "/admin/cms/home" },
+    { label: "Pages", href: "/admin/cms/pages" },
+    { label: "Gallery", href: "/admin/cms/gallery" },
+    { label: "Testimonials", href: "/admin/cms/testimonials" },
+    { label: "Media", href: "/admin/cms/media" },
+    { label: "Daily Popups", href: "/admin/popups" },
+    { label: "Training", href: "/admin/training" },
+    { label: "Legal Pages", href: "/admin/legal-pages" },
+    { label: "Compliance", href: "/admin/compliance" },
+    { label: "2FA Security", href: "/admin/security/2fa" },
+    { label: "Audit Logs", href: "/admin/security/audit" },
+    { label: "IP Allowlist", href: "/admin/security/ip-allowlist" },
+    { label: "Business Reset", href: "/admin/business-reset" },
+  ]},
 ];
 
-const financeNav: NavItem[] = [
-  { label: "Weekly Business Report", icon: BarChart3, href: "/admin/reports/business" },
-  { label: "Commission Report", icon: Percent, href: "/admin/reports/commission" },
-  { label: "User Payment Report", icon: Banknote, href: "/admin/reports/payments" },
-  { label: "Withdrawal Report", icon: Wallet, href: "/admin/reports/withdrawals" },
-  { label: "Finance Reconciliation", icon: ShieldCheck, href: "/admin/reports/reconciliation" },
-  { label: "Weekly Payout Cycle", icon: Banknote, href: "/admin/payout-management" },
-];
-
-
-const moreNav: NavItem[] = [
-  ...financeNav,
-  { label: "PV Settings", icon: Sliders, href: "/admin/pv-settings" },
-  { label: "Commission Settings", icon: Percent, href: "/admin/mlm/commission" },
-  { label: "Income Plans", icon: TrendingUp, href: "/admin/income-plans" },
-  { label: "KYC", icon: ShieldCheck, href: "/admin/kyc" },
-  { label: "MLM Tree", icon: Users, href: "/admin/mlm/tree" },
-  { label: "Positions / Ranks", icon: Users, href: "/admin/mlm/positions" },
-  { label: "Pair Matching Slabs", icon: Sliders, href: "/admin/mlm/slabs" },
-  { label: "MLM Reports", icon: BarChart3, href: "/admin/mlm/reports" },
-  { label: "Pair Matching Report", icon: BarChart3, href: "/admin/mlm/pair-matching" },
-  { label: "Star Bonus Report", icon: BarChart3, href: "/admin/mlm/star-bonus" },
-  { label: "Weekly Position Settings", icon: Sliders, href: "/admin/mlm/weekly-ranks" },
-  { label: "Weekly Position Report", icon: BarChart3, href: "/admin/mlm/weekly-rank-report" },
-  { label: "PV Dashboard", icon: BarChart3, href: "/admin/pv-dashboard" },
-  { label: "PV Report", icon: BarChart3, href: "/admin/pv-report" },
-  { label: "Control Panel", icon: Sliders, href: "/admin/control-panel" },
-  
-  { label: "Affiliate Settings", icon: Percent, href: "/admin/affiliate-settings" },
-  { label: "Bank Approvals", icon: Banknote, href: "/admin/bank-approvals" },
-  { label: "Statement Settings", icon: Settings, href: "/admin/statement-settings" },
-  { label: "Service Centers", icon: Users, href: "/admin/service-centers" },
-  { label: "SC Wallets / Withdrawals", icon: Wallet, href: "/admin/service-center-wallets" },
-  { label: "E-PIN Logs", icon: ShieldCheck, href: "/admin/epins/logs" },
-  { label: "Training", icon: BarChart3, href: "/admin/training" },
-  { label: "Home Page (CMS)", icon: Settings, href: "/admin/cms/home" },
-  { label: "Pages (CMS)", icon: Settings, href: "/admin/cms/pages" },
-  { label: "Legal Pages", icon: ShieldCheck, href: "/admin/legal-pages" },
-  { label: "Compliance", icon: ShieldCheck, href: "/admin/compliance" },
-  { label: "Gallery", icon: Settings, href: "/admin/cms/gallery" },
-  { label: "Testimonials", icon: Settings, href: "/admin/cms/testimonials" },
-  { label: "Media", icon: Settings, href: "/admin/cms/media" },
-  { label: "Daily Popups", icon: Settings, href: "/admin/popups" },
-  { label: "CRM Leads", icon: Users, href: "/admin/crm/leads" },
-  { label: "CRM Follow-ups", icon: Users, href: "/admin/crm/followups" },
-  { label: "2FA Security", icon: ShieldCheck, href: "/admin/security/2fa" },
-  { label: "Audit Logs", icon: ShieldCheck, href: "/admin/security/audit" },
-  { label: "IP Allowlist", icon: ShieldCheck, href: "/admin/security/ip-allowlist" },
-  { label: "Business Reset", icon: ShieldCheck, href: "/admin/business-reset" },
-];
+const allLinks: NavItem[] = navGroups.flatMap((g) =>
+  g.href ? [{ label: g.label, icon: g.icon, href: g.href }] : (g.children ?? []).map((c) => ({ ...c, icon: g.icon }))
+);
 
 const isItemActive = (pathname: string, href: string) => {
   if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(href + "/");
 };
 
-const currentTitle = (pathname: string): string => {
-  const all = [...primaryNav, ...moreNav];
-  const match = all
-    .filter((i) => isItemActive(pathname, i.href))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return match?.label ?? "Admin";
-};
+const bestMatch = (pathname: string) =>
+  allLinks.filter((i) => isItemActive(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0];
+
+const currentTitle = (pathname: string): string => bestMatch(pathname)?.label ?? "Admin";
 
 const SidebarNav = ({ onNavigate }: { onNavigate?: () => void }) => {
   const { pathname } = useLocation();
-  const [moreOpen, setMoreOpen] = useState(() => moreNav.some((i) => isItemActive(pathname, i.href)));
+  const activeHref = bestMatch(pathname)?.href;
+  const activeGroup = navGroups.find((g) => g.children?.some((c) => c.href === activeHref))?.label;
+  const [open, setOpen] = useState<string | undefined>(activeGroup);
+  useEffect(() => { if (activeGroup) setOpen(activeGroup); }, [activeGroup]);
 
-  const renderItem = (item: NavItem) => {
-    const active = isItemActive(pathname, item.href);
-    return (
-      <Link
-        key={item.href}
-        to={item.href}
-        onClick={onNavigate}
-        className={cn(
-          "relative flex items-center gap-3 px-4 py-2 text-sm rounded-md transition-colors",
-          active
-            ? "bg-[#F0FDF4] text-[#15803D] font-medium"
-            : "text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827]"
-        )}
-      >
-        {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#16A34A]" />}
-        <item.icon className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={active ? 2.25 : 1.75} />
-        <span className="truncate">{item.label}</span>
-      </Link>
-    );
-  };
+  const base = "relative flex items-center gap-3 px-4 py-2 text-sm rounded-md transition-colors w-full";
+  const on = "bg-[#F0FDF4] text-[#15803D] font-medium";
+  const off = "text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827]";
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -128,18 +124,64 @@ const SidebarNav = ({ onNavigate }: { onNavigate?: () => void }) => {
       </div>
 
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-        {primaryNav.map(renderItem)}
-
-        <button
-          onClick={() => setMoreOpen((v) => !v)}
-          className="w-full mt-2 flex items-center gap-3 px-4 py-2 text-sm rounded-md text-[#4B5563] hover:bg-[#F9FAFB]"
-        >
-          <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
-          <span className="flex-1 text-left">More</span>
-          <ChevronDown className={cn("w-4 h-4 transition-transform", moreOpen && "rotate-180")} />
-        </button>
-        {moreOpen && <div className="mt-1 space-y-0.5">{moreNav.map(renderItem)}</div>}
+        {navGroups.map((g) => {
+          if (g.href) {
+            const active = activeHref === g.href;
+            return (
+              <Link key={g.label} to={g.href} onClick={onNavigate} className={cn(base, active ? on : off)}>
+                {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#16A34A]" />}
+                <g.icon className="w-[18px] h-[18px]" strokeWidth={active ? 2.25 : 1.75} />
+                <span>{g.label}</span>
+              </Link>
+            );
+          }
+          const isOpen = open === g.label;
+          const groupActive = activeGroup === g.label;
+          return (
+            <div key={g.label}>
+              <button onClick={() => setOpen(isOpen ? undefined : g.label)} className={cn(base, groupActive ? "text-[#15803D] font-medium" : off)}>
+                <g.icon className="w-[18px] h-[18px]" strokeWidth={groupActive ? 2.25 : 1.75} />
+                <span className="flex-1 text-left">{g.label}</span>
+                <ChevronDown className={cn("w-4 h-4 transition-transform", isOpen && "rotate-180")} />
+              </button>
+              {isOpen && (
+                <div className="ml-6 my-0.5 border-l border-[#E5E7EB] pl-2 space-y-0.5">
+                  {g.children!.map((c) => (
+                    <Link key={c.href} to={c.href} onClick={onNavigate}
+                      className={cn("block px-3 py-1.5 text-[13px] rounded-md", activeHref === c.href ? on : off)}>
+                      {c.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
+    </div>
+  );
+};
+
+const AdminSearch = () => {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const hits = q.trim() ? allLinks.filter((l) => l.label.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : [];
+  const go = (href: string) => { setQ(""); navigate(href); };
+  return (
+    <div className="relative hidden md:block">
+      <div className="flex items-center gap-2 h-9 px-3 rounded-md border border-[#E5E7EB] bg-white text-[#6B7280] w-[240px]">
+        <Search className="w-4 h-4" />
+        <input value={q} onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) go(hits[0].href); if (e.key === "Escape") setQ(""); }}
+          placeholder="Jump to a page…" className="flex-1 bg-transparent text-sm text-[#111827] placeholder:text-[#9CA3AF] outline-none" />
+      </div>
+      {hits.length > 0 && (
+        <div className="absolute right-0 mt-1 w-[240px] bg-white border border-[#E5E7EB] rounded-md shadow-md py-1 z-30">
+          {hits.map((h) => (
+            <button key={h.href} onClick={() => go(h.href)} className="w-full text-left px-3 py-2 text-sm hover:bg-[#F9FAFB]">{h.label}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -207,13 +249,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           <h1 className="text-[15px] font-semibold text-[#111827] truncate">{title}</h1>
 
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden md:flex items-center gap-2 h-9 px-3 rounded-md border border-[#E5E7EB] bg-white text-[#6B7280] w-[240px]">
-              <Search className="w-4 h-4" />
-              <input
-                placeholder="Search…"
-                className="flex-1 bg-transparent text-sm text-[#111827] placeholder:text-[#9CA3AF] outline-none"
-              />
-            </div>
+            <AdminSearch />
             <button className="p-2 rounded-md hover:bg-[#F9FAFB] text-[#6B7280]" aria-label="Notifications">
               <Bell className="w-5 h-5" />
             </button>
