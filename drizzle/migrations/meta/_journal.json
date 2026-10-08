@@ -43,6 +43,13 @@
       "when": 1791389534262,
       "tag": "0005_weekly_rank_system",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791467424516,
+      "tag": "0006_scope_statement_settings_read",
+      "breakpoints": true
     }
   ]
 }
