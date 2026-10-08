@@ -1,0 +1,8 @@
+DROP POLICY IF EXISTS "Signed-in users can view videos" ON public.training_videos;
+DROP POLICY IF EXISTS "Signed-in users can view announcements" ON public.announcements;
+DROP POLICY IF EXISTS "Signed-in users can view quizzes" ON public.quizzes;
+DROP POLICY IF EXISTS "Signed-in users can view materials" ON public.training_materials;
+CREATE POLICY "Members and admins view videos" ON public.training_videos FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'super_admin') OR EXISTS (SELECT 1 FROM public.mlm_members m WHERE m.user_id = auth.uid()));
+CREATE POLICY "Members and admins view announcements" ON public.announcements FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'super_admin') OR EXISTS (SELECT 1 FROM public.mlm_members m WHERE m.user_id = auth.uid()));
+CREATE POLICY "Members and admins view quizzes" ON public.quizzes FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'super_admin') OR EXISTS (SELECT 1 FROM public.mlm_members m WHERE m.user_id = auth.uid()));
+CREATE POLICY "Members and admins view materials" ON public.training_materials FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'super_admin') OR EXISTS (SELECT 1 FROM public.mlm_members m WHERE m.user_id = auth.uid()));
