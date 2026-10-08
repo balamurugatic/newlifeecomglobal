@@ -339,20 +339,20 @@
   .family-home .animate-hero-fade { animation: none; }
 }
 
-/* Member-only Architectural Obsidian Gold. Palette from the selected direction. */
+/* Member-only Ivory Corporate: white surfaces, dark orange + gold accents. */
 .theme-member {
-  --background: 223 9% 15%; --foreground: 0 0% 100%;
-  --card: 220 9% 19%; --card-foreground: 0 0% 100%;
-  --popover: 220 9% 19%; --popover-foreground: 0 0% 100%;
-  --primary: 39 57% 61%; --primary-foreground: 223 9% 15%;
-  --accent: 341 46% 81%; --accent-foreground: 223 9% 15%;
-  --secondary: 220 9% 22%; --secondary-foreground: 0 0% 100%;
-  --muted: 220 9% 22%; --muted-foreground: 220 6% 72%;
-  --border: 220 7% 28%; --input: 220 7% 32%; --ring: 39 57% 61%;
+  --background: 36 33% 97%; --foreground: 24 20% 14%;
+  --card: 0 0% 100%; --card-foreground: 24 20% 14%;
+  --popover: 0 0% 100%; --popover-foreground: 24 20% 14%;
+  --primary: 22 85% 42%; --primary-foreground: 0 0% 100%;
+  --accent: 40 62% 90%; --accent-foreground: 26 60% 26%;
+  --secondary: 36 30% 93%; --secondary-foreground: 24 20% 14%;
+  --muted: 36 25% 94%; --muted-foreground: 24 10% 42%;
+  --border: 36 25% 86%; --input: 36 22% 82%; --ring: 22 85% 42%;
   --radius: .5rem; --font-display: 'Urbanist', sans-serif;
   --font-body: 'Epilogue', sans-serif;
-  --member-wallet: linear-gradient(105deg, #D4AC63, #B8924E);
-  --member-shadow: 0 16px 38px -28px hsl(0 0% 0% / .5);
+  --member-wallet: linear-gradient(115deg, #B8470F, #C98A2B 60%, #D9B25F);
+  --member-shadow: 0 18px 40px -30px hsl(22 60% 30% / .35);
   color: hsl(var(--foreground)); font-family: var(--font-body); letter-spacing: 0;
 }
 .theme-member * { letter-spacing: 0; }
