@@ -47,14 +47,22 @@ Deno.serve(async (req) => {
     };
 
     // Build PDF
+    let sponsorCode = "";
+    if (member?.sponsor_id) {
+      const { data: sp } = await supabase.from("mlm_members").select("member_code").eq("id", member.sponsor_id).maybeSingle();
+      sponsorCode = sp?.member_code || "";
+    }
     const pdfDoc = await PDFDocument.create();
     const page = pdfDoc.addPage([595, 842]);
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-    const charcoal = rgb(36 / 255, 38 / 255, 43 / 255);
-    const gold = rgb(212 / 255, 172 / 255, 99 / 255);
-    const rose = rgb(229 / 255, 185 / 255, 199 / 255);
-    const green = charcoal; // Preserve existing drawing calls; presentation only.
+    const charcoal = rgb(11 / 255, 31 / 255, 58 / 255); // navy
+    const gold = rgb(255 / 255, 176 / 255, 32 / 255); // vibrant amber
+    const rose = rgb(160 / 255, 214 / 255, 255 / 255); // sky
+    const royal = rgb(20 / 255, 86 / 255, 217 / 255);
+    const cyan = rgb(0, 168 / 255, 1);
+    const magenta = rgb(219 / 255, 39 / 255, 119 / 255);
+    const green = royal; // Preserve existing drawing calls; presentation only.
     const dark = charcoal;
     const gray = rgb(0.45, 0.45, 0.45);
 
@@ -77,7 +85,9 @@ Deno.serve(async (req) => {
     const companyAddress = company.company_address || "";
     const addressLines = wrapText(companyAddress, 90);
     addressLines.slice(0, 2).forEach((line, i) => drawText(line, 104, 780 - i * 9, 7.5, font, rose));
-    page.drawRectangle({ x: 0, y: 762, width: 595, height: 4, color: gold });
+    page.drawRectangle({ x: 0, y: 762, width: 200, height: 4, color: cyan });
+    page.drawRectangle({ x: 200, y: 762, width: 200, height: 4, color: gold });
+    page.drawRectangle({ x: 400, y: 762, width: 195, height: 4, color: magenta });
 
     let docNumber = "";
     let metadata: Record<string, any> = {};
@@ -102,7 +112,8 @@ Deno.serve(async (req) => {
 
       // Member details box
       y -= 20;
-      page.drawRectangle({ x: 30, y: y - 90, width: 535, height: 90, borderColor: gold, borderWidth: 1, color: rgb(0.98, 0.96, 0.97) });
+      page.drawRectangle({ x: 30, y: y - 126, width: 535, height: 126, borderColor: royal, borderWidth: 1.2, color: rgb(0.95, 0.97, 1) });
+      page.drawRectangle({ x: 30, y: y - 126, width: 5, height: 126, color: gold });
       drawText("Your Account Details", 45, y - 20, 12, bold, green);
       drawText(`Name:`, 45, y - 42, 10, bold);
       drawText(profile.full_name, 130, y - 42, 10);
@@ -112,6 +123,16 @@ Deno.serve(async (req) => {
       drawText(profile.mobile || "—", 130, y - 78, 10);
       drawText(`Package:`, 320, y - 60, 10, bold);
       drawText(member?.join_package || "Pending", 400, y - 60, 10);
+      drawText(`Email:`, 320, y - 42, 10, bold);
+      drawText((profile.email || "—").slice(0, 30), 400, y - 42, 10);
+      drawText(`Sponsor ID:`, 320, y - 78, 10, bold);
+      drawText(sponsorCode || "Not Assigned", 400, y - 78, 10);
+      drawText(`Joined:`, 45, y - 96, 10, bold);
+      drawText(member?.created_at ? new Date(member.created_at).toLocaleDateString("en-IN") : "—", 130, y - 96, 10);
+      drawText(`Status:`, 320, y - 96, 10, bold);
+      drawText(String(member?.status || "pending").toUpperCase(), 400, y - 96, 10, bold, member?.status === "active" ? royal : magenta);
+      drawText(`Position:`, 45, y - 114, 10, bold);
+      drawText(String(member?.position || "—").toUpperCase(), 130, y - 114, 10);
 
       // Slogan
       drawText('"Your Growth Is Our Mission"', 30, 200, 16, bold, gold);
@@ -181,7 +202,7 @@ Deno.serve(async (req) => {
       page.drawRectangle({ x: 30, y: 604, width: 260, height: 96, borderColor: gray, borderWidth: 0.5 });
       drawText("BILL TO", 40, 685, 9, bold, gray);
       drawText(profile.full_name, 40, 668, 11, bold);
-      drawText(`Customer ID: ${member?.member_code || "—"}`, 40, 652, 9);
+      drawText(`Member ID: ${member?.member_code || "—"}   Sponsor: ${sponsorCode || "—"}`, 40, 652, 9, bold, royal);
       drawText(`Mobile: ${profile.mobile || "—"}`, 40, 638, 9);
       const custAddrLines = wrapText(profile.address || "Address not provided", 42);
       let cy = 624;
@@ -266,7 +287,8 @@ Deno.serve(async (req) => {
     }
 
     // Footer
-    page.drawRectangle({ x: 0, y: 0, width: 595, height: 30, color: green });
+    page.drawRectangle({ x: 0, y: 0, width: 595, height: 30, color: charcoal });
+    page.drawRectangle({ x: 0, y: 30, width: 595, height: 3, color: gold });
     drawText(`${company.company_name} • GSTIN: ${company.gstin}`, 30, 11, 8, font, rgb(1, 1, 1));
 
     const pdfBytes = await pdfDoc.save();
