@@ -186,7 +186,7 @@ const AdminSearch = () => {
   );
 };
 
-const AdminLayout = ({ children }: { children: React.ReactNode }) => {
+const AdminLayout = ({ children, homeTheme = false }: { children: React.ReactNode; homeTheme?: boolean }) => {
   const { user, isAdmin, loading, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -223,7 +223,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const initial = (email[0] || "A").toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-[#111827] flex">
+    <div className={cn("min-h-screen flex", homeTheme ? "theme-admin-home" : "bg-[#F9FAFB] text-[#111827]")}>
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-[240px] border-r border-[#E5E7EB] z-30">
         <SidebarNav />

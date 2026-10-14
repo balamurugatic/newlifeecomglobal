@@ -3,3 +3,4 @@
 - Scope public homepage styling under `.theme-luxe` and use imported image assets plus shared Button controls so portal themes and shopping behavior remain independent.
 - Scope member-portal presentation under `.theme-member`; reuse existing widgets and company_settings for document branding so public/admin themes and financial calculations remain independent.
 - Read member-facing company letterheads from the existing safe company_settings_public view; show the verified registered GSTIN without exposing private company settings, while PDFs use the company master.
+- Scope executive admin-home styling under `.theme-admin-home`; reuse existing financial report RPC summaries and exact counts, and paginate payout queues so overview totals never depend on capped row lists.
