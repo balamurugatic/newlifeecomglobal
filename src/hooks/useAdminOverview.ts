@@ -40,19 +40,20 @@ export const useAdminOverview = (enabled: boolean) => {
         }
         return result;
       };
-      const [users, kyc, business, weekly, withdrawals, payments, payouts] = await Promise.all([
+      const [users, kyc, business, weekly, withdrawals, payments, payouts, pendingWithdrawals] = await Promise.all([
         supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null),
         supabaseAdmin.from("user_kyc").select("id", { count: "exact", head: true }).eq("status", "pending"),
         rpc("admin_business_report"),
         rpc("admin_business_report", { p_start: week.start.toISOString(), p_end: week.end.toISOString() }),
         rpc("admin_withdrawal_report"), rpc("admin_payments_report"), readPayouts(),
+        supabaseAdmin.from("withdrawal_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       ]);
-      for (const response of [users, kyc, business, weekly, withdrawals, payments]) if (response.error) throw response.error;
+      for (const response of [users, kyc, business, weekly, withdrawals, payments, pendingWithdrawals]) if (response.error) throw response.error;
       if (request !== generation.current) return;
       setData({ users: users.count ?? 0, kyc: kyc.count ?? 0,
         business: (business.data as { summary: Summary }).summary,
         week: (weekly.data as { summary: Summary }).summary,
-        withdrawals: (withdrawals.data as { summary: Summary }).summary,
+        withdrawals: { ...(withdrawals.data as { summary: Summary }).summary, pending_requests: pendingWithdrawals.count ?? 0 },
         payments: (payments.data as { summary: Summary }).summary,
         orders: ((business.data as { rows: Order[] }).rows ?? []).slice(0, 5), payouts });
       setUpdatedAt(new Date());

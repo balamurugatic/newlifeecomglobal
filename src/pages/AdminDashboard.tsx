@@ -19,7 +19,7 @@ const AdminDashboard = () => {
     { label: "Pending payouts", value: value(data?.payouts.count), detail: value(data?.payouts.amount, true) + " awaiting review", icon: Wallet, href: "/admin/payout-management", tone: "rose" },
   ];
   const actions = [
-    { label: "Create member", icon: UserPlus, href: "/admin/create-user" },
+    { label: "Create member", icon: UserPlus, href: "/admin/users/new" },
     { label: "Manage orders", icon: ShoppingBag, href: "/admin/orders" },
     { label: "Review KYC", icon: ShieldCheck, href: "/admin/kyc" },
     { label: "Manage payouts", icon: Wallet, href: "/admin/payout-management" },
