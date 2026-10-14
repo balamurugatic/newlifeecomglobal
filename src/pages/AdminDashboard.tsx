@@ -1,323 +1,91 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
-import WeeklyFinanceSummary from "@/components/admin/WeeklyFinanceSummary";
-import {
-  Users, UserPlus, Wallet, TrendingUp, ShoppingBag, IndianRupee,
-  Clock, Activity, Bell, ArrowUpRight, Sparkles, ShieldCheck,
-  Network, Package, Crown, ChevronRight, Video,
-} from "lucide-react";
-import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  BarChart, Bar, CartesianGrid,
-} from "recharts";
-
-type Stats = {
-  totalUsers: number;
-  activeMembers: number;
-  todayJoinings: number;
-  totalSales: number;
-  walletBalance: number;
-  totalPayout: number;
-  pendingWithdrawals: number;
-  pendingKyc: number;
-};
-
-const inr = (n: number) =>
-  "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useAdminOverview } from "@/hooks/useAdminOverview";
+import { inr } from "@/lib/reportPeriod";
+import { Users, ShoppingBag, Banknote, ShieldCheck, Wallet, ArrowUpRight, RefreshCw, AlertCircle, CheckCircle2, UserPlus, Package, BarChart3, ChevronRight, Clock } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 const AdminDashboard = () => {
-  const { user, isAdmin, loading } = useAuth();
-  const navigate = useNavigate();
-  const [stats, setStats] = useState<Stats>({
-    totalUsers: 0, activeMembers: 0, todayJoinings: 0, totalSales: 0,
-    walletBalance: 0, totalPayout: 0, pendingWithdrawals: 0, pendingKyc: 0,
-  });
-  const [incomeSeries, setIncomeSeries] = useState<{ day: string; income: number }[]>([]);
-  const [salesSeries, setSalesSeries] = useState<{ day: string; sales: number }[]>([]);
-  const [activities, setActivities] = useState<any[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (!loading && (!user || !isAdmin)) navigate("/admin/login");
-  }, [user, isAdmin, loading, navigate]);
-
-  useEffect(() => {
-    if (!user || !isAdmin) return;
-    (async () => {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const todayIso = today.toISOString();
-      const since = new Date(); since.setDate(since.getDate() - 13);
-      const sinceIso = since.toISOString();
-
-      const [
-        usersC, activeC, todayC, salesAgg, walletAgg, payoutDone, payoutPend,
-        kycPend, incomeRows, ordersRows, payoutLogsRows, kycRows,
-      ] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null),
-        supabase.from("mlm_members").select("id", { count: "exact", head: true }).eq("status", "active"),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", todayIso),
-        supabase.from("orders").select("total").eq("payment_status", "paid"),
-        supabase.from("wallets").select("balance"),
-        supabase.from("payout_requests").select("amount").eq("status", "paid"),
-        supabase.from("payout_requests").select("amount", { count: "exact" }).eq("status", "pending"),
-        supabase.from("user_kyc").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("mlm_income").select("amount, created_at").gte("created_at", sinceIso),
-        supabase.from("orders").select("total, created_at").eq("payment_status", "paid").gte("created_at", sinceIso),
-        supabase.from("payout_logs").select("action, created_at, user_id").order("created_at", { ascending: false }).limit(8),
-        supabase.from("user_kyc").select("id, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
-      ]);
-
-      setStats({
-        totalUsers: usersC.count || 0,
-        activeMembers: activeC.count || 0,
-        todayJoinings: todayC.count || 0,
-        totalSales: (salesAgg.data || []).reduce((a, r: any) => a + Number(r.total || 0), 0),
-        walletBalance: (walletAgg.data || []).reduce((a, r: any) => a + Number(r.balance || 0), 0),
-        totalPayout: (payoutDone.data || []).reduce((a, r: any) => a + Number(r.amount || 0), 0),
-        pendingWithdrawals: (payoutPend.data || []).reduce((a, r: any) => a + Number(r.amount || 0), 0),
-        pendingKyc: kycPend.count || 0,
-      });
-
-      // Build 14-day series
-      const buckets: Record<string, { income: number; sales: number }> = {};
-      for (let i = 13; i >= 0; i--) {
-        const d = new Date(); d.setDate(d.getDate() - i); d.setHours(0, 0, 0, 0);
-        buckets[d.toISOString().slice(0, 10)] = { income: 0, sales: 0 };
-      }
-      (incomeRows.data || []).forEach((r: any) => {
-        const k = new Date(r.created_at).toISOString().slice(0, 10);
-        if (buckets[k]) buckets[k].income += Number(r.amount || 0);
-      });
-      (ordersRows.data || []).forEach((r: any) => {
-        const k = new Date(r.created_at).toISOString().slice(0, 10);
-        if (buckets[k]) buckets[k].sales += Number(r.total || 0);
-      });
-      const fmt = (k: string) => new Date(k).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
-      setIncomeSeries(Object.entries(buckets).map(([k, v]) => ({ day: fmt(k), income: v.income })));
-      setSalesSeries(Object.entries(buckets).map(([k, v]) => ({ day: fmt(k), sales: v.sales })));
-
-      setActivities(payoutLogsRows.data || []);
-      setNotifications(kycRows.data || []);
-    })();
-  }, [user, isAdmin]);
-
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><p>Loading...</p></div>;
-  if (!user || !isAdmin) return null;
-
-  const kpis = [
-    { label: "Total Users", value: stats.totalUsers, icon: Users, grad: "from-blue-500 to-indigo-600", trend: "+12%" },
-    { label: "Active Members", value: stats.activeMembers, icon: ShieldCheck, grad: "from-emerald-500 to-teal-600", trend: "Live" },
-    { label: "Today Joinings", value: stats.todayJoinings, icon: UserPlus, grad: "from-purple-500 to-fuchsia-600", trend: "Today" },
-    { label: "Total Sales", value: inr(stats.totalSales), icon: ShoppingBag, grad: "from-orange-500 to-rose-600", trend: "+8%" },
-    { label: "Wallet Balance", value: inr(stats.walletBalance), icon: Wallet, grad: "from-cyan-500 to-blue-600", trend: "All users" },
-    { label: "Total Payout", value: inr(stats.totalPayout), icon: TrendingUp, grad: "from-green-500 to-emerald-600", trend: "Paid" },
-    { label: "Pending Withdrawals", value: inr(stats.pendingWithdrawals), icon: Clock, grad: "from-amber-500 to-orange-600", trend: "Review" },
-    { label: "Pending KYC", value: stats.pendingKyc, icon: ShieldCheck, grad: "from-pink-500 to-rose-600", trend: "Action" },
+  const { user, isAdmin } = useAuth();
+  const { data, loading, error, refresh, updatedAt } = useAdminOverview(!!user && isAdmin);
+  const value = (n: number | undefined, money = false) => loading ? "…" : n === undefined ? "—" : money ? inr(n) : n.toLocaleString("en-IN");
+  const metrics = [
+    { label: "Total users", value: value(data?.users), detail: "Non-deleted accounts", icon: Users, href: "/admin/users", tone: "blue" },
+    { label: "Total orders", value: value(data?.business.total_orders), detail: `${value(data?.business.paid_orders)} paid orders`, icon: ShoppingBag, href: "/admin/orders", tone: "gold" },
+    { label: "Paid sales", value: value(data?.business.paid_sales_amount, true), detail: "All-time · paid orders only", icon: Banknote, href: "/admin/reports/business", tone: "blue" },
+    { label: "Pending KYC", value: value(data?.kyc), detail: "Awaiting verification", icon: ShieldCheck, href: "/admin/kyc", tone: "gold" },
+    { label: "Pending payouts", value: value(data?.payouts.count), detail: value(data?.payouts.amount, true) + " awaiting review", icon: Wallet, href: "/admin/payout-management", tone: "rose" },
   ];
-
-  const quickActions = [
-    { label: "Users", icon: Users, href: "/admin/users", grad: "from-blue-500 to-indigo-600" },
-    { label: "KYC Queue", icon: ShieldCheck, href: "/admin/kyc", grad: "from-pink-500 to-rose-600" },
-    { label: "Payouts", icon: Wallet, href: "/admin/payout-management", grad: "from-emerald-500 to-teal-600" },
-    { label: "Orders", icon: ShoppingBag, href: "/admin/orders", grad: "from-orange-500 to-rose-600" },
-    { label: "MLM Tree", icon: Network, href: "/admin/mlm/tree", grad: "from-purple-500 to-fuchsia-600" },
-    { label: "Packages", icon: Package, href: "/admin/packages", grad: "from-cyan-500 to-blue-600" },
-    
-    { label: "Reports", icon: Activity, href: "/admin/reports", grad: "from-indigo-500 to-purple-600" },
-    { label: "Webinars", icon: Video, href: "/admin/webinars", grad: "from-red-500 to-rose-600" },
+  const actions = [
+    { label: "Create member", icon: UserPlus, href: "/admin/users/new" },
+    { label: "Manage orders", icon: ShoppingBag, href: "/admin/orders" },
+    { label: "Review KYC", icon: ShieldCheck, href: "/admin/kyc" },
+    { label: "Manage payouts", icon: Wallet, href: "/admin/payout-management" },
+    { label: "Package master", icon: Package, href: "/admin/packages" },
+    { label: "Business reports", icon: BarChart3, href: "/admin/reports/business" },
   ];
+  const alerts = data ? [
+    { count: data.kyc, title: "KYC verification", detail: "Member documents awaiting your review", href: "/admin/kyc", icon: ShieldCheck, tone: "gold" },
+    { count: data.payouts.count, title: "Payout approvals", detail: `${inr(data.payouts.amount)} awaiting review`, href: "/admin/payout-management", icon: Wallet, tone: "blue" },
+    { count: data.payouts.failed, title: "Failed payouts", detail: "Check payment failures before retrying", href: "/admin/payout-management", icon: AlertCircle, tone: "rose" },
+    { count: data.business.pending_orders, title: "Pending order payments", detail: "Orders awaiting payment confirmation", href: "/admin/orders", icon: ShoppingBag, tone: "gold" },
+    { count: data.withdrawals.pending_requests, title: "Withdrawal requests", detail: `${inr(data.withdrawals.pending_amount)} awaiting approval`, href: "/admin/withdrawals", icon: Clock, tone: "blue" },
+  ].filter(a => a.count > 0) : [];
 
-  return (
-    <AdminLayout>
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
-        {/* Decorative gradient blobs */}
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-fuchsia-500/15 to-cyan-500/15 blur-3xl" />
-
-        {/* Hero header */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 p-6 md:p-8 text-white shadow-xl">
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, white 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
-          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <Badge className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur mb-3">
-                <Sparkles className="w-3 h-3 mr-1" /> NEWLIFE Admin Console
-              </Badge>
-              <h1 className="font-display text-2xl md:text-4xl font-bold tracking-tight">Welcome back, Admin 👋</h1>
-              <p className="text-white/80 text-sm md:text-base mt-1">Your Growth Is Our Mission — here is today's overview.</p>
-            </div>
-            <div className="flex gap-2">
-              <Link to="/admin/users"><Button variant="secondary" className="bg-white text-indigo-700 hover:bg-white/90 rounded-full shadow"><Users className="w-4 h-4 mr-1" />Manage Users</Button></Link>
-              <Link to="/admin/payout-management"><Button className="bg-black/30 hover:bg-black/40 backdrop-blur text-white border border-white/20 rounded-full"><Wallet className="w-4 h-4 mr-1" />Payouts</Button></Link>
-            </div>
+  return <AdminLayout homeTheme>
+    <div className="admin-home mx-auto max-w-[1440px] space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div>
+          <p className="text-xs font-semibold uppercase text-accent mb-2">NEWLIFE · Executive overview</p>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Business overview</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs text-muted-foreground flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{loading ? "Updating…" : updatedAt ? `Updated ${updatedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : "Awaiting data"}</span>
+          <Button variant="outline" size="sm" onClick={refresh} disabled={loading}><RefreshCw className={loading ? "animate-spin motion-reduce:animate-none" : ""} />Refresh</Button>
+          <Button asChild size="sm"><Link to="/admin/reports/business"><BarChart3 />View reports</Link></Button>
+        </div>
+      </header>
+      {error && <div role="alert" className="flex flex-wrap items-center gap-3 border border-destructive/30 bg-destructive/5 rounded-lg p-4 text-sm text-destructive"><AlertCircle className="h-5 w-5 shrink-0" /><span className="flex-1">Business data could not be refreshed. {data ? "The last successful totals are shown." : "Totals are unavailable."}</span><Button variant="outline" size="sm" onClick={refresh}>Try again</Button></div>}
+      <section aria-label="Business totals" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        {metrics.map(m => <Link key={m.label} to={m.href} className="admin-metric rounded-lg border border-border bg-card p-5 min-w-0 transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="flex justify-between items-center mb-5"><span className={`admin-tone-${m.tone} inline-flex h-9 w-9 items-center justify-center rounded-md`}><m.icon className="h-[18px] w-[18px]" /></span><ArrowUpRight className="h-4 w-4 text-muted-foreground" /></div>
+          <p className="text-sm text-muted-foreground">{m.label}</p><p className="mt-2 text-2xl font-semibold tabular-nums break-words text-foreground">{m.value}</p><p className="mt-2 text-xs text-muted-foreground">{m.detail}</p>
+        </Link>)}
+      </section>
+      <section aria-label="Weekly business" className="admin-week grid md:grid-cols-[1.2fr_2fr] gap-6 py-6 px-6 rounded-lg">
+        <div className="flex items-center gap-4"><img src={logo} alt="NEWLIFE" className="h-12 w-12 object-contain admin-brand-mark rounded-md" /><div><p className="text-xs uppercase admin-week-muted">Monday – Sunday</p><h2 className="font-display text-xl font-medium mt-1">This week's business</h2></div></div>
+        <div className="grid grid-cols-3 gap-3 md:gap-6">
+          {[{ label: "Paid sales", value: value(data?.week.paid_sales_amount, true) }, { label: "Orders", value: value(data?.week.total_orders) }, { label: "New users", value: value(data?.week.new_users) }].map(s => <div key={s.label} className="min-w-0"><p className="text-xs admin-week-muted">{s.label}</p><p className="mt-2 text-lg md:text-2xl font-semibold tabular-nums break-words">{s.value}</p></div>)}
+        </div>
+      </section>
+      <div className="grid xl:grid-cols-[1.65fr_1fr] gap-8">
+        <section className="min-w-0" aria-label="Recent orders">
+          <div className="flex items-center justify-between gap-3 mb-4"><div><p className="text-xs uppercase text-accent font-semibold mb-1">Commerce</p><h2 className="font-display text-xl font-semibold">Recent orders</h2></div><Button asChild variant="ghost" size="sm"><Link to="/admin/orders">All orders<ArrowUpRight /></Link></Button></div>
+          <div className="overflow-x-auto border-y border-border">
+            <table className="w-full text-sm whitespace-nowrap"><thead><tr className="text-left text-xs text-muted-foreground bg-muted/50"><th className="py-3 pr-4 pl-3 font-medium">Order / Customer</th><th className="p-3 font-medium">Date</th><th className="p-3 font-medium">Payment</th><th className="p-3 text-right font-medium">Amount</th></tr></thead><tbody>
+              {data?.orders.map((o, i) => <tr key={`${o.order_id}-${i}`} className="border-t border-border"><td className="p-3"><Link to="/admin/orders" className="font-medium text-foreground hover:text-primary">{o.order_id}</Link><p className="text-xs text-muted-foreground mt-1 max-w-52 truncate">{o.user_name}</p></td><td className="p-3 text-muted-foreground text-xs">{new Date(o.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</td><td className="p-3"><span className={`inline-flex rounded-md px-2 py-1 text-xs capitalize ${o.payment_status === "paid" ? "admin-tone-blue" : "admin-tone-gold"}`}>{o.payment_status}</span></td><td className="p-3 text-right font-medium tabular-nums">{inr(o.amount)}</td></tr>)}
+              {!data?.orders.length && <tr><td colSpan={4} className="py-14 text-center text-muted-foreground"><ShoppingBag className="h-7 w-7 mx-auto mb-3 text-accent" />{loading ? "Loading orders…" : data ? "No orders yet" : "Order data unavailable"}</td></tr>}
+            </tbody></table>
           </div>
-        </div>
-
-        {/* KPI grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {kpis.map((k) => (
-            <div key={k.label} className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/60 backdrop-blur-xl p-4 hover:shadow-lg hover:-translate-y-0.5 transition-all">
-              <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gradient-to-br ${k.grad} opacity-20 blur-2xl group-hover:opacity-30 transition`} />
-              <div className="relative flex items-start justify-between">
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${k.grad} flex items-center justify-center shadow-md`}>
-                  <k.icon className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-[10px] font-semibold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full">{k.trend}</span>
-              </div>
-              <p className="relative text-xs text-muted-foreground mt-3">{k.label}</p>
-              <p className="relative text-xl md:text-2xl font-bold text-foreground tracking-tight">{k.value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Weekly finance snapshot (DB-computed) */}
-        <WeeklyFinanceSummary />
-
-
-
-        {/* Charts */}
-        <div className="grid lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-2 border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Last 14 days</p>
-                  <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                    <IndianRupee className="w-4 h-4 text-primary" /> Income Trend
-                  </h3>
-                </div>
-                <Badge variant="secondary" className="bg-blue-500/10 text-blue-600 border-0">
-                  <ArrowUpRight className="w-3 h-3 mr-1" /> {inr(incomeSeries.reduce((a, r) => a + r.income, 0))}
-                </Badge>
-              </div>
-              <ResponsiveContainer width="100%" height={240}>
-                <AreaChart data={incomeSeries}>
-                  <defs>
-                    <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0.5} />
-                      <stop offset="100%" stopColor="hsl(271, 81%, 65%)" stopOpacity={0.05} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
-                  <Area type="monotone" dataKey="income" stroke="hsl(217, 91%, 60%)" strokeWidth={2.5} fill="url(#incomeFill)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
-            <CardContent className="p-5">
-              <div className="mb-4">
-                <p className="text-xs text-muted-foreground">Last 14 days</p>
-                <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-primary" /> Sales
-                </h3>
-              </div>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={salesSeries}>
-                  <defs>
-                    <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(271, 81%, 65%)" />
-                      <stop offset="100%" stopColor="hsl(217, 91%, 60%)" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis dataKey="day" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
-                  <Bar dataKey="sales" fill="url(#salesFill)" radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Quick actions */}
-        <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-bold text-lg">Quick Actions</h3>
-              <Link to="/admin/settings" className="text-xs text-muted-foreground hover:text-foreground">All settings →</Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-              {quickActions.map((q) => (
-                <Link key={q.label} to={q.href} className="group">
-                  <div className="flex flex-col items-center gap-2 p-3 rounded-xl border border-border/40 hover:border-transparent hover:shadow-md transition-all bg-background/40">
-                    <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${q.grad} flex items-center justify-center shadow group-hover:scale-110 transition`}>
-                      <q.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <span className="text-xs font-medium text-foreground">{q.label}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Activity + Notifications */}
-        <div className="grid lg:grid-cols-2 gap-4">
-          <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-primary" /> Recent Activity
-                </h3>
-                <Link to="/admin/payout-management"><ChevronRight className="w-4 h-4 text-muted-foreground" /></Link>
-              </div>
-              <div className="space-y-2">
-                {activities.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">No recent activity</p>}
-                {activities.map((a, i) => (
-                  <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/40">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                      <Wallet className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground capitalize">Payout: {a.action?.replaceAll("_", " ")}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("en-IN")}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-2xl">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-primary" /> Notifications
-                </h3>
-                <Link to="/admin/kyc"><ChevronRight className="w-4 h-4 text-muted-foreground" /></Link>
-              </div>
-              <div className="space-y-2">
-                {notifications.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">All clear ✨</p>}
-                {notifications.map((n, i) => (
-                  <Link key={i} to="/admin/kyc" className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/40">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${n.status === "pending" ? "bg-amber-500/15 text-amber-600" : "bg-emerald-500/15 text-emerald-600"}`}>
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground">KYC {n.status}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString("en-IN")}</p>
-                    </div>
-                    <Badge variant="secondary" className="capitalize">{n.status}</Badge>
-                  </Link>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+          <div className="grid grid-cols-2 gap-6 py-5 border-b border-border"><div><p className="text-xs text-muted-foreground">Active members</p><p className="text-xl font-semibold mt-1">{value(data?.business.active_members)}</p></div><div><p className="text-xs text-muted-foreground">Paid withdrawals · all time</p><p className="text-xl font-semibold mt-1">{value(data?.payments.total_paid, true)}</p></div></div>
+        </section>
+        <section aria-label="Priority alerts" id="priority-alerts">
+          <div className="flex justify-between items-center mb-4"><div><p className="text-xs uppercase text-accent font-semibold mb-1">Attention required</p><h2 className="font-display text-xl font-semibold">Priority alerts</h2></div><span className="text-xs text-muted-foreground">{data ? `${alerts.length} queues` : "—"}</span></div>
+          <div className="border-y border-border divide-y divide-border">
+            {alerts.map(a => <Link key={a.title} to={a.href} className="flex items-center gap-3 py-4 hover:bg-muted/40 transition-colors"><span className={`admin-tone-${a.tone} h-10 w-10 shrink-0 rounded-md flex items-center justify-center`}><a.icon className="h-[18px] w-[18px]" /></span><div className="flex-1 min-w-0"><p className="text-sm font-semibold">{a.title}<span className="ml-2 text-accent">{a.count}</span></p><p className="text-xs text-muted-foreground mt-1">{a.detail}</p></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></Link>)}
+            {!alerts.length && <div className="py-12 text-center"><CheckCircle2 className="h-7 w-7 mx-auto mb-3 text-primary" /><p className="text-sm font-medium">{loading ? "Checking queues…" : data ? "All caught up" : "Alerts unavailable"}</p><p className="text-xs text-muted-foreground mt-2">{data ? "No pending items require review." : ""}</p></div>}
+          </div>
+        </section>
       </div>
-    </AdminLayout>
-  );
+      <section aria-label="Quick actions" className="pt-2">
+        <div className="flex justify-between items-center mb-4"><h2 className="font-display text-xl font-semibold">Quick actions</h2><span className="text-xs text-muted-foreground">Daily operations</span></div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">{actions.map(a => <Button asChild key={a.label} variant="outline" className="h-auto py-4 px-3 justify-start bg-card text-foreground whitespace-normal"><Link to={a.href}><a.icon className="text-accent" /><span className="text-xs">{a.label}</span></Link></Button>)}</div>
+      </section>
+      <footer className="pt-4 border-t border-border text-xs text-muted-foreground flex flex-wrap justify-between gap-2"><span>NEWLIFE GLOBAL E-COMMERCE PVT LTD</span><span>All amounts in INR · live business records</span></footer>
+    </div>
+  </AdminLayout>;
 };
-
 export default AdminDashboard;
