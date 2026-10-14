@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Build and verify luxury admin home with real users, orders, paid sales, KYC/payout queues, alerts and quick actions.
+
 - [ ] Apply selected obsidian/gold member dashboard without changing business behavior.
 - [ ] Brand welcome letters and GST documents using existing company details and logo.
 - [ ] Verify authenticated dashboard, document presentation and compact screens.
