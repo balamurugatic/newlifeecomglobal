@@ -12,7 +12,6 @@ import HealthcareCatalog from "@/components/HealthcareCatalog";
 
 import DistributorJoinForm from "@/components/DistributorJoinForm";
 import HomeLeadForm from "@/components/HomeLeadForm";
-import Testimonials from "@/components/Testimonials";
 import Certificates from "@/components/Certificates";
 import LegalSection from "@/components/LegalSection";
 import Contact from "@/components/Contact";
@@ -81,7 +80,6 @@ const Index = () => {
       {isVisible("testimonial_videos") && (
         <TestimonialVideos title={videoContent.title} subtitle={videoContent.subtitle} />
       )}
-      {isVisible("testimonials") && <Testimonials />}
       <WebinarsCTA />
       
       {isVisible("legal") && <LegalSection />}
