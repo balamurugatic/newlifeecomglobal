@@ -86,6 +86,28 @@ const Footer = () => (
       </div>
     </div>
 
+    {/* Grievance & Nodal Officer (Consumer Protection (Direct Selling) Rules, 2021) */}
+    <div className="border-t border-white/10 py-6 px-6">
+      <div className="max-w-7xl mx-auto grid sm:grid-cols-2 gap-4 text-xs text-white/70">
+        <div>
+          <p className="font-semibold text-accent mb-1">Grievance Officer &amp; Nodal Officer</p>
+          <p>JFM. B. BALAMURUGAN, Managing Director</p>
+          <p>No.2/104, North Street, Othakadai Main Road, North Ariyavoor, Trichy - 620009</p>
+          <p>
+            Phone / WhatsApp: <a href="tel:+919087843077" className="hover:text-accent">+91 90878 43077</a> · Email:{" "}
+            <a href="mailto:contactus@newlifeecom.com" className="hover:text-accent">contactus@newlifeecom.com</a>
+          </p>
+        </div>
+        <div>
+          <p>Complaints are acknowledged within 48 hours and resolved within one month.</p>
+          <p>
+            File or track a complaint: <Link to="/grievance" className="underline hover:text-accent">Grievance Redressal</Link>
+          </p>
+          <p className="mt-1 text-white/50">Earnings depend on genuine product sales; no income is guaranteed.</p>
+        </div>
+      </div>
+    </div>
+
     {/* Bottom Bar */}
     <div className="border-t border-white/10 py-4 px-6">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">

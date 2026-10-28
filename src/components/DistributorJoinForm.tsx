@@ -72,8 +72,8 @@ const DistributorJoinForm = () => {
             </p>
             <div className="space-y-4">
               {[
-                "Zero investment risk — start with minimal capital",
-                "Earn ₹25,000 – ₹1,00,000+ monthly",
+                "Clear, published terms and refund policy",
+                "Income depends only on genuine product sales — no guaranteed earnings",
                 "Free training & mentorship program",
                 "Government recognized company (DPIIT, FSSAI)",
               ].map((item) => (

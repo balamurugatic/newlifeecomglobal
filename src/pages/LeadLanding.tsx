@@ -13,42 +13,9 @@ const benefits = [
   { icon: Clock, text: "Part-Time / Full-Time Option" },
   { icon: BookOpen, text: "Step-by-Step Training Support" },
   { icon: Shield, text: "Proven Business System" },
-  { icon: Infinity, text: "Unlimited Income Potential" },
+  { icon: Infinity, text: "Genuine Wellness Products" },
 ];
 
-const testimonials = [
-  {
-    name: "Priya Sharma",
-    city: "Chennai",
-    result: "Earning ₹25,000/month part-time",
-    initials: "PS",
-    color: "hsl(145 55% 28%)",
-    stars: 5,
-  },
-  {
-    name: "Ramesh Kumar",
-    city: "Coimbatore",
-    result: "Left 9-to-5, now full-time ₹60,000/month",
-    initials: "RK",
-    color: "hsl(42 85% 50%)",
-    stars: 5,
-  },
-  {
-    name: "Anitha Devi",
-    city: "Madurai",
-    result: "Started with zero experience, now team leader",
-    initials: "AD",
-    color: "hsl(200 70% 40%)",
-    stars: 5,
-  },
-];
-
-const incomeProof = [
-  { amount: "₹12,500", period: "Week 1", label: "Starter Earnings" },
-  { amount: "₹38,000", period: "Month 1", label: "First Month" },
-  { amount: "₹85,000", period: "Month 3", label: "Growing Team" },
-  { amount: "₹1,50,000+", period: "Month 6", label: "Leadership Bonus" },
-];
 
 const LeadLanding = () => {
   const { toast } = useToast();
@@ -176,66 +143,6 @@ const LeadLanding = () => {
         </div>
       </section>
 
-      {/* INCOME PROOF */}
-      <section className="py-16 px-4 bg-gradient-to-br from-primary/5 to-accent/5">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl font-bold text-foreground">Real Income Proof</h2>
-            <p className="text-muted-foreground mt-2">Sample earnings from our distributors</p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            {incomeProof.map((proof, i) => (
-              <div key={i} className="bg-card border border-border rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-shadow">
-                <div className="font-display text-2xl md:text-3xl font-bold text-primary">{proof.amount}</div>
-                <div className="text-xs text-accent font-semibold mt-1 uppercase tracking-wide">{proof.period}</div>
-                <div className="text-sm text-muted-foreground mt-1">{proof.label}</div>
-                <div className="mt-3">
-                  <TrendingUp className="w-5 h-5 text-primary mx-auto" />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
-            <p className="text-xs text-muted-foreground">
-              ⚠️ <strong>Disclaimer:</strong> These are sample/illustrative earnings from active distributors. Individual results may vary based on effort, time invested, and market conditions. Income is not guaranteed.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="py-16 px-4 bg-card">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl font-bold text-foreground">What Our Members Say</h2>
-            <p className="text-muted-foreground mt-2">Real people, real results</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <div key={i} className="bg-background border border-border rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
-                    style={{ backgroundColor: t.color }}
-                  >
-                    {t.initials}
-                  </div>
-                  <div>
-                    <p className="font-bold text-foreground text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.city}</p>
-                  </div>
-                </div>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: t.stars }).map((_, s) => (
-                    <Star key={s} className="w-4 h-4 fill-accent text-accent" />
-                  ))}
-                </div>
-                <p className="text-sm text-foreground italic">"{t.result}"</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* LEAD FORM */}
       <section id="apply" className="py-16 px-4 bg-gradient-to-br from-primary via-primary/90 to-primary/80">
