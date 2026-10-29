@@ -57,6 +57,7 @@ const Footer = () => (
             { label: "Home", href: "/" },
             { label: "About Us", href: "/#about" },
             { label: "Products", href: "/catalogue" },
+            { label: "Shop Online", href: "/shop" },
             { label: "Contact Us", href: "/#contact" },
             { label: "Sign In", href: "/login" },
             { label: "Sign Up", href: "/login?tab=signup" },
