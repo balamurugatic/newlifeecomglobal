@@ -73,12 +73,21 @@ const ResetPassword = () => {
     }
   };
 
+  if (checking && !isRecovery) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <p className="text-muted-foreground">Checking your reset link…</p>
+      </div>
+    );
+  }
+
   if (!isRecovery) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center space-y-4">
           <img src={logo} alt="NEWLIFE GLOBAL" className="h-16 mx-auto" />
-          <p className="text-muted-foreground">Invalid or expired reset link.</p>
+          <p className="text-muted-foreground">{linkError || "Invalid or expired reset link."}</p>
+          <p className="text-xs text-muted-foreground">Open only the newest email link, in the same browser, within one hour.</p>
           <Button onClick={() => navigate("/forgot-password")} variant="outline">Request new link</Button>
         </div>
       </div>
