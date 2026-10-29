@@ -24,6 +24,7 @@ import prodTulasi from "@/assets/prod-panch-tulasi.jpg";
 import prodSaree from "@/assets/prod-saree.jpg";
 import prodKurti from "@/assets/prod-kurti.jpg";
 import prodMensTshirt from "@/assets/prod-mens-tshirt.jpg";
+import SEO from "@/components/SEO";
 
 const fallbackImages: Record<string, string> = {
   "Bhringaraj Hair Oil": prodBhringraj,
@@ -137,6 +138,11 @@ const Shop = () => {
       </header>
 
       <div className="max-w-7xl mx-auto px-6 py-10">
+        <SEO
+          title="Shop Health, Personal Care & Wellness Products | NEWLIFE"
+          description="Shop NEWLIFE spirulina, herbal hair oil, protein shampoo, Panch Tulsi drops, aloe vera gel, juices and more. Secure online payment and order tracking."
+          path="/shop"
+        />
         <div className="text-center mb-10">
           <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-3">
             Shop <span className="text-gradient">Now</span>

@@ -8,6 +8,7 @@ import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
 import { useAffiliateCapture } from "@/hooks/useAffiliateRef";
+import SEO, { SITE_URL } from "@/components/SEO";
 
 const ProductDetail = () => {
   useAffiliateCapture();
@@ -76,8 +77,34 @@ const ProductDetail = () => {
     navigate("/checkout");
   };
 
+  const plainDesc = String(product.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const seoDesc = (plainDesc || `Buy ${product.name} online from NEWLIFE Global E-Commerce, Trichy. Secure checkout and order tracking.`).slice(0, 158);
+  const absImage = image.startsWith("http") ? image : `${SITE_URL}${image}`;
+
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title={`${product.name} | Buy Online | NEWLIFE`}
+        description={seoDesc}
+        path={`/shop/p/${product.id}`}
+        type="product"
+        image={absImage}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          image: [absImage],
+          description: seoDesc,
+          brand: { "@type": "Brand", name: "NEWLIFE" },
+          offers: {
+            "@type": "Offer",
+            url: `${SITE_URL}/shop/p/${product.id}`,
+            priceCurrency: "INR",
+            price: customerPrice.toFixed(2),
+            availability: "https://schema.org/InStock",
+          },
+        }}
+      />
       <header className="bg-card border-b border-border sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2"><img src={logo} alt="NEWLIFE" className="h-10" /></Link>
