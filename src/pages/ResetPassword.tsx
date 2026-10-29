@@ -14,21 +14,42 @@ const ResetPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isRecovery, setIsRecovery] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
+    let active = true;
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    if (hashParams.get("type") === "recovery") {
-      setIsRecovery(true);
-    }
+    const query = new URLSearchParams(window.location.search);
+    const err = hashParams.get("error_description") || query.get("error_description");
+    if (err) setLinkError(err.replace(/\+/g, " "));
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY" || (session && event === "SIGNED_IN")) {
         setIsRecovery(true);
+        setChecking(false);
       }
     });
-    return () => subscription.unsubscribe();
+
+    (async () => {
+      // The auth client may consume the link before this page loads, so also accept an existing session.
+      const code = query.get("code");
+      if (code) await supabase.auth.exchangeCodeForSession(code).catch(() => null);
+      const tokenHash = query.get("token_hash");
+      if (tokenHash) await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).catch(() => null);
+      // Give the client a moment to process URL tokens.
+      for (let i = 0; i < 10 && active; i++) {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) { setIsRecovery(true); break; }
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      if (active) setChecking(false);
+    })();
+
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -52,12 +73,21 @@ const ResetPassword = () => {
     }
   };
 
+  if (checking && !isRecovery) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <p className="text-muted-foreground">Checking your reset link…</p>
+      </div>
+    );
+  }
+
   if (!isRecovery) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center space-y-4">
           <img src={logo} alt="NEWLIFE GLOBAL" className="h-16 mx-auto" />
-          <p className="text-muted-foreground">Invalid or expired reset link.</p>
+          <p className="text-muted-foreground">{linkError || "Invalid or expired reset link."}</p>
+          <p className="text-xs text-muted-foreground">Open only the newest email link, in the same browser, within one hour.</p>
           <Button onClick={() => navigate("/forgot-password")} variant="outline">Request new link</Button>
         </div>
       </div>
