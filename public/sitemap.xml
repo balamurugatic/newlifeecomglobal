@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://newlifeecom.shop/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://newlifeecom.shop/catalogue</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://newlifeecom.shop/leads</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://newlifeecom.shop/login</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://newlifeecom.shop/admin/login</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://newlifeecom.shop/service-center/login</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://newlifeecom.shop/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://newlifeecom.shop/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://newlifeecom.com/</loc></url>
+  <url><loc>https://newlifeecom.com/shop</loc></url>
+  <url><loc>https://newlifeecom.com/catalogue</loc></url>
+  <url><loc>https://newlifeecom.com/leads</loc></url>
+  <url><loc>https://newlifeecom.com/webinars</loc></url>
+  <url><loc>https://newlifeecom.com/legal</loc></url>
+  <url><loc>https://newlifeecom.com/grievance</loc></url>
+  <url><loc>https://newlifeecom.com/terms</loc></url>
+  <url><loc>https://newlifeecom.com/privacy</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/6600dacb-76ee-4516-a608-9c6248b3f2ca</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/e1f13d10-81f8-49f6-8215-d277a0f5cc53</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/361e54c8-92de-4d9c-90ca-e9768614f062</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/f4d5b8e5-2d2a-4241-ad03-1e4a2b3bbe97</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/5d265727-5404-4d4e-8a52-2669057cb0b5</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/547286e1-59fd-4cda-b03c-968ae5068021</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/f34190df-5050-43c9-8c85-11001f2ffb5c</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/3360cde3-0887-4ebb-b26d-f3ade7bf30d8</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/fe96b554-6edb-485d-a9dd-82db3238bffd</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/272280f5-d825-41a2-9837-7403db1017f1</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/c433fd7a-f4c1-4cae-a5e5-693d793af357</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/532fe6f3-f85e-4e2d-95f1-7a742cf26854</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/98e377f6-bfac-4a2f-a5d7-020e682912f6</loc></url>
+  <url><loc>https://newlifeecom.com/shop/p/c6f9341d-92dd-4b90-81ea-753f14a3d6f8</loc></url>
 </urlset>
