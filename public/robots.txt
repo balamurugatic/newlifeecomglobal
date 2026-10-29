@@ -12,5 +12,10 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /crm
+Disallow: /checkout
+Disallow: /cart
 
-Sitemap: https://newlifeecom.shop/sitemap.xml
+Sitemap: https://newlifeecom.com/sitemap.xml
