@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
         { x: 235, label: "HSN" },
         { x: 275, label: "Qty" },
         { x: 305, label: "MRP" },
-        { x: 345, label: "Rate" },
+        { x: 345, label: "Taxable" },
         { x: 388, label: "Taxable" },
         { x: 438, label: "GST%" },
         { x: 470, label: "GST" },
@@ -245,7 +245,7 @@ Deno.serve(async (req) => {
         drawText(it.hsn, 235, ry, 8);
         drawText(String(it.qty), 275, ry, 8);
         drawText(it.mrp.toFixed(0), 305, ry, 8);
-        drawText(it.dp.toFixed(0), 345, ry, 8);
+        drawText((it.qty > 0 ? itemTaxable / it.qty : 0).toFixed(2), 345, ry, 8);
         drawText(itemTaxable.toFixed(2), 388, ry, 8);
         drawText(rate.toFixed(0), 438, ry, 8);
         drawText(itemGst.toFixed(2), 470, ry, 8);
