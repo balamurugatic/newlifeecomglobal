@@ -57,6 +57,13 @@
       "when": 1791467590641,
       "tag": "0007_scope_training_reads_to_members",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794244521617,
+      "tag": "0008_packages_mrp_only_with_backup",
+      "breakpoints": true
     }
   ]
 }

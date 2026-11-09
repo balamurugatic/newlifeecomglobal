@@ -2928,6 +2928,57 @@ export type Database = {
           },
         ]
       }
+      package_items_backup_20261109: {
+        Row: {
+          created_at: string | null
+          gst_amount: number | null
+          gst_percent: number | null
+          hsn_code: string | null
+          id: string | null
+          line_total: number | null
+          package_id: string | null
+          product_id: string | null
+          product_name: string | null
+          quantity: number | null
+          sort_order: number | null
+          unit_dp: number | null
+          unit_mrp: number | null
+          unit_pv: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          gst_amount?: number | null
+          gst_percent?: number | null
+          hsn_code?: string | null
+          id?: string | null
+          line_total?: number | null
+          package_id?: string | null
+          product_id?: string | null
+          product_name?: string | null
+          quantity?: number | null
+          sort_order?: number | null
+          unit_dp?: number | null
+          unit_mrp?: number | null
+          unit_pv?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          gst_amount?: number | null
+          gst_percent?: number | null
+          hsn_code?: string | null
+          id?: string | null
+          line_total?: number | null
+          package_id?: string | null
+          product_id?: string | null
+          product_name?: string | null
+          quantity?: number | null
+          sort_order?: number | null
+          unit_dp?: number | null
+          unit_mrp?: number | null
+          unit_pv?: number | null
+        }
+        Relationships: []
+      }
       packages: {
         Row: {
           active: boolean
@@ -2988,6 +3039,69 @@ export type Database = {
           total_mrp?: number
           total_pv?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      packages_backup_20261109: {
+        Row: {
+          active: boolean | null
+          category: Database["public"]["Enums"]["package_category"] | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          gst_amount: number | null
+          gst_percent: number | null
+          id: string | null
+          image_url: string | null
+          invoice_amount: number | null
+          legacy_mlm_package_id: string | null
+          name: string | null
+          pv_override: number | null
+          sort_order: number | null
+          total_dp: number | null
+          total_mrp: number | null
+          total_pv: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          category?: Database["public"]["Enums"]["package_category"] | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          gst_amount?: number | null
+          gst_percent?: number | null
+          id?: string | null
+          image_url?: string | null
+          invoice_amount?: number | null
+          legacy_mlm_package_id?: string | null
+          name?: string | null
+          pv_override?: number | null
+          sort_order?: number | null
+          total_dp?: number | null
+          total_mrp?: number | null
+          total_pv?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          category?: Database["public"]["Enums"]["package_category"] | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          gst_amount?: number | null
+          gst_percent?: number | null
+          id?: string | null
+          image_url?: string | null
+          invoice_amount?: number | null
+          legacy_mlm_package_id?: string | null
+          name?: string | null
+          pv_override?: number | null
+          sort_order?: number | null
+          total_dp?: number | null
+          total_mrp?: number | null
+          total_pv?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
