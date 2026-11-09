@@ -64,6 +64,13 @@
       "when": 1794244521617,
       "tag": "0008_packages_mrp_only_with_backup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794244557707,
+      "tag": "0009_cleanup_old_packages",
+      "breakpoints": true
     }
   ]
 }
