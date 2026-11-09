@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Plus, Edit2, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { computeLine, computePackageTotals } from "@/lib/packagePricing";
 
 const CATEGORIES = [
   { value: "health_care", label: "Health Care Combo" },
@@ -32,7 +33,6 @@ type Pkg = {
   description: string | null;
   total_pv: number;
   total_mrp: number;
-  total_dp: number;
   gst_amount: number;
   invoice_amount: number;
   pv_override: number | null;
@@ -41,16 +41,13 @@ type Pkg = {
 };
 
 type Item = {
-  id?: string;
   product_id: string | null;
   product_name: string;
   hsn_code: string | null;
   quantity: number;
   unit_mrp: number;
-  unit_dp: number;
   unit_pv: number;
   gst_percent: number;
-  sort_order: number;
 };
 
 type Product = {
@@ -58,7 +55,6 @@ type Product = {
   name: string;
   hsn_code: string | null;
   mrp: number;
-  distributor_price: number;
   pv: number;
   gst_percent: number;
 };
@@ -92,7 +88,7 @@ const AdminPackageMaster = () => {
     setLoading(true);
     const [{ data: pkgs }, { data: prods }] = await Promise.all([
       supabase.from("packages" as any).select("*").order("sort_order").order("total_pv"),
-      supabase.from("products").select("id,name,hsn_code,mrp,distributor_price,pv,gst_percent").eq("active", true).order("name"),
+      supabase.from("products").select("id,name,hsn_code,mrp,pv,gst_percent").eq("active", true).order("name"),
     ]);
     setRows((pkgs as any) ?? []);
     setProducts((prods as any) ?? []);
@@ -124,28 +120,25 @@ const AdminPackageMaster = () => {
       hsn_code: i.hsn_code,
       quantity: Number(i.quantity),
       unit_mrp: Number(i.unit_mrp),
-      unit_dp: Number(i.unit_dp),
       unit_pv: Number(i.unit_pv),
       gst_percent: Number(i.gst_percent),
-      sort_order: Number(i.sort_order),
     })));
     setOpen(true);
   };
 
-  const addItem = (productId?: string) => {
-    const pr = productId ? products.find((x) => x.id === productId) : null;
+  const addItem = (productId: string) => {
+    const pr = products.find((x) => x.id === productId);
+    if (!pr) return;
     setItems([
       ...items,
       {
-        product_id: pr?.id ?? null,
-        product_name: pr?.name ?? "",
-        hsn_code: pr?.hsn_code ?? "",
+        product_id: pr.id,
+        product_name: pr.name,
+        hsn_code: pr.hsn_code ?? "",
         quantity: 1,
-        unit_mrp: Number(pr?.mrp ?? 0),
-        unit_dp: Number(pr?.distributor_price ?? 0),
-        unit_pv: Number(pr?.pv ?? 0),
-        gst_percent: Number(pr?.gst_percent ?? 0),
-        sort_order: items.length,
+        unit_mrp: Number(pr.mrp ?? 0),
+        unit_pv: Number(pr.pv ?? 0),
+        gst_percent: Number(pr.gst_percent ?? 0),
       },
     ]);
   };
@@ -154,45 +147,29 @@ const AdminPackageMaster = () => {
     next[idx] = { ...next[idx], ...patch };
     setItems(next);
   };
-  const pickProduct = (idx: number, productId: string) => {
-    const pr = products.find((x) => x.id === productId);
-    if (!pr) return;
-    updateItem(idx, {
-      product_id: pr.id,
-      product_name: pr.name,
-      hsn_code: pr.hsn_code,
-      unit_mrp: Number(pr.mrp) || 0,
-      unit_dp: Number(pr.distributor_price) || 0,
-      unit_pv: Number(pr.pv) || 0,
-      gst_percent: Number(pr.gst_percent) || 0,
-    });
-  };
   const removeItem = (idx: number) => setItems(items.filter((_, i) => i !== idx));
 
   const totals = useMemo(() => {
-    let mrp = 0, dp = 0, pv = 0, gst = 0, total = 0;
-    for (const it of items) {
-      const q = num(it.quantity);
-      const lineMrp = num(it.unit_mrp) * q;
-      const lineDp = num(it.unit_dp) * q;
-      const linePv = num(it.unit_pv) * q;
-      const lineGst = (lineDp * num(it.gst_percent)) / 100;
-      mrp += lineMrp; dp += lineDp; pv += linePv; gst += lineGst; total += lineDp + lineGst;
-    }
+    const t = computePackageTotals(items.map((it) => ({
+      quantity: num(it.quantity),
+      unit_mrp: num(it.unit_mrp),
+      unit_pv: num(it.unit_pv),
+      gst_percent: num(it.gst_percent),
+    })));
     const override = form.pv_override.trim() === "" ? null : Number(form.pv_override);
-    const displayPv = override != null && !isNaN(override) ? override : pv;
-    return { mrp, dp, pv: displayPv, computedPv: pv, gst, total };
+    const displayPv = override != null && !isNaN(override) ? override : t.pv;
+    return { ...t, pv: displayPv, computedPv: t.pv };
   }, [items, form.pv_override]);
 
   const save = async () => {
     if (!form.name.trim()) return toast({ title: "Package name is required", variant: "destructive" });
     if (items.length === 0) return toast({ title: "Add at least one product", variant: "destructive" });
     for (const it of items) {
-      if (!it.product_name.trim()) return toast({ title: "Every item needs a product name", variant: "destructive" });
+      if (!it.product_id) return toast({ title: "Every row needs a product from the Product Master", variant: "destructive" });
       if (num(it.quantity) < 1) return toast({ title: "Quantity must be at least 1", variant: "destructive" });
     }
-    if (totals.total <= 0 || totals.dp <= 0) {
-      return toast({ title: "Totals cannot be zero — check DP / quantity on products", variant: "destructive" });
+    if (totals.mrp <= 0) {
+      return toast({ title: "Package price cannot be zero — check MRP / quantity on products", variant: "destructive" });
     }
     if (totals.pv <= 0) {
       return toast({ title: "Package PV cannot be zero — set product PV or a manual PV override", variant: "destructive" });
@@ -219,7 +196,7 @@ const AdminPackageMaster = () => {
       if (error || !data) { setSaving(false); return toast({ title: "Create failed", description: error?.message, variant: "destructive" }); }
       pkgId = (data as any).id;
     }
-    // replace items — trigger will recompute totals
+    // replace items — trigger recomputes MRP / GST / PV / grand total
     await supabase.from("package_items" as any).delete().eq("package_id", pkgId!);
     const rowsToInsert = items.map((it, i) => ({
       package_id: pkgId,
@@ -228,7 +205,7 @@ const AdminPackageMaster = () => {
       hsn_code: it.hsn_code || null,
       quantity: num(it.quantity) || 1,
       unit_mrp: num(it.unit_mrp),
-      unit_dp: num(it.unit_dp),
+      unit_dp: 0,
       unit_pv: num(it.unit_pv),
       gst_percent: num(it.gst_percent),
       sort_order: i,
@@ -253,10 +230,8 @@ const AdminPackageMaster = () => {
   const columns: Column<Pkg>[] = [
     { key: "name", header: "Package Name", render: (p) => <div><div className="font-medium">{p.name}</div><div className="text-xs text-[#6B7280]">{catLabel(p.category)}</div></div> },
     { key: "total_pv", header: "PV", render: (p) => <span className="font-semibold text-[#15803D]">{Number(p.total_pv).toFixed(0)}</span> },
-    { key: "total_mrp", header: "Total MRP", render: (p) => money(p.total_mrp), exportValue: (p) => p.total_mrp },
-    { key: "total_dp", header: "DP Price", render: (p) => money(p.total_dp), exportValue: (p) => p.total_dp },
-    { key: "gst_amount", header: "GST", render: (p) => money(p.gst_amount), exportValue: (p) => p.gst_amount },
-    { key: "invoice_amount", header: "Grand Total", render: (p) => <span className="font-semibold">{money(p.invoice_amount)}</span>, exportValue: (p) => p.invoice_amount },
+    { key: "total_mrp", header: "Price (MRP)", render: (p) => <span className="font-semibold">{money(p.total_mrp)}</span>, exportValue: (p) => p.total_mrp },
+    { key: "gst_amount", header: "Included GST", render: (p) => money(p.gst_amount), exportValue: (p) => p.gst_amount },
     {
       key: "active", header: "Status",
       render: (p) => p.active
@@ -279,7 +254,7 @@ const AdminPackageMaster = () => {
     <AdminLayout>
       <PageHeader
         title="Package Master"
-        subtitle="Products drive their own GST — package totals recalculate automatically."
+        subtitle="One price — MRP. GST is included in MRP and totals recalculate automatically."
         actions={
           <Button onClick={openNew} className="bg-[#16A34A] hover:bg-[#15803D] text-white">
             <Plus className="w-4 h-4 mr-1" /> New Package
@@ -301,7 +276,7 @@ const AdminPackageMaster = () => {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? "Edit Package" : "New Package"}</DialogTitle>
           </DialogHeader>
@@ -343,69 +318,50 @@ const AdminPackageMaster = () => {
           </FormCard>
 
           <FormCard>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
               <div>
                 <h3 className="text-base font-semibold">Products in Package</h3>
-                <p className="text-xs text-[#6B7280]">Each line uses the product's own GST — you can override PV or GST% per line.</p>
+                <p className="text-xs text-[#6B7280]">Pick a product, set the quantity — MRP, GST and PV calculate themselves.</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Select onValueChange={(v) => addItem(v)}>
-                  <SelectTrigger className="h-10 w-56"><SelectValue placeholder="Add from Product Master" /></SelectTrigger>
-                  <SelectContent className="max-h-72">
-                    {products.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>{p.name} — {money(p.mrp)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button variant="outline" onClick={() => addItem()}><Plus className="w-4 h-4 mr-1" /> Blank row</Button>
-              </div>
+              <Select onValueChange={(v) => addItem(v)}>
+                <SelectTrigger className="h-10 w-full sm:w-64"><SelectValue placeholder="+ Add product from Product Master" /></SelectTrigger>
+                <SelectContent className="max-h-72">
+                  {products.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name} — {money(p.mrp)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="overflow-x-auto border border-[#E5E7EB] rounded-lg">
               <table className="w-full text-sm">
                 <thead className="bg-[#F9FAFB] text-[#6B7280]">
                   <tr>
-                    <th className="text-left px-3 py-2 font-medium min-w-[220px]">Product</th>
+                    <th className="text-left px-3 py-2 font-medium min-w-[200px]">Product</th>
                     <th className="text-right px-2 py-2 font-medium w-20">Qty</th>
                     <th className="text-right px-2 py-2 font-medium w-24">MRP</th>
-                    <th className="text-right px-2 py-2 font-medium w-24">DP</th>
                     <th className="text-right px-2 py-2 font-medium w-20">PV</th>
                     <th className="text-right px-2 py-2 font-medium w-20">GST %</th>
                     <th className="text-right px-2 py-2 font-medium w-28">GST ₹</th>
-                    <th className="text-right px-2 py-2 font-medium w-28">Subtotal</th>
                     <th className="text-right px-2 py-2 font-medium w-28">Total</th>
                     <th className="w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.length === 0 && (
-                    <tr><td colSpan={10} className="text-center text-[#6B7280] py-6">No products added yet.</td></tr>
+                    <tr><td colSpan={8} className="text-center text-[#6B7280] py-6">No products added yet.</td></tr>
                   )}
                   {items.map((it, idx) => {
-                    const q = num(it.quantity);
-                    const dpLine = num(it.unit_dp) * q;
-                    const gstLine = (dpLine * num(it.gst_percent)) / 100;
+                    const { lineTotal, gstAmount } = computeLine(num(it.unit_mrp), num(it.quantity), num(it.gst_percent));
                     return (
                       <tr key={idx} className="border-t border-[#E5E7EB] align-top">
-                        <td className="px-3 py-2 space-y-1">
-                          <Select value={it.product_id ?? ""} onValueChange={(v) => pickProduct(idx, v)}>
-                            <SelectTrigger className="h-9"><SelectValue placeholder="Select product…" /></SelectTrigger>
-                            <SelectContent className="max-h-72">
-                              {products.map((p) => (
-                                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Input value={it.product_name} onChange={(e) => updateItem(idx, { product_name: e.target.value })} className="h-8 text-xs" placeholder="Product name" />
-                        </td>
+                        <td className="px-3 py-2 font-medium">{it.product_name}</td>
                         <td className="px-2 py-2"><Input type="number" min={1} value={it.quantity} onChange={(e) => updateItem(idx, { quantity: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.unit_mrp} onChange={(e) => updateItem(idx, { unit_mrp: Number(e.target.value) })} className="h-9 text-right" /></td>
-                        <td className="px-2 py-2"><Input type="number" value={it.unit_dp} onChange={(e) => updateItem(idx, { unit_dp: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.unit_pv} onChange={(e) => updateItem(idx, { unit_pv: Number(e.target.value) })} className="h-9 text-right" /></td>
                         <td className="px-2 py-2"><Input type="number" value={it.gst_percent} onChange={(e) => updateItem(idx, { gst_percent: Number(e.target.value) })} className="h-9 text-right" /></td>
-                        <td className="px-2 py-2 text-right text-[#6B7280]">{money(gstLine)}</td>
-                        <td className="px-2 py-2 text-right">{money(dpLine)}</td>
-                        <td className="px-2 py-2 text-right font-medium">{money(dpLine + gstLine)}</td>
+                        <td className="px-2 py-2 text-right text-[#6B7280]">{money(gstAmount)}</td>
+                        <td className="px-2 py-2 text-right font-medium">{money(lineTotal)}</td>
                         <td className="px-1 py-2 text-right">
                           <Button size="icon" variant="ghost" onClick={() => removeItem(idx)} aria-label="Remove"><X className="w-4 h-4 text-red-600" /></Button>
                         </td>
@@ -417,26 +373,22 @@ const AdminPackageMaster = () => {
             </div>
 
             {items.length > 0 && (
-              <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="rounded-lg border border-[#E5E7EB] p-3">
-                  <div className="text-xs text-[#6B7280]">Total MRP</div>
-                  <div className="text-base font-semibold">{money(totals.mrp)}</div>
-                </div>
-                <div className="rounded-lg border border-[#E5E7EB] p-3">
-                  <div className="text-xs text-[#6B7280]">Total DP</div>
-                  <div className="text-base font-semibold">{money(totals.dp)}</div>
-                </div>
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="rounded-lg border border-[#E5E7EB] p-3">
                   <div className="text-xs text-[#6B7280]">Total PV {form.pv_override.trim() !== "" && <span className="text-[#15803D]">(manual)</span>}</div>
                   <div className="text-base font-semibold text-[#15803D]">{Number(totals.pv).toFixed(0)}</div>
                 </div>
                 <div className="rounded-lg border border-[#E5E7EB] p-3">
-                  <div className="text-xs text-[#6B7280]">Total GST</div>
+                  <div className="text-xs text-[#6B7280]">Included GST</div>
                   <div className="text-base font-semibold">{money(totals.gst)}</div>
                 </div>
+                <div className="rounded-lg border border-[#E5E7EB] p-3">
+                  <div className="text-xs text-[#6B7280]">Total MRP</div>
+                  <div className="text-base font-semibold">{money(totals.mrp)}</div>
+                </div>
                 <div className="rounded-lg border border-[#16A34A] bg-[#F0FDF4] p-3">
-                  <div className="text-xs text-[#15803D]">Grand Total</div>
-                  <div className="text-base font-bold text-[#15803D]">{money(totals.total)}</div>
+                  <div className="text-xs text-[#15803D]">Package Price</div>
+                  <div className="text-base font-bold text-[#15803D]">{money(totals.grandTotal)}</div>
                 </div>
               </div>
             )}
