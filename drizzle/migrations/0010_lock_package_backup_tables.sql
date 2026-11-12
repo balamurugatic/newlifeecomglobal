@@ -1,0 +1,10 @@
+ALTER TABLE public.packages_backup_20261109 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.package_items_backup_20261109 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.packages_backup_20261109 FROM anon, authenticated;
+REVOKE ALL ON public.package_items_backup_20261109 FROM anon, authenticated;
+GRANT ALL ON public.packages_backup_20261109 TO service_role;
+GRANT ALL ON public.package_items_backup_20261109 TO service_role;
+CREATE POLICY "Admins can read package backups" ON public.packages_backup_20261109 FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins can read package item backups" ON public.package_items_backup_20261109 FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+GRANT SELECT ON public.packages_backup_20261109 TO authenticated;
+GRANT SELECT ON public.package_items_backup_20261109 TO authenticated;
