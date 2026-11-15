@@ -12,7 +12,7 @@ describe("admin overview", () => {
       const chain: Record<string, unknown> = {};
       chain.select = () => chain;
       chain.is = () => Promise.resolve({ count: 30, error: null });
-      chain.eq = () => Promise.resolve({ count: table === "user_kyc" ? 4 : 2, error: null });
+      chain.eq = (col: string) => col === "is_service_center" ? chain : Promise.resolve({ count: table === "user_kyc" ? 4 : 2, error: null });
       chain.in = () => chain;
       chain.order = () => chain;
       chain.range = vi.fn().mockImplementation((offset: number) => Promise.resolve({ data: offset === 0 ? Array.from({ length: 1000 }, () => ({ status: "manual_review", amount: 10 })) : [{ status: "pending", amount: 50 }, { status: "failed", amount: 999 }], error: null }));

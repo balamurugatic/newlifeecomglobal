@@ -193,7 +193,7 @@ const AdminServiceCenters = () => {
 
       <Dialog open={!!editing} onOpenChange={o => !o && setEditing(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{editing === "new" ? "New Service Center" : `Edit ${editing && editing !== "new" ? editing.center_code : ""}`}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editing === "new" ? "New Service Center" : `Edit ${typeof editing === "object" && editing ? editing.center_code : ""}`}</DialogTitle></DialogHeader>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {F("name", "Service Center Name *")}
             {F("login_user_id", "Login User ID *", { placeholder: "e.g. trichy01" })}

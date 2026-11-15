@@ -41,7 +41,7 @@ export const useAdminOverview = (enabled: boolean) => {
         return result;
       };
       const [users, kyc, business, weekly, withdrawals, payments, payouts, pendingWithdrawals] = await Promise.all([
-        supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null).eq("is_service_center", false),
+        supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }).eq("is_service_center", false).is("deleted_at", null),
         supabaseAdmin.from("user_kyc").select("id", { count: "exact", head: true }).eq("status", "pending"),
         rpc("admin_business_report"),
         rpc("admin_business_report", { p_start: week.start.toISOString(), p_end: week.end.toISOString() }),
