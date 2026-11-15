@@ -20,7 +20,7 @@ const AdminReports = () => {
   const [data, setData] = useState<{ income: any[]; direct: any[]; orders: any[] }>({ income: [], direct: [], orders: [] });
 
   useEffect(() => {
-    supabase.from("profiles").select("user_id,full_name").order("full_name").then(({ data }) => setUsers(data || []));
+    supabase.from("profiles").select("user_id,full_name").eq("is_service_center", false).order("full_name").then(({ data }) => setUsers(data || []));
   }, []);
 
   const load = async () => {

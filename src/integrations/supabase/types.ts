@@ -3533,6 +3533,7 @@ export type Database = {
           deleted_by: string | null
           full_name: string
           id: string
+          is_service_center: boolean
           language: string | null
           last_login_ip: string | null
           mobile: string | null
@@ -3550,6 +3551,7 @@ export type Database = {
           deleted_by?: string | null
           full_name: string
           id?: string
+          is_service_center?: boolean
           language?: string | null
           last_login_ip?: string | null
           mobile?: string | null
@@ -3567,6 +3569,7 @@ export type Database = {
           deleted_by?: string | null
           full_name?: string
           id?: string
+          is_service_center?: boolean
           language?: string | null
           last_login_ip?: string | null
           mobile?: string | null
@@ -4264,12 +4267,18 @@ export type Database = {
           address: string | null
           center_code: string
           contact_number: string | null
+          contact_person: string | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
+          district: string | null
           email: string | null
           id: string
           login_email: string | null
+          login_user_id: string | null
           name: string
+          pincode: string | null
+          state: string | null
           status: string
           updated_at: string
           user_id: string | null
@@ -4278,12 +4287,18 @@ export type Database = {
           address?: string | null
           center_code: string
           contact_number?: string | null
+          contact_person?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          district?: string | null
           email?: string | null
           id?: string
           login_email?: string | null
+          login_user_id?: string | null
           name: string
+          pincode?: string | null
+          state?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null
@@ -4292,12 +4307,18 @@ export type Database = {
           address?: string | null
           center_code?: string
           contact_number?: string | null
+          contact_person?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          district?: string | null
           email?: string | null
           id?: string
           login_email?: string | null
+          login_user_id?: string | null
           name?: string
+          pincode?: string | null
+          state?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null

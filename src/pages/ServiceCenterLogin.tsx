@@ -22,10 +22,10 @@ const ServiceCenterLogin = () => {
     try {
       // 1. Sign in server-side with center code + password
       const { data: resolved, error: resErr } = await supabase.functions.invoke("service-center-admin", {
-        body: { action: "login", center_code: centerCode.trim().toUpperCase(), password },
+        body: { action: "login", login_id: centerCode.trim(), password },
       });
       if (resErr || !resolved?.access_token) {
-        toast({ title: "Login failed", description: "Invalid center code or password", variant: "destructive" });
+        let msg = resolved?.error; try { msg = msg || (await (resErr as any)?.context?.json?.())?.error; } catch {} toast({ title: "Login failed", description: msg || "Invalid login ID or password", variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -70,14 +70,14 @@ const ServiceCenterLogin = () => {
             <Building2 className="w-5 h-5 text-primary" />
             <CardTitle className="text-xl">Service Center Login</CardTitle>
           </div>
-          <CardDescription>Sign in with your Center Code and password</CardDescription>
+          <CardDescription>Sign in with your Login User ID (or Center ID) and password</CardDescription>
         </CardHeader>
         <CardContent>
           <h1 className="sr-only">NEWLIFE Global Service Center Login</h1>
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <Label>Center Code</Label>
-              <Input value={centerCode} onChange={e => setCenterCode(e.target.value)} required placeholder="SC-0001" autoCapitalize="characters" />
+              <Label>Login User ID / Center ID</Label>
+              <Input value={centerCode} onChange={e => setCenterCode(e.target.value)} required placeholder="e.g. trichy01 or SC-0001" autoCapitalize="none" />
             </div>
             <div>
               <Label>Password</Label>

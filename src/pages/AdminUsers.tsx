@@ -74,7 +74,7 @@ const AdminUsers = () => {
   const fetchData = async () => {
     setLoading(true);
     const [{ data: p }, { data: m }, { data: k }, { data: r }, { data: pk }] = await Promise.all([
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("*").eq("is_service_center", false).order("created_at", { ascending: false }),
       supabase.from("mlm_members").select("id, user_id, member_code, status, registration_status, sponsor_id, join_package"),
       supabase.from("user_kyc").select("user_id, status"),
       supabase.from("user_roles").select("user_id, role"),

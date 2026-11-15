@@ -78,6 +78,13 @@
       "when": 1794458310909,
       "tag": "0010_lock_package_backup_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794761678949,
+      "tag": "0011_service_center_management",
+      "breakpoints": true
     }
   ]
 }
