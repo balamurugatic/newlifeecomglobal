@@ -52,7 +52,7 @@ export default function StarBonusCard() {
           <div className="rounded-lg border border-border p-3 space-y-1">
             <p className="text-xs text-muted-foreground">STEP 1 · Become a Rising Star</p>
             <p className="font-bold text-lg">₹{rising}</p>
-            <p className="text-xs text-muted-foreground">Complete your first 2:1 pair by {fmt(s.week1_close)}</p>
+            <p className="text-xs text-muted-foreground">Complete your first equal-PV pair by {fmt(s.week1_close)}</p>
             <Badge variant={variant(s.rising_status) as any}>{label(s.rising_status)}</Badge>
           </div>
           <div className="rounded-lg border border-border p-3 space-y-1">

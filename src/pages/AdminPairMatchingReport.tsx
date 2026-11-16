@@ -190,7 +190,7 @@ const AdminPairMatchingReport = () => {
           )}
         </CardContent></Card>
 
-        <h2 className="font-display text-lg font-bold">Pair History (First pair 2:1, then 1:1)</h2>
+        <h2 className="font-display text-lg font-bold">Pair History (Equal PV from both legs)</h2>
         <Card><CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/40">
@@ -198,8 +198,8 @@ const AdminPairMatchingReport = () => {
                 <th className="text-left p-3">User ID</th>
                 <th className="text-right p-3">Pair #</th>
                 <th className="text-center p-3">Ratio</th>
-                <th className="text-right p-3">Left</th>
-                <th className="text-right p-3">Right</th>
+                <th className="text-right p-3">Matched Left PV</th>
+                <th className="text-right p-3">Matched Right PV</th>
                 <th className="text-right p-3">Commission</th>
                 <th className="text-center p-3">Status</th>
                 <th className="text-left p-3">Date & Time</th>
@@ -211,8 +211,8 @@ const AdminPairMatchingReport = () => {
                   <td className="p-3 font-mono">{members[p.user_id]?.member_code || "—"}</td>
                   <td className="p-3 text-right">#{p.pair_number}</td>
                   <td className="p-3 text-center"><Badge variant={p.pair_number === 1 ? "default" : "outline"}>{p.matching_ratio}</Badge></td>
-                  <td className="p-3 text-right">{p.left_count_consumed}</td>
-                  <td className="p-3 text-right">{p.right_count_consumed}</td>
+                  <td className="p-3 text-right">{Number(p.left_pv_consumed || 0).toLocaleString("en-IN")}</td>
+                  <td className="p-3 text-right">{Number(p.right_pv_consumed || 0).toLocaleString("en-IN")}</td>
                   <td className="p-3 text-right">₹{Number(p.commission_amount).toFixed(2)}</td>
                   <td className="p-3 text-center">{p.commission_status}</td>
                   <td className="p-3">{new Date(p.created_at).toLocaleString()}</td>

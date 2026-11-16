@@ -55,7 +55,7 @@ const PvSummaryCard = () => {
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="w-5 h-5 text-primary" />
             <h2 className="font-display font-bold text-foreground">PV Summary</h2>
-            <span className="ml-auto text-xs text-muted-foreground">Pair PV: <b>{pv.pair_pv_size}</b></span>
+            <span className="ml-auto text-xs text-muted-foreground">Pair PV: <b>{pv.pair_pv_size}</b> per leg</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Stat label="Self PV" value={num(pv.self_pv)} accent="text-primary" />

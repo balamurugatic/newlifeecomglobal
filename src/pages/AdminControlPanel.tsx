@@ -36,8 +36,6 @@ const DEFAULTS: KV = {
   // Binary
   bin_matching_pv: "1",
   bin_pair_amount: "500",
-  first_pair_ratio: "2:1",
-  subsequent_pair_ratio: "1:1",
   rising_star_amount: "200",
   shining_star_amount: "400",
   star_bonus_start_date: "2026-10-05",
@@ -274,8 +272,6 @@ const AdminControlPanel = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Field k="bin_matching_pv" label="Matching PV (pair ratio)" type="number" />
                   <Field k="bin_pair_amount" label="Pair Match Amount (₹)" type="number" />
-                  <Field k="first_pair_ratio" label="First Pair Matching Ratio (e.g. 2:1)" />
-                  <Field k="subsequent_pair_ratio" label="Subsequent Pair Matching Ratio (e.g. 1:1)" />
                   <Field k="rising_star_amount" label="Rising Star Bonus (₹)" type="number" />
                   <Field k="shining_star_amount" label="Shining Star Bonus (₹)" type="number" />
                   <Field k="star_bonus_start_date" label="Star Bonus Eligible From (join date)" type="date" />
@@ -299,6 +295,9 @@ const AdminControlPanel = () => {
                     { value: "weekly", label: "Weekly Batch" },
                   ]} />
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  Every pair deducts equal PV from both legs. Unmatched PV remains available as carry-forward.
+                </p>
                 <Toggle k="bin_carry_forward" label="Carry Forward BV" hint="Unused weaker-leg BV rolls to next cycle." />
                 <p className="text-[11px] text-muted-foreground">
                   Per-rank daily/weekly ceilings can be edited in <Link to="/admin/mlm/commission" className="text-primary underline">Commission Settings</Link>.

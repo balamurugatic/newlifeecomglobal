@@ -92,6 +92,13 @@
       "when": 1794835969283,
       "tag": "0012_allow_zero_pv_epin_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794836924123,
+      "tag": "0013_equal_pv_pair_matching_carry_forward",
+      "breakpoints": true
     }
   ]
 }
