@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     // E-PIN is adopted from the package instead of blocking registration.
     const epinPv = Number(epin.package_pv || 0);
     const selectedPv = Number(pk.total_pv || 0);
-    if (!selectedPv) return fail("Selected package has no PV configured. Choose an active PV package.");
+    if (selectedPv < 0) return fail("Selected package has an invalid PV value.");
     if (epin.package_id && epin.package_id !== pk.id) return fail("Selected package does not match this E-PIN package.");
     if (epinPv > 0 && selectedPv !== epinPv) {
       return fail(`Package PV mismatch. Select a ${epinPv.toLocaleString("en-IN")} PV package for this E-PIN.`);
