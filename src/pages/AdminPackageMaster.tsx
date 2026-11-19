@@ -171,8 +171,8 @@ const AdminPackageMaster = () => {
     if (totals.mrp <= 0) {
       return toast({ title: "Package price cannot be zero — check MRP / quantity on products", variant: "destructive" });
     }
-    if (totals.pv <= 0) {
-      return toast({ title: "Package PV cannot be zero — set product PV or a manual PV override", variant: "destructive" });
+    if (totals.pv < 0) {
+      return toast({ title: "Package PV cannot be negative", variant: "destructive" });
     }
 
     setSaving(true);

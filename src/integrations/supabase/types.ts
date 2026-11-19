@@ -5885,6 +5885,7 @@ export type Database = {
       }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
+      package_pv_configured: { Args: { p_package: string }; Returns: boolean }
       parse_pair_ratio: {
         Args: { p_default: string; p_key: string }
         Returns: number[]

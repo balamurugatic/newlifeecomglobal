@@ -167,7 +167,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
 
   // Auto-select the matching PV package once the E-PIN's PV is known.
   useEffect(() => {
-    if (!pickedEpin || pickedPackage || pickedEpinPv == null || pickedEpinPv <= 0) return;
+    if (!pickedEpin || pickedPackage || pickedEpinPv == null || pickedEpinPv < 0) return;
     const match =
       (pickedEpinPackage && Math.round(Number(pickedEpinPackage.total_pv)) === pickedEpinPv ? pickedEpinPackage : null)
       || activePackages.find((p) => Math.round(Number(p.total_pv)) === pickedEpinPv)
