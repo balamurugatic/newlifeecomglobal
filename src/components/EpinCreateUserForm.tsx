@@ -14,6 +14,7 @@ import {
   Loader2, XCircle, AlertCircle, Boxes,
 } from "lucide-react";
 import PackagePicker, { type PackageOption } from "@/components/registration/PackagePicker";
+import { lookupRegistrationSponsor } from "@/lib/registrationSponsor";
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
@@ -38,6 +39,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
 
   const [sponsorInput, setSponsorInput] = useState("");
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorCode, setSponsorCode] = useState("");
   const [sponsorMemberId, setSponsorMemberId] = useState<string | null>(null);
   const [sponsorValid, setSponsorValid] = useState<boolean | null>(null);
   const [sponsorChecking, setSponsorChecking] = useState(false);
@@ -99,28 +101,26 @@ const EpinCreateUserForm = ({ source }: Props) => {
   // Debounced sponsor lookup
   useEffect(() => {
     const token = sponsorInput.trim().toUpperCase();
-    if (!token) { setSponsorValid(null); setSponsorName(""); setSponsorMemberId(null); setPositionAvail(null); return; }
+    let cancelled = false;
+    setSponsorValid(null); setSponsorName(""); setSponsorCode(""); setSponsorMemberId(null); setPositionAvail(null);
+    if (!token) { setSponsorChecking(false); return; }
     setSponsorChecking(true);
     const t = setTimeout(async () => {
       try {
-        // Use security-definer RPC so RLS doesn't hide other members' rows
-        const { data: rows, error } = await supabase.rpc("lookup_sponsor", { p_token: token });
-        if (error) console.warn("[EpinCreateUser] sponsor lookup:", error.message);
-        const data = Array.isArray(rows) ? rows[0] : rows;
-        if (!data || data.status !== "active") {
-          setSponsorValid(false); setSponsorName(""); setSponsorMemberId(null); setPositionAvail(null);
+        const sponsor = await lookupRegistrationSponsor(token);
+        if (cancelled) return;
+        if (!sponsor) {
+          setSponsorValid(false);
         } else {
-          const { data: p } = await supabase.from("profiles").select("full_name").eq("user_id", data.user_id).maybeSingle();
-          setSponsorValid(true); setSponsorName(p?.full_name || "Sponsor"); setSponsorMemberId(data.id);
-          // position availability via security-definer preview RPC
-          const { data: preview } = await supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: data.id });
-          const pv: any = preview || {};
-          setPositionAvail({ left: !!pv.left_available, right: !!pv.right_available });
+          setSponsorValid(true); setSponsorName(sponsor.name); setSponsorCode(sponsor.memberCode); setSponsorMemberId(sponsor.id);
+          setPositionAvail(sponsor.positions);
         }
-      } catch (err) { console.error("[EpinCreateUser] sponsor:", err); }
-      finally { setSponsorChecking(false); }
+      } catch (err) {
+        if (!cancelled) { setSponsorValid(false); console.error("[EpinCreateUser] sponsor:", err); }
+      }
+      finally { if (!cancelled) setSponsorChecking(false); }
     }, 400);
-    return () => clearTimeout(t);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [sponsorInput]);
 
   // Debounced duplicate check (email + mobile) via security-definer RPC
@@ -250,7 +250,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
         throw new Error(detail);
       }
       if (data?.error) throw new Error(data.error);
-      setResult(data);
+      setResult({ ...data, sponsor_code: sponsorCode, sponsor_name: sponsorName });
       toast({ title: "✅ Member created!", description: `Member ID: ${data.member_code}` });
     } catch (e: any) {
       console.error("[EpinCreateUser] submit failed:", e);
@@ -280,6 +280,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <CardHeader><CardTitle className="text-base">Login Credentials</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <Row label="Member ID" value={result.member_code} onCopy={() => copy(result.member_code, "Member ID")} />
+            <Row label="Sponsor ID" value={result.sponsor_code} onCopy={() => copy(result.sponsor_code, "Sponsor ID")} />
+            <Row label="Sponsor Name" value={result.sponsor_name} onCopy={() => copy(result.sponsor_name, "Sponsor Name")} />
             <Row label="Email" value={email} onCopy={() => copy(email, "Email")} />
             <Row label="Password" value={result.password} mono onCopy={() => copy(result.password, "Password")} />
           </CardContent>
@@ -292,7 +294,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
           </Button>
           <Button variant="outline" onClick={() => {
             setResult(null); setFullName(""); setEmail(""); setMobile(""); setPassword("");
-            setSponsorInput(""); setSponsorName(""); setSponsorValid(null); setSponsorMemberId(null);
+            setSponsorInput(""); setSponsorName(""); setSponsorCode(""); setSponsorValid(null); setSponsorMemberId(null);
             setPickedEpin(null); setPinCode(""); setTerms(false); setPositionAvail(null); setSelectedPackageId(null);
           }}>
             <UserPlus className="w-4 h-4 mr-1" /> Create another
@@ -361,9 +363,9 @@ const EpinCreateUserForm = ({ source }: Props) => {
         <CardHeader><CardTitle className="text-base">Sponsor & Placement</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Sponsor ID *</Label>
+            <Label htmlFor="registration-sponsor-id">Sponsor ID *</Label>
             <div className="relative">
-              <Input value={sponsorInput}
+              <Input id="registration-sponsor-id" value={sponsorInput}
                 onChange={e => setSponsorInput(e.target.value.toUpperCase())}
                 placeholder="e.g. NL123456151226" className="pr-10" />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -374,7 +376,10 @@ const EpinCreateUserForm = ({ source }: Props) => {
               </div>
             </div>
             {sponsorValid === true && (
-              <p className="text-xs text-emerald-600 font-medium">✓ {sponsorName} ({sponsorInput.toUpperCase()})</p>
+              <dl className="grid gap-3 sm:grid-cols-2 border-l-2 border-primary pl-3 py-2 text-sm">
+                <div><dt className="text-xs text-muted-foreground">Sponsor ID</dt><dd className="font-mono font-semibold text-foreground break-all">{sponsorCode}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Sponsor Name</dt><dd className="font-semibold text-foreground break-words">{sponsorName}</dd></div>
+              </dl>
             )}
             {sponsorValid === false && <p className="text-xs text-destructive">Sponsor not found or inactive.</p>}
           </div>
