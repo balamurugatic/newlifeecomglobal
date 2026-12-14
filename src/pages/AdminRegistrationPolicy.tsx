@@ -59,7 +59,7 @@ const AdminRegistrationPolicy = () => {
   if (loading || !policy) return <div className="min-h-screen flex items-center justify-center"><p>Loading…</p></div>;
 
   const rows: { key: keyof Policy; label: string; desc: string }[] = [
-    { key: "allow_duplicate_mobile", label: "Allow Duplicate Mobile", desc: "When OFF, one mobile number = one active member ID." },
+    { key: "allow_duplicate_mobile", label: "Allow Duplicate Mobile", desc: "When OFF, one mobile number can hold up to 3 member IDs." },
     { key: "allow_duplicate_email", label: "Allow Duplicate Email", desc: "When OFF, one email address = one active member ID." },
     { key: "allow_duplicate_pan", label: "Allow Duplicate PAN", desc: "When OFF, one PAN = one active member ID (enforced at DB level)." },
     { key: "allow_duplicate_aadhaar", label: "Allow Duplicate Aadhaar", desc: "When OFF, one Aadhaar = one active member ID (enforced at DB level)." },

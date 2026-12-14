@@ -51,6 +51,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const [email, setEmail] = useState("");
   const [emailTaken, setEmailTaken] = useState<boolean | null>(null);
   const [mobileTaken, setMobileTaken] = useState<boolean | null>(null);
+  const [mobileCount, setMobileCount] = useState<number>(0);
   const [password, setPassword] = useState("");
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [terms, setTerms] = useState(false);
@@ -141,6 +142,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
         const conflicts = ((data as any)?.conflicts || []) as Array<{ field: string }>;
         setEmailTaken(emailOk ? conflicts.some(c => c.field === "email") : null);
         setMobileTaken(mobileOk ? conflicts.some(c => c.field === "mobile") : null);
+        setMobileCount(mobileOk ? Number((data as any)?.mobile_count || 0) : 0);
       } catch { /* ignore */ }
     }, 400);
     return () => clearTimeout(t);
@@ -192,8 +194,8 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose the matching PV package" : undefined },
       { key: "package_match", label: "Package PV matches E-PIN PV", ok: packagePvMatchesPin, hide: !pickedPackage || pickedEpinPv == null, error: pickedPackage && pickedEpinPv != null ? `Select a ${pickedEpinPv.toLocaleString("en-IN")} PV package` : undefined },
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
-      { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Mobile already registered" : undefined) },
-      { key: "mobile_unique", label: "Mobile not already registered", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
+      { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Maximum 3 IDs reached for this mobile" : undefined) },
+      { key: "mobile_unique", label: "Mobile under 3-ID limit", ok: mobileTaken !== true, hide: !MOBILE_RE.test(cleanMobile) },
       { key: "email", label: "Valid email format", ok: EMAIL_RE.test(email.trim()) && emailTaken !== true, error: email && !EMAIL_RE.test(email.trim()) ? "Invalid email format" : (emailTaken ? "Email already registered" : undefined) },
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
@@ -434,7 +436,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
           <div className="space-y-1.5"><Label>Mobile *</Label>
             <Input value={mobile} onChange={e => setMobile(e.target.value)} placeholder="9876543210" maxLength={15} />
             {mobile && !MOBILE_RE.test(cleanMobile) && <p className="text-xs text-destructive">Enter a valid 10-digit Indian mobile.</p>}
-            {mobileTaken && <p className="text-xs text-destructive">Mobile already registered.</p>}
+            {mobileTaken ? <p className="text-xs text-destructive">This mobile already has the maximum of 3 Business IDs.</p> : mobileCount > 0 ? <p className="text-xs text-muted-foreground">This mobile already has {mobileCount} of 3 IDs. You can create {3 - mobileCount} more.</p> : null}
           </div>
           <div className="space-y-1.5 sm:col-span-2"><Label>Email *</Label>
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={255} />

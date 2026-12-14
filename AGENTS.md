@@ -6,3 +6,4 @@
 - Scope executive admin-home styling under `.theme-admin-home`; reuse existing financial report RPC summaries and exact counts, and paginate payout queues so overview totals never depend on capped row lists.
 - Both E-PIN registration portals resolve sponsor names through the filtered public profile RPC after active-sponsor lookup, not private profile reads, so cross-member names respect existing access restrictions.
 - Money, volume and commission database routines are backend-only (no anon/authenticated EXECUTE); member rows inserted by non-admins are forced pending/inactive by trigger so self sign-up never self-activates.
+- Max IDs per mobile is enforced by the profiles trigger enforce_mobile_id_limit and reported by check_registration_duplicates (mobile_count); keep both limits equal.
