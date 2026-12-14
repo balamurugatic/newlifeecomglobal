@@ -177,7 +177,7 @@ const AuthPage = () => {
             body: { user_id: uid, document_type: "gst_invoice", package_name: selectedPackage, amount: amt },
           }),
           supabase.functions.invoke("send-welcome-email", {
-            body: { email, full_name: fullName, member_code: null, password, sponsor_id: sponsorMemberCode || sponsorId },
+            body: { email, full_name: fullName, member_code: null, sponsor_id: sponsorMemberCode || sponsorId },
           }),
         ]).catch((e) => console.warn("post-signup automation:", e));
       }

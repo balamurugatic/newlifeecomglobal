@@ -87,9 +87,12 @@ const UserProfile = () => {
     if (pwd.new.length < 6) return toast({ title: "Password must be at least 6 characters", variant: "destructive" });
     if (pwd.new !== pwd.confirm) return toast({ title: "Passwords do not match", variant: "destructive" });
     setPwdSaving(true);
-    const { error } = await supabase.auth.updateUser({ password: pwd.new });
+    const { data, error } = await supabase.functions.invoke("member-change-password", {
+      body: { new_password: pwd.new },
+    });
+    if (!error && data?.success) await supabase.auth.refreshSession();
     setPwdSaving(false);
-    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error || !data?.success) toast({ title: "Error", description: error?.message || data?.error || "Password update failed", variant: "destructive" });
     else { toast({ title: "Password updated!" }); setPwd({ new: "", confirm: "" }); }
   };
 

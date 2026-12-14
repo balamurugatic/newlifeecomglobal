@@ -63,6 +63,11 @@ Deno.serve(async (req) => {
   }
 
   if (body.action !== "retry") return json({ error: "Unknown action" }, 400);
+  if (String(event.event_key).startsWith("member-credentials:")) {
+    return json({
+      error: "Credential emails cannot be resent because the password is not stored. Issue a new temporary password from Member Management.",
+    }, 400);
+  }
 
   const { data: settingsRow } = await admin
     .from("notification_settings")

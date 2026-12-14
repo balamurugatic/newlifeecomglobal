@@ -31,6 +31,7 @@ const ServiceGate = lazy(() => import("./pages/gates/ServiceGate"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const ChangePassword = lazy(() => import("./pages/ChangePassword"));
 const AdminLeads = lazy(() => import("./pages/AdminLeads"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
@@ -227,6 +228,7 @@ const App = () => (
             <Route path="/leads" element={<LeadLanding />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/change-password" element={<ChangePassword />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/legal" element={<LegalIndex />} />

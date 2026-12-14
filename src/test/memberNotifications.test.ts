@@ -6,6 +6,7 @@ import {
   notificationPlaceholders,
   whatsappLinkFor,
   DEFAULT_WELCOME_MESSAGE,
+  credentialWhatsappLinkFor,
 } from "@/lib/memberNotifications"
 
 describe("member ID notification templates", () => {
@@ -71,6 +72,36 @@ describe("member ID notification templates", () => {
       status: "Active",
     })
     expect(decodeURIComponent(link.split("?text=")[1])).toBe("ID: NL072745230926 on 23 Sep 2026")
+  })
+
+  it("builds a separate credentials message with the selected member's temporary password", () => {
+    const link = credentialWhatsappLinkFor({
+      mobile: "9876543210",
+      memberName: "NATHIYA S",
+      memberCode: "NL072745230926",
+      temporaryPassword: "OnlyThisMember123!",
+    })
+    const message = decodeURIComponent(link.split("?text=")[1])
+    expect(message).toContain("🔐 NEWLIFE – YOUR LOGIN CREDENTIALS")
+    expect(message).toContain("🆔 Member ID: NL072745230926")
+    expect(message).toContain("🔑 Password: OnlyThisMember123!")
+    expect(message).toContain("🌐 Login: https://newlifeecom.shop/login")
+    expect(message).toContain("change this temporary password at first login")
+  })
+
+  it("never mixes credentials between two members", () => {
+    const first = decodeURIComponent(credentialWhatsappLinkFor({
+      mobile: "9876543210", memberName: "First", memberCode: "NLFIRST", temporaryPassword: "FirstPass123!",
+    }).split("?text=")[1])
+    const second = decodeURIComponent(credentialWhatsappLinkFor({
+      mobile: "9876543211", memberName: "Second", memberCode: "NLSECOND", temporaryPassword: "SecondPass123!",
+    }).split("?text=")[1])
+    expect(first).toContain("NLFIRST")
+    expect(first).toContain("FirstPass123!")
+    expect(first).not.toContain("NLSECOND")
+    expect(first).not.toContain("SecondPass123!")
+    expect(second).toContain("NLSECOND")
+    expect(second).toContain("SecondPass123!")
   })
 
   it("formats an ISO date without shifting it across time zones", () => {

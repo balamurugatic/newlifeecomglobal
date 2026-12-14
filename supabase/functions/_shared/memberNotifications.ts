@@ -67,6 +67,15 @@ export const DEFAULT_WELCOME_MESSAGE =
   "💚 Dream Big. Grow Together. Achieve More.\n\n" +
   "**NEWLIFE GLOBAL**\n" +
   "*Your Growth Is Our Mission.* 🚀";
+export const DEFAULT_CREDENTIAL_MESSAGE =
+  "🔐 NEWLIFE – YOUR LOGIN CREDENTIALS\n\n" +
+  "Hi {{member_name}},\n\n" +
+  "Your NEWLIFE account login details are ready.\n\n" +
+  "🆔 Member ID: {{member_id}}\n" +
+  "🔑 Password: {{password}}\n" +
+  "🌐 Login: {{login_url}}\n\n" +
+  "Please keep your login credentials secure and change this temporary password at first login.\n\n" +
+  "Welcome to NEWLIFE GLOBAL!";
 
 export const DEFAULT_SETTINGS: NotificationSettings = {
   email_enabled: true,
@@ -125,6 +134,32 @@ export function buildMemberWhatsAppLink(
   return buildWhatsAppLink(
     input.mobile,
     renderTemplate(template, notificationPlaceholders(input)),
+  );
+}
+
+export function credentialPlaceholders(
+  input: MemberNotificationInput,
+  temporaryPassword: string,
+): Record<string, string> {
+  return {
+    member_name: input.memberName,
+    member_id: input.memberCode,
+    password: temporaryPassword,
+    login_url: MEMBER_LOGIN_URL,
+  };
+}
+
+/** Separate credentials-only wa.me message; never reused for the welcome. */
+export function buildMemberCredentialsWhatsAppLink(
+  input: MemberNotificationInput,
+  temporaryPassword: string,
+): string {
+  return buildWhatsAppLink(
+    input.mobile,
+    renderTemplate(
+      DEFAULT_CREDENTIAL_MESSAGE,
+      credentialPlaceholders(input, temporaryPassword),
+    ),
   );
 }
 

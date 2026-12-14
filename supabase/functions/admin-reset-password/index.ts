@@ -1,90 +1,102 @@
-// Admin password reset: sends a Supabase password-recovery email to the target user.
-// Caller must be authenticated as an admin.
+// Admin password recovery and one-time temporary-password viewing.
+// Existing passwords are never retrieved or stored. A viewed password is a new
+// temporary replacement, requires change at next login, and is audit logged.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.23.8";
+import { getCaller } from "../_shared/caller.ts";
+import {
+  generateTemporaryPassword,
+  setTemporaryPassword,
+} from "../_shared/temporaryPassword.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-const json = (b: any, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+const BodySchema = z.object({
+  user_id: z.string().uuid(),
+  new_password: z.string().min(6).max(128).optional(),
+  generate_and_reveal: z.boolean().optional(),
+});
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const { user_id, new_password, generate_and_reveal } = await req.json();
-    if (!user_id) return json({ error: "user_id required" }, 400);
+    const parsed = BodySchema.safeParse(await req.json());
+    if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
+    const { user_id, new_password, generate_and_reveal } = parsed.data;
 
-    const supabase = createClient(
+    const caller = await getCaller(req);
+    if (!caller.userId || !caller.isAdmin) return json({ error: "Admin access required" }, 403);
+
+    const authHeader = req.headers.get("Authorization") || "";
+    if (!caller.internal) {
+      const userClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: twoFactorSatisfied, error: twoFactorError } = await userClient.rpc("admin_2fa_satisfied");
+      if (twoFactorError || !twoFactorSatisfied) {
+        return json({ error: "Two-factor verification required" }, 403);
+      }
+    }
+
+    const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const { data: target, error: targetError } = await admin.auth.admin.getUserById(user_id);
+    if (targetError || !target.user?.email) return json({ error: "User not found" }, 404);
 
-    // Verify caller is admin
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "Missing auth" }, 401);
-    const { data: caller } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (!caller?.user) return json({ error: "Unauthorized" }, 401);
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: caller.user.id,
-      _role: "admin",
-    });
-    if (!isAdmin) return json({ error: "Admin only" }, 403);
+    const recordAccess = async (action: string, details: Record<string, unknown>) => {
+      const { error } = await admin.from("admin_activity_logs").insert({
+        admin_id: caller.userId,
+        target_user_id: user_id,
+        action,
+        details,
+      });
+      if (error) throw new Error(`Audit record failed: ${error.message}`);
+    };
 
-    // Get target user email
-    const { data: target, error: gErr } = await supabase.auth.admin.getUserById(user_id);
-    if (gErr || !target.user) return json({ error: gErr?.message || "User not found" }, 404);
-
-    // If admin supplied a new password — set it directly.
     if (new_password) {
-      const { error } = await supabase.auth.admin.updateUserById(user_id, { password: new_password });
-      if (error) return json({ error: error.message }, 400);
-      await supabase.from("admin_activity_logs").insert({
-        admin_id: caller.user.id,
-        target_user_id: user_id,
-        action: "admin_set_password",
-        details: { method: "direct" },
+      const password = await setTemporaryPassword(admin, user_id, new_password);
+      await recordAccess("admin_set_temporary_password", {
+        method: "direct",
+        must_change_password: true,
       });
-      return json({ success: true, mode: "direct", password: new_password });
+      return json({ success: true, mode: "direct", password });
     }
 
-    // Generate a strong temp password and reveal it to the admin once.
     if (generate_and_reveal) {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-      let pw = "";
-      const buf = new Uint8Array(12);
-      crypto.getRandomValues(buf);
-      for (let i = 0; i < buf.length; i++) pw += chars[buf[i] % chars.length];
-      pw += "@9";
-      const { error } = await supabase.auth.admin.updateUserById(user_id, { password: pw });
-      if (error) return json({ error: error.message }, 400);
-      await supabase.from("admin_activity_logs").insert({
-        admin_id: caller.user.id,
-        target_user_id: user_id,
-        action: "admin_generate_password",
-        details: { method: "generated_revealed" },
+      const password = await setTemporaryPassword(admin, user_id, generateTemporaryPassword());
+      await recordAccess("admin_view_temporary_password", {
+        method: "temporary_reset_revealed",
+        must_change_password: true,
       });
-      return json({ success: true, mode: "generated", password: pw, email: target.user.email });
+      return json({
+        success: true,
+        mode: "generated",
+        password,
+        email: target.user.email,
+      });
     }
 
-    // Otherwise: email a recovery link to user
-    const { error: rErr } = await supabase.auth.resetPasswordForEmail(target.user.email!, {
+    const { error: resetError } = await admin.auth.resetPasswordForEmail(target.user.email, {
       redirectTo: "https://newlifeecom.shop/reset-password",
     });
-    if (rErr) return json({ error: rErr.message }, 400);
+    if (resetError) return json({ error: resetError.message }, 400);
 
-    await supabase.from("admin_activity_logs").insert({
-      admin_id: caller.user.id,
-      target_user_id: user_id,
-      action: "admin_reset_password",
-      details: { method: "email_link" },
-    });
-
+    await recordAccess("admin_reset_password", { method: "email_link" });
     return json({ success: true, mode: "email", to: target.user.email });
-  } catch (e: any) {
-    console.error("admin-reset-password error", e);
-    return json({ error: e?.message || String(e) }, 500);
+  } catch (error: any) {
+    console.error("admin-reset-password error", error?.message || String(error));
+    return json({ error: error?.message || String(error) }, 500);
   }
 });

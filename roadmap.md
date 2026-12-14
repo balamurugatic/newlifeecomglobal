@@ -20,3 +20,9 @@
 
 - [x] Remove only the Service Entry package selector and resolve its active package directly from E-PIN PV.
 - [x] Verify automatic submission, unchanged member-portal selection, and the existing registration validation.
+
+# Temporary credential notifications
+
+- [x] Add separate, duplicate-safe credential email and wa.me delivery after member activation.
+- [x] Add audited admin temporary-password viewing and mandatory first-login password change.
+- [x] Run notification, registration, security, build and browser regression checks without using live member credentials.

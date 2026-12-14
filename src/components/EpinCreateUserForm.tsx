@@ -17,6 +17,7 @@ import PackagePicker, { type PackageOption } from "@/components/registration/Pac
 import { lookupRegistrationSponsor } from "@/lib/registrationSponsor";
 import { findMatchingEpinPackage } from "@/lib/epinPackage";
 import { finishSubmission, tryStartSubmission } from "@/lib/submissionGuard";
+import { credentialWhatsappLinkFor } from "@/lib/memberNotifications";
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
@@ -281,6 +282,12 @@ const EpinCreateUserForm = ({ source }: Props) => {
   const backHref = source === "service-center" ? "/service-center/dashboard" : "/dashboard";
 
   if (result) {
+    const credentialsWaLink = result.credentials_wa_link || credentialWhatsappLinkFor({
+      mobile: cleanMobile,
+      memberName: fullName.trim(),
+      memberCode: result.member_code,
+      temporaryPassword: result.password,
+    });
     return (
       <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
         <Card className="border-emerald-500/30 bg-emerald-500/5">
@@ -303,9 +310,14 @@ const EpinCreateUserForm = ({ source }: Props) => {
           </CardContent>
         </Card>
         <div className="flex flex-wrap gap-2">
-          <Button asChild>
+          <Button asChild variant="outline">
             <a href={result.wa_link} target="_blank" rel="noopener">
-              <MessageCircle className="w-4 h-4 mr-1" /> Send via WhatsApp
+              <MessageCircle className="w-4 h-4 mr-1" /> Send Welcome via WhatsApp
+            </a>
+          </Button>
+          <Button asChild>
+            <a href={credentialsWaLink} target="_blank" rel="noopener">
+              <MessageCircle className="w-4 h-4 mr-1" /> Send Credentials via WhatsApp
             </a>
           </Button>
           <Button variant="outline" onClick={() => {

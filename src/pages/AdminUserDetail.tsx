@@ -13,7 +13,7 @@ import {
   TrendingUp, ShoppingCart, Network,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
-import { DEFAULT_WELCOME_MESSAGE, whatsappLinkFor } from "@/lib/memberNotifications";
+import { DEFAULT_WELCOME_MESSAGE, whatsappLinkFor, credentialWhatsappLinkFor } from "@/lib/memberNotifications";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -50,6 +50,7 @@ const AdminUserDetail = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({});
   const [revealedPw, setRevealedPw] = useState<string | null>(null);
+  const [activationLinks, setActivationLinks] = useState<{ welcome: string | null; credentials: string | null } | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [edit, setEdit] = useState<any>({});
   const [saving, setSaving] = useState(false);
@@ -119,11 +120,14 @@ const AdminUserDetail = () => {
       if (becameActive) {
         const { data: welcome, error: welcomeError } = await supabase.functions.invoke(
           "send-welcome-email",
-          { body: { user_id: userId } },
+          { body: { user_id: userId, issue_credentials: becameActive } },
         );
+        if (welcome?.wa_link || welcome?.credentials_wa_link) {
+          setActivationLinks({ welcome: welcome.wa_link || null, credentials: welcome.credentials_wa_link || null });
+        }
         toastTitle = welcomeError || welcome?.success === false
-          ? "Member activated, but the welcome email was not queued"
-          : "Member activated and welcome email queued";
+          ? "Member activated, but a notification was not sent"
+          : "Member activated; welcome and credential notifications prepared";
       }
       toast({ title: toastTitle });
       setEditOpen(false);
@@ -247,7 +251,6 @@ const AdminUserDetail = () => {
   const resetPassword = async () => {
     const { error } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: userId } });
     if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
-    await logAction("reset_password");
     toast({ title: "Password reset email sent" });
   };
 
@@ -257,7 +260,6 @@ const AdminUserDetail = () => {
     });
     if (error || !r?.password) return toast({ title: "Error", description: error?.message || "Failed", variant: "destructive" });
     setRevealedPw(r.password);
-    await logAction("admin_generate_password");
   };
 
   const resendWelcomeEmail = async () => {
@@ -375,9 +377,25 @@ const AdminUserDetail = () => {
             <Button size="sm" variant="outline" onClick={resetPassword}>
               <KeyRound className="w-4 h-4 mr-1" /> Reset (Email Link)
             </Button>
-            <Button size="sm" variant="outline" onClick={resetAndReveal}>
-              <Eye className="w-4 h-4 mr-1" /> Reset & Reveal
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <Eye className="w-4 h-4 mr-1" /> View Password
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Generate a temporary password?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The current password cannot be retrieved. A new temporary password will be shown once, the old password will stop working, and the member must change it at next login. This access is recorded in the admin audit log.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={resetAndReveal}>View Temporary Password</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <Button size="sm" variant={isSuspended ? "default" : "outline"} onClick={toggleSuspend}>
               <Power className="w-4 h-4 mr-1" /> {isSuspended ? "Reactivate" : "Suspend"}
             </Button>
@@ -612,17 +630,28 @@ const AdminUserDetail = () => {
         </Section>
       </div>
 
+      <Dialog open={!!activationLinks} onOpenChange={(open) => !open && setActivationLinks(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Member Activated — Send Notifications</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Send the welcome first, then send the separate temporary credentials.</p>
+          <div className="space-y-2">
+            {activationLinks?.welcome && <Button asChild variant="outline" className="w-full"><a href={activationLinks.welcome} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Welcome via WhatsApp</a></Button>}
+            {activationLinks?.credentials && <Button asChild className="w-full"><a href={activationLinks.credentials} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Credentials via WhatsApp</a></Button>}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Reset & Reveal dialog */}
       <Dialog open={!!revealedPw} onOpenChange={(o) => !o && setRevealedPw(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5" /> New Password Generated
+              <KeyRound className="w-5 h-5" /> Temporary Password
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">
-              Save and share this password securely. It will not be shown again.
+              The old password no longer works. Share this temporary password securely; it will not be shown again and must be changed at next login.
             </p>
             <div className="flex items-center gap-2 p-3 bg-muted rounded-lg font-mono text-base break-all">
               <span className="flex-1">{revealedPw}</span>
@@ -634,13 +663,16 @@ const AdminUserDetail = () => {
               </Button>
             </div>
             <Button className="w-full" onClick={() => {
-              const mobile = (data.profile?.mobile || "").replace(/\D/g, "");
-              if (!mobile || !revealedPw) return;
-              const num = mobile.length === 10 ? "91" + mobile : mobile;
-              const msg = `🔐 NEWLIFE Login Update\n\nMember ID: ${data.member?.member_code || ""}\nNew Password: ${revealedPw}\nLogin: https://newlifeecom.shop/login\n\nPlease change after logging in.`;
-              window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+              if (!revealedPw) return;
+              const link = credentialWhatsappLinkFor({
+                mobile: data.profile?.mobile || "",
+                memberName: data.profile?.full_name || "NEWLIFE Member",
+                memberCode: data.member?.member_code || "",
+                temporaryPassword: revealedPw,
+              });
+              window.open(link, "_blank", "noopener");
             }}>
-              <MessageCircle className="w-4 h-4 mr-1" /> Send via WhatsApp
+              <MessageCircle className="w-4 h-4 mr-1" /> Send Credentials via WhatsApp
             </Button>
           </div>
         </DialogContent>

@@ -2,7 +2,8 @@
 // Creates auth user (auto-confirmed) → handle_new_user trigger fills profile/role/wallet
 // → auto_place_member RPC places member in MLM tree
 // → generates Welcome Letter + GST Invoice PDFs (stored in user-documents bucket)
-// → sends branded welcome email + returns a free wa.me link without credentials.
+// → sends branded welcome email, then separate temporary credentials,
+// → and returns free wa.me links for both messages.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
@@ -10,6 +11,7 @@ import {
   DEFAULT_SETTINGS,
   recordMemberNotification,
 } from "../_shared/memberNotifications.ts";
+import { recordMemberCredentialsNotification } from "../_shared/credentialNotifications.ts";
 import { withPlacementRetry } from "../_shared/placementRetry.ts";
 
 const corsHeaders = {
@@ -148,6 +150,7 @@ Deno.serve(async (req) => {
       password,
       email_confirm: true,
       user_metadata: { full_name, mobile },
+      app_metadata: { must_change_password: true },
     });
     if (cuErr || !created.user) {
       return json({ error: cuErr?.message || "Failed to create user" }, 400);
@@ -229,13 +232,16 @@ Deno.serve(async (req) => {
       status: "Active",
     };
     let notificationWaLink: string | null = null;
+    let credentialsWaLink: string | null = null;
 
-    // Per-Member-ID notification email. Non-blocking: the member is already
-    // active, so a delivery problem must never fail member creation.
+    // Welcome first, then the separate credentials message. Both are
+    // non-blocking and have independent per-Member-ID duplicate protection.
     if (send_email && m?.member_code) {
       try {
         const notification = await recordMemberNotification(supabase, notificationInput);
         notificationWaLink = notification.waLink;
+        const credentials = await recordMemberCredentialsNotification(supabase, notificationInput, password);
+        credentialsWaLink = credentials.waLink;
       } catch (e) {
         console.warn("member notification failed:", e);
       }
@@ -261,6 +267,7 @@ Deno.serve(async (req) => {
       member_code: m?.member_code,
       password,
       wa_link: waLink,
+      credentials_wa_link: credentialsWaLink,
       docs: docResults.map((r) => r.status),
     });
   } catch (e: any) {

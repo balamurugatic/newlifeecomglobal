@@ -15,11 +15,13 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { credentialWhatsappLinkFor } from "@/lib/memberNotifications";
 import { useToast } from "@/hooks/use-toast";
 import {
   Search, Users, Shield, ShieldCheck, Trash2, Eye, Power,
   KeyRound, FileSpreadsheet, FileText, ChevronLeft, ChevronRight,
-  UserCheck, UserX, Filter, X, Undo2, Flame,
+  UserCheck, UserX, Filter, X, Undo2, Flame, Copy, MessageCircle,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -61,6 +63,10 @@ const AdminUsers = () => {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
+  const [revealing, setRevealing] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<{
+    password: string; memberCode: string; fullName: string; mobile: string | null;
+  } | null>(null);
 
   // Filters
   const [search, setSearch] = useState("");
@@ -260,8 +266,25 @@ const AdminUsers = () => {
   const resetPassword = async (userId: string) => {
     const { error } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: userId } });
     if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
-    await logAction("reset_password", userId);
     toast({ title: "Password reset email sent" });
+  };
+
+  const viewPassword = async (user: { user_id: string; member_code: string; full_name: string; mobile: string | null }) => {
+    setRevealing(user.user_id);
+    const { data, error } = await supabase.functions.invoke("admin-reset-password", {
+      body: { user_id: user.user_id, generate_and_reveal: true },
+    });
+    setRevealing(null);
+    if (error || !data?.password) {
+      toast({ title: "Password not generated", description: error?.message || data?.error || "Please try again.", variant: "destructive" });
+      return;
+    }
+    setRevealed({
+      password: data.password,
+      memberCode: user.member_code,
+      fullName: user.full_name,
+      mobile: user.mobile,
+    });
   };
 
   const exportRows = filtered.map(u => ({
@@ -576,6 +599,25 @@ const AdminUsers = () => {
                                 title={u.suspended_at ? "Reactivate" : "Suspend"}>
                                 <Power className={`w-4 h-4 ${u.suspended_at ? "text-amber-600" : ""}`} />
                               </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button size="icon" variant="ghost" title="View Password" disabled={revealing === u.user_id}>
+                                    <Eye className="w-4 h-4" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>View a temporary password for {u.member_code}?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      The existing password cannot be retrieved. This creates and shows a new temporary password once. The old password stops working, the member must change it at next login, and this access is recorded in the admin audit log.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => viewPassword(u)}>View Temporary Password</AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                               <Button size="icon" variant="ghost" onClick={() => resetPassword(u.user_id)} title="Reset Password">
                                 <KeyRound className="w-4 h-4" />
                               </Button>
@@ -653,6 +695,36 @@ const AdminUsers = () => {
           </div>
         )}
       </div>
+
+      <Dialog open={!!revealed} onOpenChange={(open) => !open && setRevealed(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Temporary Password for {revealed?.memberCode}</DialogTitle>
+            <DialogDescription>
+              Shown once. The old password no longer works, and the member must change this temporary password at next login.
+            </DialogDescription>
+          </DialogHeader>
+          {revealed && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 rounded-lg bg-muted p-3 font-mono break-all">
+                <span className="flex-1">{revealed.password}</span>
+                <Button size="icon" variant="ghost" title="Copy password" onClick={async () => {
+                  await navigator.clipboard.writeText(revealed.password);
+                  toast({ title: "Password copied" });
+                }}><Copy className="w-4 h-4" /></Button>
+              </div>
+              <Button className="w-full" onClick={() => window.open(credentialWhatsappLinkFor({
+                mobile: revealed.mobile || "",
+                memberName: revealed.fullName,
+                memberCode: revealed.memberCode,
+                temporaryPassword: revealed.password,
+              }), "_blank", "noopener")}>
+                <MessageCircle className="w-4 h-4 mr-2" /> Send Credentials via WhatsApp
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };

@@ -17,7 +17,8 @@ import logo from "@/assets/logo.png";
  * Welcome / Account Activation page.
  * Reads details from either navigation state (preferred, from create flow)
  * or URL query params (for direct sharing).
- * Example: /welcome?member_name=Ravi&member_id=NL482917151226&email=x@y.com&password=Temp%40123&sponsor_id=NL136046200626
+ * Example: /welcome?member_name=Ravi&member_id=NL482917151226&email=x@y.com&sponsor_id=NL136046200626
+ * Passwords are never accepted in navigation state or URL parameters.
  */
 
 const BRAND_PRIMARY = "#0B5ED7"; // Royal Blue
@@ -35,7 +36,6 @@ const useActivationDetails = () => {
     member_name: state?.member_name || params.get("member_name") || "New Member",
     member_id:   state?.member_id   || params.get("member_id")   || "—",
     email:       state?.email       || params.get("email")       || "—",
-    password:    state?.password    || params.get("password")    || "",
     login_url:   state?.login_url   || params.get("login_url")   || defaultLogin,
     sponsor_id:  state?.sponsor_id  || params.get("sponsor_id")  || "—",
   };
@@ -106,7 +106,6 @@ Congratulations! Your NEWLIFE account has been *successfully activated*.
 
 👤 *Member ID:* ${d.member_id}
 📧 *Email:* ${d.email}
-🔑 *Password:* ${d.password}
 🌐 *Login:* ${d.login_url}
 🤝 *Sponsor ID:* ${d.sponsor_id}
 
@@ -201,7 +200,6 @@ _"Your Growth Is Our Mission"_
                 <div className="space-y-3">
                   <CopyRow label="Member ID" value={d.member_id} />
                   <CopyRow label="Email" value={d.email} />
-                  {d.password && <CopyRow label="Password" value={d.password} masked />}
                   <CopyRow label="Login Portal" value={d.login_url} />
                   <CopyRow label="Sponsor ID" value={d.sponsor_id} />
                 </div>
@@ -256,7 +254,7 @@ _"Your Growth Is Our Mission"_
             <ShieldAlert className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-yellow-900 dark:text-yellow-100">
               <span className="font-semibold">Security Notice: </span>
-              Keep your login credentials confidential. After your first login, please change your password immediately for better security.
+              Keep your login credentials confidential. They arrive in a separate message; change the temporary password at first login.
             </p>
           </motion.div>
 

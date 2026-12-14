@@ -4,7 +4,7 @@
 // Runs the same automation as admin-create-user:
 //   create auth user -> profile/role/wallet trigger -> auto_place_member ->
 //   mark E-PIN used -> generate Welcome Letter + GST Invoice -> send welcome email
-//   -> return a free wa.me welcome link without credentials.
+//   -> return free wa.me links for the welcome and separate credentials.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -14,6 +14,7 @@ import {
   DEFAULT_SETTINGS,
   recordMemberNotification,
 } from "../_shared/memberNotifications.ts";
+import { recordMemberCredentialsNotification } from "../_shared/credentialNotifications.ts";
 import { withPlacementRetry } from "../_shared/placementRetry.ts";
 
 const json = (b: any, s = 200) =>
@@ -191,6 +192,7 @@ Deno.serve(async (req) => {
       password,
       email_confirm: true,
       user_metadata: { full_name, mobile },
+      app_metadata: { must_change_password: true },
     });
     if (cuErr || !created.user) return fail(cuErr?.message || "Failed to create user");
     const userId = created.user.id;
@@ -259,15 +261,22 @@ Deno.serve(async (req) => {
           amount: pkgAmount,
         },
       }),
-      recordMemberNotification(admin, notificationInput),
+      (async () => {
+        const welcome = await recordMemberNotification(admin, notificationInput);
+        const credentials = await recordMemberCredentialsNotification(admin, notificationInput, password);
+        return { welcome, credentials };
+      })(),
     ]);
 
-    // The free wa.me receipt uses the same admin-editable template as Admin.
-    // It intentionally contains no password, OTP, PAN or Aadhaar number.
+    // The welcome stays credential-free; the second wa.me link carries only
+    // this member's temporary credentials and is never stored in history.
     const notificationResult = postResults[2];
     const waLink = notificationResult.status === "fulfilled"
-      ? notificationResult.value.waLink
+      ? notificationResult.value.welcome.waLink
       : buildMemberWhatsAppLink(notificationInput, DEFAULT_SETTINGS.whatsapp_template);
+    const credentialsWaLink = notificationResult.status === "fulfilled"
+      ? notificationResult.value.credentials.waLink
+      : null;
 
     return json({
       success: true,
@@ -275,6 +284,7 @@ Deno.serve(async (req) => {
       member_code: memberCode,
       password,
       wa_link: waLink,
+      credentials_wa_link: credentialsWaLink,
       package: pkgName,
       amount: pkgAmount,
     });

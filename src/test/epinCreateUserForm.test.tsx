@@ -137,6 +137,12 @@ describe("E-PIN registration package assignment", () => {
       }),
     });
     await screen.findByText("User created successfully");
+    expect(screen.getByRole("link", { name: "Send Welcome via WhatsApp" })).toBeInTheDocument();
+    const credentialLink = screen.getByRole("link", { name: "Send Credentials via WhatsApp" });
+    const message = decodeURIComponent(credentialLink.getAttribute("href")?.split("?text=")[1] || "");
+    expect(message).toContain("NL999999");
+    expect(message).toContain("generated-password");
+    expect(message).not.toContain("NL123456");
   });
 
   it("keeps the separate member-portal package selector", async () => {

@@ -203,14 +203,14 @@ const AdminNotifications = () => {
           <div>
             <h1 className="font-display text-2xl font-bold">Member ID Notifications</h1>
             <p className="text-sm text-muted-foreground">
-              One automatic email per Member ID, plus a free WhatsApp link for each one.
+              Welcome first, then a separate temporary-credentials email and free WhatsApp link for each Member ID.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: "Total notified", value: counts.total },
+            { label: "Notification events", value: counts.total },
             { label: "Emails sent", value: counts.sent },
             { label: "Waiting", value: counts.pending },
             { label: "Failed", value: counts.failed },
@@ -235,7 +235,7 @@ const AdminNotifications = () => {
               <div>
                 <Label htmlFor="email-enabled" className="cursor-pointer">Send an email for every new Member ID</Label>
                 <p className="text-xs text-muted-foreground">
-                  Each Member ID gets its own email. Passwords, OTPs, PAN and Aadhaar are never included.
+                  The welcome never contains passwords, OTPs, PAN or Aadhaar. Temporary credentials are sent separately and are never stored here.
                 </p>
               </div>
               <Switch
@@ -355,7 +355,10 @@ const AdminNotifications = () => {
                   <TableBody>
                     {filtered.map((row) => (
                       <TableRow key={row.id}>
-                        <TableCell className="font-mono text-xs">{row.member_code}</TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {row.member_code}
+                          <Badge variant="outline" className="ml-2 text-[10px]">{row.event_key.startsWith("member-credentials:") ? "Credentials" : "Welcome"}</Badge>
+                        </TableCell>
                         <TableCell className="text-xs">
                           {row.member_name}
                           <div className="text-muted-foreground">{row.email}</div>
@@ -391,7 +394,8 @@ const AdminNotifications = () => {
                             size="sm"
                             variant="outline"
                             className="mr-2"
-                            disabled={busyId === row.id || !settings.whatsapp_enabled}
+                            disabled={busyId === row.id || !settings.whatsapp_enabled || row.event_key.startsWith("member-credentials:")}
+                            title={row.event_key.startsWith("member-credentials:") ? "Credential links are shown only when the temporary password is issued" : "Open welcome WhatsApp message"}
                             onClick={() =>
                               window.open(
                                 whatsappLinkFor(settings.whatsapp_template, {
@@ -414,7 +418,8 @@ const AdminNotifications = () => {
                             size="sm"
                             variant="outline"
                             className="mr-2"
-                            disabled={busyId === row.id || !settings.email_enabled}
+                            disabled={busyId === row.id || !settings.email_enabled || row.event_key.startsWith("member-credentials:")}
+                            title={row.event_key.startsWith("member-credentials:") ? "Passwords are not stored; issue a new temporary password from Member Management" : "Retry welcome email"}
                             onClick={() => retry(row)}
                           >
                             <RotateCw className="w-3.5 h-3.5 mr-1" /> Retry

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import PackagePicker, { PackageOption } from "@/components/registration/PackagePicker";
 import { finishSubmission, tryStartSubmission } from "@/lib/submissionGuard";
+import { credentialWhatsappLinkFor } from "@/lib/memberNotifications";
 
 const AdminCreateUser = () => {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const AdminCreateUser = () => {
   const [loading, setLoading] = useState(false);
   const submittingRef = useRef(false);
   const [result, setResult] = useState<{
-    user_id: string; member_code: string; password: string; wa_link: string;
+    user_id: string; member_code: string; password: string; wa_link: string; credentials_wa_link?: string | null;
   } | null>(null);
 
   const lookupSponsor = async (codeArg?: string) => {
@@ -127,6 +128,12 @@ const AdminCreateUser = () => {
   };
 
   if (result) {
+    const credentialsWaLink = result.credentials_wa_link || credentialWhatsappLinkFor({
+      mobile: mobile.trim(),
+      memberName: fullName.trim(),
+      memberCode: result.member_code,
+      temporaryPassword: result.password,
+    });
     return (
       <AdminLayout>
         <div className="p-6 max-w-2xl mx-auto space-y-6">
@@ -150,9 +157,14 @@ const AdminCreateUser = () => {
           </Card>
 
           <div className="flex flex-wrap gap-2">
-            <Button asChild>
+            <Button asChild variant="outline">
               <a href={result.wa_link} target="_blank" rel="noopener">
-                <MessageCircle className="w-4 h-4 mr-1" /> Send via WhatsApp
+                <MessageCircle className="w-4 h-4 mr-1" /> Send Welcome via WhatsApp
+              </a>
+            </Button>
+            <Button asChild>
+              <a href={credentialsWaLink} target="_blank" rel="noopener">
+                <MessageCircle className="w-4 h-4 mr-1" /> Send Credentials via WhatsApp
               </a>
             </Button>
             <Button variant="outline" onClick={() => navigate(`/admin/users/${result.user_id}`)}>

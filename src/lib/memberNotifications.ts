@@ -22,6 +22,15 @@ export const DEFAULT_WELCOME_MESSAGE =
   "💚 Dream Big. Grow Together. Achieve More.\n\n" +
   "**NEWLIFE GLOBAL**\n" +
   "*Your Growth Is Our Mission.* 🚀"
+export const DEFAULT_CREDENTIAL_MESSAGE =
+  "🔐 NEWLIFE – YOUR LOGIN CREDENTIALS\n\n" +
+  "Hi {{member_name}},\n\n" +
+  "Your NEWLIFE account login details are ready.\n\n" +
+  "🆔 Member ID: {{member_id}}\n" +
+  "🔑 Password: {{password}}\n" +
+  "🌐 Login: {{login_url}}\n\n" +
+  "Please keep your login credentials secure and change this temporary password at first login.\n\n" +
+  "Welcome to NEWLIFE GLOBAL!"
 
 export interface NotificationPlaceholders {
   member_name: string
@@ -105,5 +114,22 @@ export function whatsappLinkFor(
   return buildWhatsAppLink(
     input.mobile,
     renderTemplate(template, notificationPlaceholders(input)),
+  )
+}
+
+export function credentialWhatsappLinkFor(input: {
+  mobile: string
+  memberName: string
+  memberCode: string
+  temporaryPassword: string
+}): string {
+  return buildWhatsAppLink(
+    input.mobile,
+    renderTemplate(DEFAULT_CREDENTIAL_MESSAGE, {
+      member_name: input.memberName,
+      member_id: input.memberCode,
+      password: input.temporaryPassword,
+      login_url: MEMBER_LOGIN_URL,
+    }),
   )
 }

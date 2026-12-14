@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Network, UserPlus, Users, Search, Home } from "lucide-react";
+import { Network, UserPlus, Users, Search, Home, MessageCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import BinaryTreeView, { TreeMember, TreeProfile } from "@/components/mlm/BinaryTreeView";
@@ -30,6 +30,9 @@ const AdminMLMTree = () => {
   const [newPackage, setNewPackage] = useState<"4999" | "9999">("4999");
   const [creating, setCreating] = useState(false);
   const [sponsorPreview, setSponsorPreview] = useState<{ name: string; code: string; id: string } | null>(null);
+  const [notificationLinks, setNotificationLinks] = useState<{
+    memberCode: string; welcome: string | null; credentials: string | null;
+  } | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -136,9 +139,24 @@ const AdminMLMTree = () => {
       const { data: newMember } = await supabase
         .from("mlm_members").select("member_code").eq("id", memberId).maybeSingle();
 
+      const { data: notification } = await supabase.functions.invoke("send-welcome-email", {
+        body: { user_id: authData.user.id, issue_credentials: true },
+      });
+      if (notification?.wa_link || notification?.credentials_wa_link) {
+        setNotificationLinks({
+          memberCode: newMember?.member_code || "",
+          welcome: notification.wa_link || null,
+          credentials: notification.credentials_wa_link || null,
+        });
+      }
+
       toast({
         title: "🎉 Member Added",
-        description: `${newName} (${newMember?.member_code || ""}) placed ${placementPosition.toUpperCase()} under ${sponsorPreview.code}. Temporary password: ${tempPassword} — share it securely; they should change it after first login.`,
+        description: notification?.skipped === "member_not_active"
+          ? `${newName} was placed. Welcome and credentials will be issued after activation.`
+          : (notification?.wa_link || notification?.credentials_wa_link)
+            ? `${newName} (${newMember?.member_code || ""}) was placed. Send the welcome and then the credentials.`
+            : `${newName} was placed. Use View Password in User Management to issue temporary credentials.`,
       });
 
       setShowCreateDialog(false);
@@ -306,6 +324,27 @@ const AdminMLMTree = () => {
               <Button onClick={handleCreateUser} disabled={creating} className="w-full">
                 {creating ? "Creating..." : "Create & Place Member"}
               </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!notificationLinks} onOpenChange={(open) => !open && setNotificationLinks(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Member Notifications for {notificationLinks?.memberCode}</DialogTitle>
+            </DialogHeader>
+            <p className="text-sm text-muted-foreground">Send the welcome first, then send the separate temporary credentials.</p>
+            <div className="space-y-2">
+              {notificationLinks?.welcome && (
+                <Button asChild variant="outline" className="w-full">
+                  <a href={notificationLinks.welcome} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Welcome via WhatsApp</a>
+                </Button>
+              )}
+              {notificationLinks?.credentials && (
+                <Button asChild className="w-full">
+                  <a href={notificationLinks.credentials} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Credentials via WhatsApp</a>
+                </Button>
+              )}
             </div>
           </DialogContent>
         </Dialog>
