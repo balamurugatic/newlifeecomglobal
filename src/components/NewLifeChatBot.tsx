@@ -48,7 +48,11 @@ const NewLifeChatBot = () => {
 
     try {
       const { data: sess } = await supabase.auth.getSession();
-      const token = sess.session?.access_token || ANON;
+      const token = sess.session?.access_token;
+      if (!token) {
+        setMessages((m) => [...m, { role: "assistant", content: "Please sign in to use the AI assistant." }]);
+        return;
+      }
       const resp = await fetch(`${SUPABASE_URL}/functions/v1/ai-chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: ANON, Authorization: `Bearer ${token}` },
