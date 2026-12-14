@@ -24,6 +24,7 @@ export type Database = {
           updated_at: string
           user_id: string
           verified_at: string | null
+          verified_session_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -35,6 +36,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           verified_at?: string | null
+          verified_session_id?: string | null
         }
         Update: {
           backup_codes?: string[] | null
@@ -45,6 +47,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           verified_at?: string | null
+          verified_session_id?: string | null
         }
         Relationships: []
       }
@@ -5643,6 +5646,10 @@ export type Database = {
       add_repurchase_pv_to_tree: {
         Args: { p_member_id: string; p_pv: number }
         Returns: undefined
+      }
+      admin_2fa_satisfied: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       admin_adjust_affiliate_wallet: {
         Args: { p_amount: number; p_note: string; p_user_id: string }

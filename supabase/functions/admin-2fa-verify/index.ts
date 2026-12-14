@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
       });
     }
     const userId = claimsData.claims.sub as string;
+    const sessionId = (claimsData.claims as any).session_id as string | undefined;
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const update: any = { last_used_at: new Date().toISOString() };
+    const update: any = { last_used_at: new Date().toISOString(), verified_session_id: sessionId ?? null };
     if (mode === "enroll") {
       update.enabled = true;
       update.verified_at = new Date().toISOString();

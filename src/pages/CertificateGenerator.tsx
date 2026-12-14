@@ -1,19 +1,21 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { Award, Download, ArrowLeft } from "lucide-react";
-import logo from "@/assets/logo.png";
 
 const CertificateGenerator = () => {
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
-  const [generated, setGenerated] = useState(false);
-  const certRef = useRef<HTMLDivElement>(null);
+  const [certHtml, setCertHtml] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
 
   if (!user || !isAdmin) {
     return (
@@ -28,14 +30,20 @@ const CertificateGenerator = () => {
     );
   }
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (!name.trim()) return;
-    setGenerated(true);
+    setBusy(true);
+    const { data, error } = await supabase.functions.invoke("generate-certificate", { body: { name: name.trim(), date } });
+    setBusy(false);
+    if (error || !data?.html) {
+      toast({ title: "Could not generate certificate", description: data?.error || "Admin verification failed.", variant: "destructive" });
+      return;
+    }
+    setCertHtml(data.html);
   };
 
   const handlePrint = () => {
-    const printContents = certRef.current?.innerHTML;
-    if (!printContents) return;
+    if (!certHtml) return;
     const w = window.open("", "", "width=900,height=700");
     if (!w) return;
     w.document.write(`
@@ -45,13 +53,11 @@ const CertificateGenerator = () => {
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; }
         @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-      </style></head><body>${printContents}</body></html>
+      </style></head><body>${certHtml}</body></html>
     `);
     w.document.close();
     setTimeout(() => { w.print(); w.close(); }, 500);
   };
-
-  const formattedDate = new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -75,10 +81,10 @@ const CertificateGenerator = () => {
             </div>
           </div>
           <div className="flex gap-3">
-            <Button onClick={handleGenerate} disabled={!name.trim()} className="btn-gold rounded-full">
+            <Button onClick={handleGenerate} disabled={!name.trim() || busy} className="btn-gold rounded-full">
               <Award className="w-4 h-4 mr-2" /> Generate Certificate
             </Button>
-            {generated && (
+            {certHtml && (
               <Button onClick={handlePrint} variant="outline" className="rounded-full">
                 <Download className="w-4 h-4 mr-2" /> Download / Print
               </Button>
@@ -86,48 +92,7 @@ const CertificateGenerator = () => {
           </div>
         </div>
 
-        {generated && (
-          <div ref={certRef}>
-            <div style={{
-              width: "100%", maxWidth: "800px", margin: "0 auto", aspectRatio: "1.414",
-              border: "8px double hsl(145, 55%, 28%)", borderRadius: "8px",
-              background: "linear-gradient(135deg, #f8fdf5 0%, #ffffff 50%, #fefcf0 100%)",
-              padding: "48px", display: "flex", flexDirection: "column", alignItems: "center",
-              justifyContent: "center", textAlign: "center", position: "relative", overflow: "hidden",
-            }}>
-              {/* Corner decorations */}
-              <div style={{ position: "absolute", top: "16px", left: "16px", width: "60px", height: "60px", borderTop: "3px solid hsl(42, 85%, 50%)", borderLeft: "3px solid hsl(42, 85%, 50%)" }} />
-              <div style={{ position: "absolute", top: "16px", right: "16px", width: "60px", height: "60px", borderTop: "3px solid hsl(42, 85%, 50%)", borderRight: "3px solid hsl(42, 85%, 50%)" }} />
-              <div style={{ position: "absolute", bottom: "16px", left: "16px", width: "60px", height: "60px", borderBottom: "3px solid hsl(42, 85%, 50%)", borderLeft: "3px solid hsl(42, 85%, 50%)" }} />
-              <div style={{ position: "absolute", bottom: "16px", right: "16px", width: "60px", height: "60px", borderBottom: "3px solid hsl(42, 85%, 50%)", borderRight: "3px solid hsl(42, 85%, 50%)" }} />
-
-              <img src={logo} alt="NEWLIFE" style={{ height: "60px", marginBottom: "16px" }} />
-              <p style={{ fontFamily: "Outfit", fontSize: "12px", letterSpacing: "4px", color: "#666", textTransform: "uppercase", marginBottom: "8px" }}>
-                NEWLIFE GLOBAL E-COMMERCE PVT LTD
-              </p>
-              <h2 style={{ fontFamily: "Outfit", fontSize: "36px", fontWeight: 800, color: "hsl(145, 55%, 28%)", marginBottom: "8px" }}>
-                Certificate of Completion
-              </h2>
-              <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px" }}>This is proudly presented to</p>
-              <p style={{ fontFamily: "Outfit", fontSize: "32px", fontWeight: 700, color: "hsl(42, 85%, 40%)", borderBottom: "2px solid hsl(42, 85%, 50%)", paddingBottom: "8px", marginBottom: "24px", minWidth: "300px" }}>
-                {name}
-              </p>
-              <p style={{ fontSize: "14px", color: "#555", maxWidth: "500px", lineHeight: 1.6, marginBottom: "32px" }}>
-                For successfully completing the NEWLIFE Distributor Training Program, demonstrating commitment to personal growth and professional excellence.
-              </p>
-              <div style={{ display: "flex", justifyContent: "space-between", width: "100%", maxWidth: "500px" }}>
-                <div style={{ textAlign: "center" }}>
-                  <p style={{ fontFamily: "Outfit", fontWeight: 600, fontSize: "14px", color: "#333", borderTop: "1px solid #ccc", paddingTop: "8px" }}>{formattedDate}</p>
-                  <p style={{ fontSize: "11px", color: "#999" }}>Date</p>
-                </div>
-                <div style={{ textAlign: "center" }}>
-                  <p style={{ fontFamily: "Outfit", fontWeight: 600, fontSize: "14px", color: "#333", borderTop: "1px solid #ccc", paddingTop: "8px" }}>NEWLIFE GLOBAL</p>
-                  <p style={{ fontSize: "11px", color: "#999" }}>Authorized Signature</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {certHtml && <div dangerouslySetInnerHTML={{ __html: certHtml }} />}
       </div>
     </div>
   );

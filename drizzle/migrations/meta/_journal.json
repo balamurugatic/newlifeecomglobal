@@ -120,6 +120,13 @@
       "when": 1797236621547,
       "tag": "0016_mobile_max_three_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797236828585,
+      "tag": "0017_server_side_admin_2fa",
+      "breakpoints": true
     }
   ]
 }
