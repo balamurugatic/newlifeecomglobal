@@ -4,12 +4,16 @@
 // Runs the same automation as admin-create-user:
 //   create auth user -> profile/role/wallet trigger -> auto_place_member ->
 //   mark E-PIN used -> generate Welcome Letter + GST Invoice -> send welcome email
-//   -> return wa.me link with credentials.
+//   -> return a free wa.me welcome link without credentials.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
-import { recordMemberNotification } from "../_shared/memberNotifications.ts";
+import {
+  buildMemberWhatsAppLink,
+  DEFAULT_SETTINGS,
+  recordMemberNotification,
+} from "../_shared/memberNotifications.ts";
 
 const json = (b: any, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -221,9 +225,20 @@ Deno.serve(async (req) => {
 
     const memberCode = String(registration.member_code);
 
+    const notificationInput = {
+      memberCode,
+      userId,
+      memberName: full_name,
+      email,
+      mobile,
+      sponsorId: sCode,
+      registrationDate: new Date().toISOString().slice(0, 10),
+      status: "Active",
+    };
+
     // Documents + per-Member-ID notification. Both are non-blocking: the member
-    // is already created, so a delivery problem must never fail registration.
-    await Promise.allSettled([
+    // is already active, so a delivery problem must never fail registration.
+    const postResults = await Promise.allSettled([
       admin.functions.invoke("generate-user-document", {
         body: { user_id: userId, document_type: "welcome_letter" },
       }),
@@ -236,33 +251,15 @@ Deno.serve(async (req) => {
           amount: pkgAmount,
         },
       }),
-      recordMemberNotification(admin, {
-        memberCode,
-        userId,
-        memberName: full_name,
-        email,
-        mobile,
-        sponsorId: sCode,
-        registrationDate: new Date().toISOString().slice(0, 10),
-        status: "Active",
-      }),
+      recordMemberNotification(admin, notificationInput),
     ]);
 
-    // wa.me link with credentials
-    const loginUrl = "https://newlifeecom.shop/login";
-    const waMsg =
-      `🎉 Welcome to NEWLIFE GLOBAL!\n\n` +
-      `Hi ${full_name},\nYour account is ready.\n\n` +
-      `🆔 Member ID: ${memberCode}\n` +
-      `📧 Email: ${email}\n` +
-      `🔐 Password: ${password}\n` +
-      `🌐 Login: ${loginUrl}\n\n` +
-      `Sponsor: ${sCode}\n` +
-      `"Your Growth Is Our Mission"`;
-    const cleanMobile = (mobile || "").replace(/\D/g, "");
-    const waLink = cleanMobile
-      ? `https://wa.me/${cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile}?text=${encodeURIComponent(waMsg)}`
-      : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+    // The free wa.me receipt uses the same admin-editable template as Admin.
+    // It intentionally contains no password, OTP, PAN or Aadhaar number.
+    const notificationResult = postResults[2];
+    const waLink = notificationResult.status === "fulfilled"
+      ? notificationResult.value.waLink
+      : buildMemberWhatsAppLink(notificationInput, DEFAULT_SETTINGS.whatsapp_template);
 
     return json({
       success: true,

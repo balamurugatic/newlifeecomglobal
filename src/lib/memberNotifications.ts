@@ -4,9 +4,30 @@
 // Keep both in sync so the message an admin previews is the message the
 // background service sends.
 
+export const MEMBER_LOGIN_URL = "https://newlifeecom.shop/login"
+export const DEFAULT_WELCOME_SUBJECT = "Welcome to NEWLIFE GLOBAL – Your Journey Begins!"
+export const DEFAULT_EMAIL_BODY =
+  "Hi {{member_name}}!\n\n" +
+  "Congratulations! Your NEWLIFE Distributor Account has been successfully activated. 🚀\n\n" +
+  "✨ Your journey towards Growth & Success starts here!"
+export const DEFAULT_WELCOME_MESSAGE =
+  "🎉 WELCOME TO NEWLIFE GLOBAL! 🌍\n\n" +
+  "Hi {{member_name}}!\n\n" +
+  "Congratulations! Your NEWLIFE Distributor Account has been successfully activated. 🚀\n\n" +
+  "🆔 Member ID: {{member_id}}\n" +
+  "📧 Email: {{email}}\n" +
+  "🌐 Login Portal: {{login_url}}\n" +
+  "🤝 Sponsor ID: {{sponsor_id}}\n\n" +
+  "✨ Your journey towards Growth & Success starts here!\n\n" +
+  "💚 Dream Big. Grow Together. Achieve More.\n\n" +
+  "**NEWLIFE GLOBAL**\n" +
+  "*Your Growth Is Our Mission.* 🚀"
+
 export interface NotificationPlaceholders {
   member_name: string
   member_id: string
+  email: string
+  login_url: string
   sponsor_id: string
   registration_date: string
   status: string
@@ -51,6 +72,8 @@ export function formatRegistrationDate(iso?: string | null): string {
 export function notificationPlaceholders(input: {
   memberName: string
   memberCode: string
+  email?: string | null
+  loginUrl?: string | null
   sponsorId?: string | null
   registrationDate?: string | null
   status?: string | null
@@ -58,6 +81,8 @@ export function notificationPlaceholders(input: {
   return {
     member_name: input.memberName,
     member_id: input.memberCode,
+    email: input.email || "",
+    login_url: input.loginUrl || MEMBER_LOGIN_URL,
     sponsor_id: input.sponsorId || "-",
     registration_date: formatRegistrationDate(input.registrationDate),
     status: input.status || "Active",
@@ -71,6 +96,7 @@ export function whatsappLinkFor(
     mobile: string
     memberName: string
     memberCode: string
+    email?: string | null
     sponsorId?: string | null
     registrationDate?: string | null
     status?: string | null

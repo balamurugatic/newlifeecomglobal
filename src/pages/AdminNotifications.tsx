@@ -26,7 +26,12 @@ import {
   Loader2,
   Search,
 } from "lucide-react";
-import { whatsappLinkFor, formatRegistrationDate } from "@/lib/memberNotifications";
+import {
+  whatsappLinkFor,
+  DEFAULT_EMAIL_BODY,
+  DEFAULT_WELCOME_MESSAGE,
+  DEFAULT_WELCOME_SUBJECT,
+} from "@/lib/memberNotifications";
 
 type Settings = {
   id?: boolean;
@@ -58,9 +63,9 @@ type EventRow = {
 const DEFAULT_SETTINGS: Settings = {
   email_enabled: true,
   whatsapp_enabled: true,
-  email_subject: "NEWLIFE - Your Member ID Registration Successful",
-  email_body: "",
-  whatsapp_template: "",
+  email_subject: DEFAULT_WELCOME_SUBJECT,
+  email_body: DEFAULT_EMAIL_BODY,
+  whatsapp_template: DEFAULT_WELCOME_MESSAGE,
 };
 
 const EMAIL_LABEL: Record<EventRow["email_status"], string> = {
@@ -259,8 +264,8 @@ const AdminNotifications = () => {
                 onChange={(e) => setSettings((s) => ({ ...s, email_body: e.target.value }))}
               />
               <p className="text-xs text-muted-foreground">
-                Placeholders: {"{{member_name}}"}, {"{{member_id}}"}, {"{{sponsor_id}}"},
-                {"{{registration_date}}"}, {"{{status}}"}
+                Placeholders: {"{{member_name}}"}, {"{{member_id}}"}, {"{{email}}"},
+                {"{{login_url}}"}, {"{{sponsor_id}}"}, {"{{registration_date}}"}, {"{{status}}"}
               </p>
             </div>
           </CardContent>
@@ -297,8 +302,8 @@ const AdminNotifications = () => {
                 onChange={(e) => setSettings((s) => ({ ...s, whatsapp_template: e.target.value }))}
               />
               <p className="text-xs text-muted-foreground">
-                Placeholders: {"{{member_name}}"}, {"{{member_id}}"}, {"{{sponsor_id}}"},
-                {"{{registration_date}}"}, {"{{status}}"}
+                Placeholders: {"{{member_name}}"}, {"{{member_id}}"}, {"{{email}}"},
+                {"{{login_url}}"}, {"{{sponsor_id}}"}, {"{{registration_date}}"}, {"{{status}}"}
               </p>
             </div>
           </CardContent>
@@ -341,7 +346,7 @@ const AdminNotifications = () => {
                       <TableHead>Member ID</TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Sponsor</TableHead>
-                      <TableHead>Registered</TableHead>
+                      <TableHead>Date & Time</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>WhatsApp</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
@@ -357,7 +362,13 @@ const AdminNotifications = () => {
                         </TableCell>
                         <TableCell className="font-mono text-xs">{row.sponsor_id || "-"}</TableCell>
                         <TableCell className="text-xs whitespace-nowrap">
-                          {formatRegistrationDate(row.registration_date)}
+                          {new Date(row.created_at).toLocaleString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline" className={EMAIL_TONE[row.email_status]}>
@@ -387,6 +398,7 @@ const AdminNotifications = () => {
                                   mobile: row.mobile,
                                   memberName: row.member_name,
                                   memberCode: row.member_code,
+                                  email: row.email,
                                   sponsorId: row.sponsor_id,
                                   registrationDate: row.registration_date,
                                   status: row.member_status,

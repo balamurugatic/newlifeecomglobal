@@ -5,23 +5,42 @@ import {
   formatRegistrationDate,
   notificationPlaceholders,
   whatsappLinkFor,
+  DEFAULT_WELCOME_MESSAGE,
 } from "@/lib/memberNotifications"
 
 describe("member ID notification templates", () => {
   it("fills every placeholder from the member record", () => {
     const out = renderTemplate(
-      "Name: {{member_name}} | ID: {{member_id}} | Sponsor: {{sponsor_id}} | Date: {{registration_date}} | Status: {{status}}",
+      "Name: {{member_name}} | ID: {{member_id}} | Email: {{email}} | Login: {{login_url}} | Sponsor: {{sponsor_id}} | Date: {{registration_date}} | Status: {{status}}",
       notificationPlaceholders({
         memberName: "NATHIYA S",
         memberCode: "NL072745230926",
+        email: "nathiya@example.com",
         sponsorId: "NL576046220626",
         registrationDate: "2026-09-23",
         status: "Active",
       }),
     )
     expect(out).toBe(
-      "Name: NATHIYA S | ID: NL072745230926 | Sponsor: NL576046220626 | Date: 23 Sep 2026 | Status: Active",
+      "Name: NATHIYA S | ID: NL072745230926 | Email: nathiya@example.com | Login: https://newlifeecom.shop/login | Sponsor: NL576046220626 | Date: 23 Sep 2026 | Status: Active",
     )
+  })
+
+  it("fills the official welcome message without adding credentials", () => {
+    const message = renderTemplate(
+      DEFAULT_WELCOME_MESSAGE,
+      notificationPlaceholders({
+        memberName: "NATHIYA S",
+        memberCode: "NL072745230926",
+        email: "nathiya@example.com",
+        sponsorId: "NL576046220626",
+      }),
+    )
+    expect(message).toContain("🆔 Member ID: NL072745230926")
+    expect(message).toContain("📧 Email: nathiya@example.com")
+    expect(message).toContain("🌐 Login Portal: https://newlifeecom.shop/login")
+    expect(message).toContain("🤝 Sponsor ID: NL576046220626")
+    expect(message.toLowerCase()).not.toContain("password")
   })
 
   it("leaves unknown placeholders empty instead of printing them", () => {

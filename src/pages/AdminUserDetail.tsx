@@ -13,6 +13,7 @@ import {
   TrendingUp, ShoppingCart, Network,
 } from "lucide-react";
 import { generatePayoutPdfForUser } from "@/lib/payoutReport";
+import { DEFAULT_WELCOME_MESSAGE, whatsappLinkFor } from "@/lib/memberNotifications";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -80,6 +81,7 @@ const AdminUserDetail = () => {
   const saveEdit = async () => {
     if (!userId) return;
     setSaving(true);
+    const becameActive = edit.status === "active" && data.member?.status !== "active";
     try {
       const profileUpd: any = {
         full_name: edit.full_name, mobile: edit.mobile,
@@ -113,7 +115,17 @@ const AdminUserDetail = () => {
       const firstErr = results.find((r: any) => r?.error);
       if (firstErr?.error) throw firstErr.error;
       await logAction("admin_edit_user", { fields: Object.keys(edit) });
-      toast({ title: "Saved" });
+      let toastTitle = "Saved";
+      if (becameActive) {
+        const { data: welcome, error: welcomeError } = await supabase.functions.invoke(
+          "send-welcome-email",
+          { body: { user_id: userId } },
+        );
+        toastTitle = welcomeError || welcome?.success === false
+          ? "Member activated, but the welcome email was not queued"
+          : "Member activated and welcome email queued";
+      }
+      toast({ title: toastTitle });
       setEditOpen(false);
       fetchAll();
     } catch (e: any) {
@@ -249,14 +261,16 @@ const AdminUserDetail = () => {
   };
 
   const resendWelcomeEmail = async () => {
-    const { error } = await supabase.functions.invoke("send-welcome-email", {
-      body: {
-        user_id: userId,
-        password: "(use Reset Password to set a new one)",
-        sponsor_id: data.sponsorMember?.member_code,
-      },
+    const { data: result, error } = await supabase.functions.invoke("send-welcome-email", {
+      body: { user_id: userId },
     });
-    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
+    if (error || result?.success === false) {
+      return toast({
+        title: "Welcome email not sent",
+        description: error?.message || result?.error || "The member must be active before the welcome email can be sent.",
+        variant: "destructive",
+      });
+    }
     await logAction("resend_welcome_email");
     toast({ title: "Welcome email re-sent" });
   };
@@ -276,14 +290,16 @@ const AdminUserDetail = () => {
   const openWhatsApp = () => {
     const mobile = (data.profile?.mobile || "").replace(/\D/g, "");
     if (!mobile) return toast({ title: "No mobile on file", variant: "destructive" });
-    const num = mobile.length === 10 ? "91" + mobile : mobile;
-    const msg =
-      `🎉 Welcome to NEWLIFE GLOBAL!\n\n` +
-      `Hi ${data.profile.full_name},\nYour account is ready.\n\n` +
-      `🆔 Member ID: ${data.member?.member_code || "Pending"}\n` +
-      `🌐 Login: https://newlifeecom.shop/login\n\n` +
-      `"Your Growth Is Our Mission"`;
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    const link = whatsappLinkFor(DEFAULT_WELCOME_MESSAGE, {
+      mobile,
+      memberName: data.profile.full_name,
+      memberCode: data.member?.member_code || "Pending",
+      email: data.profile?.email,
+      sponsorId: data.sponsorMember?.member_code,
+      registrationDate: String(data.member?.created_at || "").slice(0, 10),
+      status: data.member?.status,
+    });
+    window.open(link, "_blank", "noopener");
   };
 
   if (loading) return <AdminLayout><div className="p-12 text-center text-muted-foreground">Loading...</div></AdminLayout>;

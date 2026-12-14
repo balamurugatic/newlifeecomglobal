@@ -2,10 +2,14 @@
 // Creates auth user (auto-confirmed) → handle_new_user trigger fills profile/role/wallet
 // → auto_place_member RPC places member in MLM tree
 // → generates Welcome Letter + GST Invoice PDFs (stored in user-documents bucket)
-// → sends branded welcome email + returns wa.me link with credentials.
+// → sends branded welcome email + returns a free wa.me link without credentials.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { recordMemberNotification } from "../_shared/memberNotifications.ts";
+import {
+  buildMemberWhatsAppLink,
+  DEFAULT_SETTINGS,
+  recordMemberNotification,
+} from "../_shared/memberNotifications.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -188,20 +192,24 @@ Deno.serve(async (req) => {
       }),
     ]);
 
-    // Per-Member-ID notification email. Non-blocking: the member already exists,
-    // so a delivery problem must never fail member creation.
+    const notificationInput = {
+      memberCode: m?.member_code || "Pending",
+      userId,
+      memberName: full_name,
+      email,
+      mobile: mobile || "",
+      sponsorId: sponsor_id_input,
+      registrationDate: new Date().toISOString().slice(0, 10),
+      status: "Active",
+    };
+    let notificationWaLink: string | null = null;
+
+    // Per-Member-ID notification email. Non-blocking: the member is already
+    // active, so a delivery problem must never fail member creation.
     if (send_email && m?.member_code) {
       try {
-        await recordMemberNotification(supabase, {
-          memberCode: m.member_code,
-          userId,
-          memberName: full_name,
-          email,
-          mobile: mobile || "",
-          sponsorId: sponsor_id_input,
-          registrationDate: new Date().toISOString().slice(0, 10),
-          status: "Active",
-        });
+        const notification = await recordMemberNotification(supabase, notificationInput);
+        notificationWaLink = notification.waLink;
       } catch (e) {
         console.warn("member notification failed:", e);
       }
@@ -215,21 +223,11 @@ Deno.serve(async (req) => {
       details: { sponsor: sponsor_id_input, position, package: resolvedPackageName, package_id: resolvedPackageId, member_code: m?.member_code },
     });
 
-    // Build wa.me link with credentials
-    const loginUrl = `${Deno.env.get("SUPABASE_URL")?.replace(".supabase.co", "")?.replace("https://", "") ? "https://newlifeecom.shop" : "https://newlifeecom.shop"}/login`;
-    const waMsg =
-      `🎉 Welcome to NEWLIFE GLOBAL!\n\n` +
-      `Hi ${full_name},\nYour account is ready.\n\n` +
-      `🆔 Member ID: ${m?.member_code || "Pending"}\n` +
-      `📧 Email: ${email}\n` +
-      `🔐 Password: ${password}\n` +
-      `🌐 Login: ${loginUrl}\n\n` +
-      `Sponsor: ${sponsor_id_input}\n` +
-      `"Your Growth Is Our Mission"`;
-    const cleanMobile = (mobile || "").replace(/\D/g, "");
-    const waLink = cleanMobile
-      ? `https://wa.me/${cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile}?text=${encodeURIComponent(waMsg)}`
-      : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+    // Free wa.me receipt with the official welcome message and no credentials.
+    const waLink = notificationWaLink || buildMemberWhatsAppLink(
+      notificationInput,
+      DEFAULT_SETTINGS.whatsapp_template,
+    );
 
     return json({
       success: true,

@@ -10,6 +10,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { getCaller } from "../_shared/caller.ts";
 import {
+  DEFAULT_SETTINGS,
   sendMemberIdEmail,
   notificationPlaceholders,
   type NotificationSettings,
@@ -72,9 +73,9 @@ Deno.serve(async (req) => {
   const settings: NotificationSettings = {
     email_enabled: settingsRow?.email_enabled ?? true,
     whatsapp_enabled: settingsRow?.whatsapp_enabled ?? true,
-    email_subject: settingsRow?.email_subject || "NEWLIFE - Your Member ID Registration Successful",
-    email_body: settingsRow?.email_body || "",
-    whatsapp_template: settingsRow?.whatsapp_template || "",
+    email_subject: settingsRow?.email_subject || DEFAULT_SETTINGS.email_subject,
+    email_body: settingsRow?.email_body || DEFAULT_SETTINGS.email_body,
+    whatsapp_template: settingsRow?.whatsapp_template || DEFAULT_SETTINGS.whatsapp_template,
   };
 
   if (!settings.email_enabled) {

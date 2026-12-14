@@ -47,36 +47,31 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
+export const MEMBER_LOGIN_URL = "https://newlifeecom.shop/login";
+export const DEFAULT_WELCOME_SUBJECT = "Welcome to NEWLIFE GLOBAL – Your Journey Begins!";
+export const DEFAULT_EMAIL_BODY =
+  "Hi {{member_name}}!\n\n" +
+  "Congratulations! Your NEWLIFE Distributor Account has been successfully activated. 🚀\n\n" +
+  "✨ Your journey towards Growth & Success starts here!";
+export const DEFAULT_WELCOME_MESSAGE =
+  "🎉 WELCOME TO NEWLIFE GLOBAL! 🌍\n\n" +
+  "Hi {{member_name}}!\n\n" +
+  "Congratulations! Your NEWLIFE Distributor Account has been successfully activated. 🚀\n\n" +
+  "🆔 Member ID: {{member_id}}\n" +
+  "📧 Email: {{email}}\n" +
+  "🌐 Login Portal: {{login_url}}\n" +
+  "🤝 Sponsor ID: {{sponsor_id}}\n\n" +
+  "✨ Your journey towards Growth & Success starts here!\n\n" +
+  "💚 Dream Big. Grow Together. Achieve More.\n\n" +
+  "**NEWLIFE GLOBAL**\n" +
+  "*Your Growth Is Our Mission.* 🚀";
+
 export const DEFAULT_SETTINGS: NotificationSettings = {
   email_enabled: true,
   whatsapp_enabled: true,
-  email_subject: "NEWLIFE - Your Member ID Registration Successful",
-  email_body:
-    "Dear {{member_name}},\n\n" +
-    "Welcome to NEWLIFE GLOBAL E-COMMERCE PRIVATE LIMITED!\n\n" +
-    "Your Member ID has been successfully created.\n\n" +
-    "Member Details:\n" +
-    "Name: {{member_name}}\n" +
-    "Member ID: {{member_id}}\n" +
-    "Sponsor ID: {{sponsor_id}}\n" +
-    "Registration Date: {{registration_date}}\n" +
-    "Status: {{status}}\n\n" +
-    "Please use your Member ID to access your NEWLIFE account.\n\n" +
-    "Thank you for choosing NEWLIFE.\n\n" +
-    "Your Growth Is Our Mission.\n\n" +
-    "NEWLIFE GLOBAL E-COMMERCE PRIVATE LIMITED\n" +
-    "Website: https://www.newlifeecom.com",
-  whatsapp_template:
-    "Welcome to NEWLIFE!\n\n" +
-    "Dear {{member_name}},\n\n" +
-    "Your NEWLIFE Member ID has been successfully created.\n\n" +
-    "Member ID: {{member_id}}\n" +
-    "Sponsor ID: {{sponsor_id}}\n" +
-    "Registration Date: {{registration_date}}\n" +
-    "Status: {{status}}\n\n" +
-    "Login to your NEWLIFE account:\n" +
-    "https://www.newlifeecom.com\n\n" +
-    "Your Growth Is Our Mission.",
+  email_subject: DEFAULT_WELCOME_SUBJECT,
+  email_body: DEFAULT_EMAIL_BODY,
+  whatsapp_template: DEFAULT_WELCOME_MESSAGE,
 };
 
 /** Replace {{placeholder}} tokens with values. Unknown tokens become empty. */
@@ -112,10 +107,23 @@ export function notificationPlaceholders(
   return {
     member_name: input.memberName,
     member_id: input.memberCode,
+    email: input.email,
+    login_url: MEMBER_LOGIN_URL,
     sponsor_id: input.sponsorId || "-",
     registration_date: formatRegistrationDate(input.registrationDate),
     status: input.status || "Active",
   };
+}
+
+/** Build the same free WhatsApp message shown in Admin and registration receipts. */
+export function buildMemberWhatsAppLink(
+  input: MemberNotificationInput,
+  template = DEFAULT_SETTINGS.whatsapp_template,
+): string {
+  return buildWhatsAppLink(
+    input.mobile,
+    renderTemplate(template, notificationPlaceholders(input)),
+  );
 }
 
 async function loadSettings(admin: Supa): Promise<NotificationSettings> {
@@ -208,8 +216,7 @@ export async function recordMemberNotification(
     settings = DEFAULT_SETTINGS;
   }
 
-  const whatsappMessage = renderTemplate(settings.whatsapp_template, placeholders);
-  const waLink = buildWhatsAppLink(input.mobile, whatsappMessage);
+  const waLink = buildMemberWhatsAppLink(input, settings.whatsapp_template);
   const whatsappStatus: "ready" | "skipped" = settings.whatsapp_enabled ? "ready" : "skipped";
 
   // Duplicate prevention: the unique event_key means a retry of the same
