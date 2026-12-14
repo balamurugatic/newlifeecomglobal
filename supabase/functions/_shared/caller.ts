@@ -21,5 +21,9 @@ export async function getCaller(req: Request): Promise<Caller> {
   const { data: roles } = await admin
     .from("user_roles").select("role").eq("user_id", userId)
     .in("role", ["admin", "super_admin"]);
-  return { internal: false, userId, isAdmin: !!roles?.length };
+  if (!roles?.length) return { internal: false, userId, isAdmin: false };
+  // Suspended accounts lose admin powers immediately
+  const { data: prof } = await admin
+    .from("profiles").select("suspended_at").eq("user_id", userId).maybeSingle();
+  return { internal: false, userId, isAdmin: !prof?.suspended_at };
 }

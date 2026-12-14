@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
       (sum, i) => sum + Number(i.price) * Number(i.quantity),
       0,
     ) * 100) / 100;
-    const shipping_charge = Math.min(Math.max(Number(body.shipping_charge ?? 0) || 0, 0), 500);
+    const shipping_charge = 0; // shipping is set by the server (free), never by the request
     const total = subtotal + shipping_charge;
     if (!isFinite(total) || total <= 0) return json({ error: "Invalid order total" }, 400);
 

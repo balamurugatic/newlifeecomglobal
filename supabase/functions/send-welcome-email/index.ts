@@ -26,6 +26,11 @@ Deno.serve(async (req) => {
     if (user_id && !privileged && caller.userId !== user_id) {
       return json({ error: "Forbidden" }, 403);
     }
+    if (caller.isAdmin && !caller.internal) {
+      // Admins may only resend to an existing account; address/details come from stored records
+      if (!user_id) return json({ error: "user_id required" }, 400);
+      email = undefined; full_name = undefined; member_code = undefined; password = undefined;
+    }
     if (!privileged && caller.userId) {
       // Signed-in non-admins can only send to their own account email
       const a = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -44,7 +49,7 @@ Deno.serve(async (req) => {
         admin.from("profiles").select("full_name").eq("user_id", user_id).maybeSingle(),
         admin.from("mlm_members").select("member_code").eq("user_id", user_id).maybeSingle(),
       ]);
-      email = email || u?.user?.email;
+      email = u?.user?.email || email;
       full_name = full_name || p?.full_name;
       member_code = member_code || m?.member_code;
     }
