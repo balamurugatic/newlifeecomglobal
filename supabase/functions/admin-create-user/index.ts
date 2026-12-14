@@ -5,6 +5,7 @@
 // → sends branded welcome email + returns wa.me link with credentials.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { recordMemberNotification } from "../_shared/memberNotifications.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -187,21 +188,22 @@ Deno.serve(async (req) => {
       }),
     ]);
 
-    // Send welcome email
-    if (send_email) {
+    // Per-Member-ID notification email. Non-blocking: the member already exists,
+    // so a delivery problem must never fail member creation.
+    if (send_email && m?.member_code) {
       try {
-        await supabase.functions.invoke("send-welcome-email", {
-          body: {
-            user_id: userId,
-            email,
-            full_name,
-            member_code: m?.member_code,
-            password,
-            sponsor_id: sponsor_id_input,
-          },
+        await recordMemberNotification(supabase, {
+          memberCode: m.member_code,
+          userId,
+          memberName: full_name,
+          email,
+          mobile: mobile || "",
+          sponsorId: sponsor_id_input,
+          registrationDate: new Date().toISOString().slice(0, 10),
+          status: "Active",
         });
       } catch (e) {
-        console.warn("welcome email failed:", e);
+        console.warn("member notification failed:", e);
       }
     }
 

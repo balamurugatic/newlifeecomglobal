@@ -134,6 +134,13 @@
       "when": 1797239268559,
       "tag": "0018_security_hardening_wallets_roles_queues",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797240833583,
+      "tag": "0019_member_id_notifications",
+      "breakpoints": true
     }
   ]
 }

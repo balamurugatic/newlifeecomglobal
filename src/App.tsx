@@ -130,6 +130,7 @@ const AdminWithdrawalReport = lazy(() => import("./pages/AdminWithdrawalReport")
 const AdminWithdrawalRequests = lazy(() => import("./pages/AdminWithdrawalRequests"));
 const AdminReconciliation = lazy(() => import("./pages/AdminReconciliation"));
 const AdminStatementSettings = lazy(() => import("./pages/AdminStatementSettings"));
+const AdminNotifications = lazy(() => import("./pages/AdminNotifications"));
 const UserWeeklyTeamReport = lazy(() => import("./pages/UserWeeklyTeamReport"));
 
 const Terms = lazy(() => import("./pages/Terms"));
@@ -312,6 +313,7 @@ const App = () => (
             <Route path="/admin/reports/reconciliation" element={<AdminReconciliation />} />
             <Route path="/admin/withdrawals" element={<AdminWithdrawalRequests />} />
             <Route path="/admin/statement-settings" element={<AdminStatementSettings />} />
+            <Route path="/admin/notifications" element={<AdminNotifications />} />
             
             <Route path="/admin/mlm/packages" element={<AdminPackageMaster />} />
             <Route path="/admin/mlm/packages/legacy" element={<AdminMlmPackages />} />

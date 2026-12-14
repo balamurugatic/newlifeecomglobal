@@ -9,6 +9,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
+import { recordMemberNotification } from "../_shared/memberNotifications.ts";
 
 const json = (b: any, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -220,7 +221,8 @@ Deno.serve(async (req) => {
 
     const memberCode = String(registration.member_code);
 
-    // Documents + welcome email (non-blocking)
+    // Documents + per-Member-ID notification. Both are non-blocking: the member
+    // is already created, so a delivery problem must never fail registration.
     await Promise.allSettled([
       admin.functions.invoke("generate-user-document", {
         body: { user_id: userId, document_type: "welcome_letter" },
@@ -234,14 +236,15 @@ Deno.serve(async (req) => {
           amount: pkgAmount,
         },
       }),
-      admin.functions.invoke("send-welcome-email", {
-        body: {
-          user_id: userId,
-          email,
-          full_name,
-          member_code: memberCode,
-          sponsor_id: sCode,
-        },
+      recordMemberNotification(admin, {
+        memberCode,
+        userId,
+        memberName: full_name,
+        email,
+        mobile,
+        sponsorId: sCode,
+        registrationDate: new Date().toISOString().slice(0, 10),
+        status: "Active",
       }),
     ]);
 

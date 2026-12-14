@@ -1,0 +1,268 @@
+// Shared helper: record and deliver the per-Member-ID notification.
+//
+// One row per Member ID in public.notification_events (unique event_key prevents
+// duplicates), one automatic email through the transactional email queue, and a
+// free wa.me link built from the admin-editable WhatsApp template.
+//
+// This module never throws: member registration must succeed even when
+// notification delivery fails.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+type Supa = ReturnType<typeof createClient>;
+
+export interface MemberNotificationInput {
+  memberCode: string;
+  userId?: string | null;
+  memberName: string;
+  email: string;
+  mobile: string;
+  sponsorId?: string | null;
+  /** ISO date (YYYY-MM-DD). Defaults to today. */
+  registrationDate?: string | null;
+  status?: string | null;
+}
+
+export interface MemberNotificationResult {
+  eventKey: string;
+  memberCode: string;
+  waLink: string;
+  emailStatus: "sent" | "failed" | "skipped";
+  whatsappStatus: "ready" | "skipped";
+  error?: string;
+}
+
+export interface NotificationSettings {
+  email_enabled: boolean;
+  whatsapp_enabled: boolean;
+  email_subject: string;
+  email_body: string;
+  whatsapp_template: string;
+}
+
+const PLACEHOLDER = /\{\{\s*([a-zA-Z_]+)\s*\}\}/g;
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+export const DEFAULT_SETTINGS: NotificationSettings = {
+  email_enabled: true,
+  whatsapp_enabled: true,
+  email_subject: "NEWLIFE - Your Member ID Registration Successful",
+  email_body:
+    "Dear {{member_name}},\n\n" +
+    "Welcome to NEWLIFE GLOBAL E-COMMERCE PRIVATE LIMITED!\n\n" +
+    "Your Member ID has been successfully created.\n\n" +
+    "Member Details:\n" +
+    "Name: {{member_name}}\n" +
+    "Member ID: {{member_id}}\n" +
+    "Sponsor ID: {{sponsor_id}}\n" +
+    "Registration Date: {{registration_date}}\n" +
+    "Status: {{status}}\n\n" +
+    "Please use your Member ID to access your NEWLIFE account.\n\n" +
+    "Thank you for choosing NEWLIFE.\n\n" +
+    "Your Growth Is Our Mission.\n\n" +
+    "NEWLIFE GLOBAL E-COMMERCE PRIVATE LIMITED\n" +
+    "Website: https://www.newlifeecom.com",
+  whatsapp_template:
+    "Welcome to NEWLIFE!\n\n" +
+    "Dear {{member_name}},\n\n" +
+    "Your NEWLIFE Member ID has been successfully created.\n\n" +
+    "Member ID: {{member_id}}\n" +
+    "Sponsor ID: {{sponsor_id}}\n" +
+    "Registration Date: {{registration_date}}\n" +
+    "Status: {{status}}\n\n" +
+    "Login to your NEWLIFE account:\n" +
+    "https://www.newlifeecom.com\n\n" +
+    "Your Growth Is Our Mission.",
+};
+
+/** Replace {{placeholder}} tokens with values. Unknown tokens become empty. */
+export function renderTemplate(template: string, data: Record<string, string>): string {
+  return String(template ?? "").replace(PLACEHOLDER, (_match, key: string) => {
+    const value = data[String(key).toLowerCase()];
+    return value === undefined || value === null ? "" : String(value);
+  });
+}
+
+/** Free WhatsApp web link — no paid API. 10-digit Indian numbers get the 91 prefix. */
+export function buildWhatsAppLink(mobile: string, message: string): string {
+  const digits = String(mobile ?? "").replace(/\D/g, "");
+  const target = digits.length === 10 ? `91${digits}` : digits;
+  const text = encodeURIComponent(message);
+  return target ? `https://wa.me/${target}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+
+/** "2026-11-09" -> "09 Nov 2026". Passes through anything unparseable. */
+export function formatRegistrationDate(iso?: string | null): string {
+  const value = String(iso ?? "").trim();
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (parts) {
+    const month = MONTHS[Number(parts[2]) - 1];
+    if (month) return `${parts[3]} ${month} ${parts[1]}`;
+  }
+  return value || new Date().toISOString().slice(0, 10);
+}
+
+export function notificationPlaceholders(
+  input: MemberNotificationInput,
+): Record<string, string> {
+  return {
+    member_name: input.memberName,
+    member_id: input.memberCode,
+    sponsor_id: input.sponsorId || "-",
+    registration_date: formatRegistrationDate(input.registrationDate),
+    status: input.status || "Active",
+  };
+}
+
+async function loadSettings(admin: Supa): Promise<NotificationSettings> {
+  const { data, error } = await admin
+    .from("notification_settings")
+    .select("email_enabled,whatsapp_enabled,email_subject,email_body,whatsapp_template")
+    .eq("id", true)
+    .maybeSingle();
+  if (error || !data) return DEFAULT_SETTINGS;
+  return {
+    email_enabled: data.email_enabled ?? true,
+    whatsapp_enabled: data.whatsapp_enabled ?? true,
+    email_subject: data.email_subject || DEFAULT_SETTINGS.email_subject,
+    email_body: data.email_body || DEFAULT_SETTINGS.email_body,
+    whatsapp_template: data.whatsapp_template || DEFAULT_SETTINGS.whatsapp_template,
+  };
+}
+
+async function markEmail(
+  admin: Supa,
+  eventId: string,
+  status: "sent" | "failed",
+  attempts: number,
+  errorText: string | null,
+) {
+  await admin
+    .from("notification_events")
+    .update({
+      email_status: status,
+      email_attempts: attempts,
+      email_error: errorText,
+      email_sent_at: status === "sent" ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", eventId);
+}
+
+/**
+ * Enqueue the Member ID email and record the attempt.
+ * Shared by the first send (from registration) and admin retries.
+ */
+export async function sendMemberIdEmail(
+  admin: Supa,
+  settings: NotificationSettings,
+  placeholders: Record<string, string>,
+  recipientEmail: string,
+  idempotencyKey: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const body = renderTemplate(settings.email_body, placeholders);
+  try {
+    const { data, error } = await admin.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: "member-id-registration",
+        recipientEmail,
+        idempotencyKey,
+        templateData: {
+          subject: settings.email_subject,
+          body,
+          ...placeholders,
+        },
+      },
+    });
+
+    if (error) return { ok: false, error: error.message || "Email send failed" };
+    const payload = data as { success?: boolean; reason?: string; error?: string } | null;
+    if (payload && payload.success === false) {
+      return { ok: false, error: payload.reason || payload.error || "Email send rejected" };
+    }
+    return { ok: true };
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) };
+  }
+}
+
+/**
+ * Record one notification per Member ID and send its email.
+ * Never throws — returns the outcome so callers can keep going.
+ */
+export async function recordMemberNotification(
+  admin: Supa,
+  input: MemberNotificationInput,
+): Promise<MemberNotificationResult> {
+  const eventKey = `member-registration:${input.memberCode}`;
+  const placeholders = notificationPlaceholders(input);
+
+  let settings: NotificationSettings;
+  try {
+    settings = await loadSettings(admin);
+  } catch {
+    settings = DEFAULT_SETTINGS;
+  }
+
+  const whatsappMessage = renderTemplate(settings.whatsapp_template, placeholders);
+  const waLink = buildWhatsAppLink(input.mobile, whatsappMessage);
+  const whatsappStatus: "ready" | "skipped" = settings.whatsapp_enabled ? "ready" : "skipped";
+
+  // Duplicate prevention: the unique event_key means a retry of the same
+  // Member ID never creates a second notification.
+  const { data: inserted, error: insertError } = await admin
+    .from("notification_events")
+    .insert({
+      event_key: eventKey,
+      member_code: input.memberCode,
+      user_id: input.userId ?? null,
+      member_name: input.memberName,
+      email: input.email,
+      mobile: input.mobile,
+      sponsor_id: input.sponsorId ?? null,
+      registration_date: input.registrationDate || new Date().toISOString().slice(0, 10),
+      member_status: (input.status || "active").toLowerCase(),
+      email_status: settings.email_enabled ? "pending" : "skipped",
+      whatsapp_status: whatsappStatus,
+    })
+    .select("id")
+    .maybeSingle();
+
+  if (insertError || !inserted) {
+    return {
+      eventKey,
+      memberCode: input.memberCode,
+      waLink,
+      emailStatus: "skipped",
+      whatsappStatus,
+      error: insertError?.message || "Notification already recorded",
+    };
+  }
+
+  if (!settings.email_enabled) {
+    return { eventKey, memberCode: input.memberCode, waLink, emailStatus: "skipped", whatsappStatus };
+  }
+
+  const result = await sendMemberIdEmail(
+    admin,
+    settings,
+    placeholders,
+    input.email,
+    eventKey,
+  );
+
+  await markEmail(admin, inserted.id, result.ok ? "sent" : "failed", 1, result.ok ? null : result.error ?? "Unknown error");
+
+  return {
+    eventKey,
+    memberCode: input.memberCode,
+    waLink,
+    emailStatus: result.ok ? "sent" : "failed",
+    whatsappStatus,
+    error: result.error,
+  };
+}

@@ -2764,6 +2764,101 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_events: {
+        Row: {
+          created_at: string
+          email: string
+          email_attempts: number
+          email_error: string | null
+          email_sent_at: string | null
+          email_status: string
+          event_key: string
+          id: string
+          member_code: string
+          member_name: string
+          member_status: string
+          mobile: string
+          registration_date: string
+          sponsor_id: string | null
+          updated_at: string
+          user_id: string | null
+          whatsapp_sent_at: string | null
+          whatsapp_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          email_attempts?: number
+          email_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
+          event_key: string
+          id?: string
+          member_code: string
+          member_name: string
+          member_status?: string
+          mobile: string
+          registration_date?: string
+          sponsor_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          whatsapp_sent_at?: string | null
+          whatsapp_status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          email_attempts?: number
+          email_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
+          event_key?: string
+          id?: string
+          member_code?: string
+          member_name?: string
+          member_status?: string
+          mobile?: string
+          registration_date?: string
+          sponsor_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          whatsapp_sent_at?: string | null
+          whatsapp_status?: string
+        }
+        Relationships: []
+      }
+      notification_settings: {
+        Row: {
+          email_body: string
+          email_enabled: boolean
+          email_subject: string
+          id: boolean
+          updated_at: string
+          whatsapp_enabled: boolean
+          whatsapp_template: string
+        }
+        ComputedFields: never
+        Insert: {
+          email_body?: string
+          email_enabled?: boolean
+          email_subject?: string
+          id?: boolean
+          updated_at?: string
+          whatsapp_enabled?: boolean
+          whatsapp_template?: string
+        }
+        Update: {
+          email_body?: string
+          email_enabled?: boolean
+          email_subject?: string
+          id?: boolean
+          updated_at?: string
+          whatsapp_enabled?: boolean
+          whatsapp_template?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
