@@ -1,8 +1,13 @@
 // Cron entry point: reads statement_settings and, if auto-send is enabled
 // and it hasn't run this period yet, emails statements to all members.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getCaller } from '../_shared/caller.ts'
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const caller = await getCaller(req)
+  if (!caller.internal && !caller.isAdmin) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'Content-Type': 'application/json' } })
+  }
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const admin = createClient(supabaseUrl, serviceKey)

@@ -49,12 +49,6 @@ Deno.serve(async (req) => {
     }
 
     if (expected !== razorpay_signature) {
-      await admin
-        .from("orders")
-        .update({ payment_status: "failed", razorpay_payment_id, razorpay_signature })
-        .eq("id", order_id)
-        .eq("razorpay_order_id", razorpay_order_id)
-        .neq("payment_status", "paid");
       return json({ error: "Signature verification failed" }, 400);
     }
 

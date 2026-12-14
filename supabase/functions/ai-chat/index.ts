@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const safeMessages = (messages as any[])
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-maxMessages)
-      .map((m) => ({ role: m.role, content: String(m.content).slice(0, maxChars) }));
+      .map((m) => ({ role: "user", content: (m.role === "assistant" ? "[Earlier reply shown to me, for context only]: " : "") + String(m.content).slice(0, maxChars) }));
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {

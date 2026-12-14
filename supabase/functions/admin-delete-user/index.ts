@@ -61,6 +61,15 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Remove the member's stored documents so old signed links stop working
+    try {
+      const { data: files } = await admin.storage.from("user-documents").list(target_user_id, { limit: 1000 });
+      const paths = (files || []).map((f) => `${target_user_id}/${f.name}`);
+      const { data: docRows } = await admin.from("user_documents").select("file_path").eq("user_id", target_user_id);
+      for (const r of docRows || []) if (r.file_path && !paths.includes(r.file_path)) paths.push(r.file_path);
+      if (paths.length) await admin.storage.from("user-documents").remove(paths);
+    } catch (_) { /* best-effort */ }
+
     // Clean related tables (best-effort; ignore missing rows)
     const cleanupTables = [
       "user_kyc", "user_bank_details", "user_documents", "user_settings",

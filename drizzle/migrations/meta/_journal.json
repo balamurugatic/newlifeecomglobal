@@ -106,6 +106,13 @@
       "when": 1795102709649,
       "tag": "0014_zero_pv_package_placement",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797236241244,
+      "tag": "0015_security_hardening_money_crm_2fa",
+      "breakpoints": true
     }
   ]
 }

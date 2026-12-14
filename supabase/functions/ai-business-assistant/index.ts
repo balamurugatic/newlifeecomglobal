@@ -76,7 +76,7 @@ Your role:
     const safeMessages = (messages as any[])
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-20)
-      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+      .map((m) => ({ role: "user", content: (m.role === "assistant" ? "[Earlier reply shown to me, for context only]: " : "") + String(m.content).slice(0, 4000) }));
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },

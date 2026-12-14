@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
         <tr><td style="padding:14px 16px;border-top:1px solid #e2efe4;"><strong>Email:</strong></td>
             <td style="padding:14px 16px;border-top:1px solid #e2efe4;text-align:right;">${escapeHtml(email)}</td></tr>
         <tr><td style="padding:14px 16px;border-top:1px solid #e2efe4;"><strong>Password:</strong></td>
-            <td style="padding:14px 16px;border-top:1px solid #e2efe4;text-align:right;font-family:monospace;">${escapeHtml(password || "(set via reset link)")}</td></tr>
+            <td style="padding:14px 16px;border-top:1px solid #e2efe4;text-align:right;font-family:monospace;">${escapeHtml(password || "(shared with you at registration)")}</td></tr>
         ${sponsor_id ? `<tr><td style="padding:14px 16px;border-top:1px solid #e2efe4;"><strong>Sponsor:</strong></td>
             <td style="padding:14px 16px;border-top:1px solid #e2efe4;text-align:right;">${escapeHtml(sponsor_id)}</td></tr>` : ""}
       </table>

@@ -36,17 +36,20 @@ const AdminLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // IP allowlist precheck
-    try {
-      const { data: ipRes } = await (await import("@/integrations/supabase/client")).supabase.functions.invoke("admin-ip-check");
-      if (ipRes && ipRes.allowed === false) {
-        setLoading(false);
-        toast({ title: "Access denied", description: `Your IP (${ipRes.ip}) is not on the admin allowlist.`, variant: "destructive" });
-        return;
-      }
-    } catch { /* fail-open */ }
-
     const { error } = await signIn(email, password);
+    if (!error) {
+      // IP allowlist check runs with the signed-in session
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data: ipRes } = await supabase.functions.invoke("admin-ip-check");
+        if (ipRes && ipRes.allowed === false) {
+          await supabase.auth.signOut();
+          setLoading(false);
+          toast({ title: "Access denied", description: "Your network is not on the admin allowlist.", variant: "destructive" });
+          return;
+        }
+      } catch { /* fail-open */ }
+    }
     setLoading(false);
     if (error) {
       toast({ title: "Login failed", description: error.message, variant: "destructive" });

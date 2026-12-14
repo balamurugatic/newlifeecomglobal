@@ -12,6 +12,7 @@ const TrainingMaterials = () => {
   const navigate = useNavigate();
   const [materials, setMaterials] = useState<Tables<"training_materials">[]>([]);
 
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!loading && !user) navigate("/training/login");
   }, [user, loading, navigate]);
@@ -19,14 +20,23 @@ const TrainingMaterials = () => {
   useEffect(() => {
     if (!user) return;
     supabase.from("training_materials").select("*").order("created_at", { ascending: false })
-      .then(({ data }) => setMaterials(data || []));
+      .then(async ({ data }) => {
+        const list = data || [];
+        setMaterials(list);
+        // Bucket is private: issue short-lived signed links for signed-in readers.
+        const entries = await Promise.all(list.filter((m) => m.storage_path).map(async (m) => {
+          const { data: signed } = await supabase.storage.from("training-materials").createSignedUrl(m.storage_path!, 3600);
+          return [m.id, signed?.signedUrl || ""] as const;
+        }));
+        setSignedUrls(Object.fromEntries(entries));
+      });
   }, [user]);
 
   if (loading || !user) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
   const getFileUrl = (m: Tables<"training_materials">) => {
     if (m.storage_path) {
-      return supabase.storage.from("training-materials").getPublicUrl(m.storage_path).data.publicUrl;
+      return signedUrls[m.id] || "#";
     }
     return m.file_url;
   };

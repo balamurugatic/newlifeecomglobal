@@ -240,7 +240,6 @@ Deno.serve(async (req) => {
           email,
           full_name,
           member_code: memberCode,
-          password,
           sponsor_id: sCode,
         },
       }),

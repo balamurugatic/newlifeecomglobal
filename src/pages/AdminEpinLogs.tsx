@@ -38,7 +38,7 @@ const AdminEpinLogs = () => {
     const headers = ["Date", "Time", "Action", "From", "To", "Notes"];
     const rows = logs.map(l => {
       const d = new Date(l.created_at);
-      return [d.toLocaleDateString(), d.toLocaleTimeString(), l.action, l.from_entity || "", l.to_entity || "", l.notes || ""].map(v => `"${v}"`).join(",");
+      return [d.toLocaleDateString(), d.toLocaleTimeString(), l.action, l.from_entity || "", l.to_entity || "", l.notes || ""].map(v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }).join(",");
     });
     const csv = [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });

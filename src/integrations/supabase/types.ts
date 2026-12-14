@@ -6004,6 +6004,7 @@ export type Database = {
         Returns: boolean
       }
       is_live_user: { Args: { p_user_id: string }; Returns: boolean }
+      is_registered_email: { Args: { p_email: string }; Returns: boolean }
       log_admin_action: {
         Args: {
           p_action: string
