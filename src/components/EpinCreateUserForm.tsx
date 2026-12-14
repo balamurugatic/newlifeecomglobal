@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import PackagePicker, { type PackageOption } from "@/components/registration/PackagePicker";
 import { lookupRegistrationSponsor } from "@/lib/registrationSponsor";
+import { findMatchingEpinPackage } from "@/lib/epinPackage";
 import { finishSubmission, tryStartSubmission } from "@/lib/submissionGuard";
 
 type Epin = {
@@ -172,20 +173,23 @@ const EpinCreateUserForm = ({ source }: Props) => {
       || null;
   }, [activePackages, pickedEpin]);
   const pickedEpinPv = pickedEpin ? (Number(pickedEpin.package_pv) > 0 ? Math.round(Number(pickedEpin.package_pv)) : pickedEpinPackage ? Math.round(Number(pickedEpinPackage.total_pv)) : null) : null;
+  const autoPickedPackage = useMemo(
+    () => findMatchingEpinPackage(activePackages, pickedEpinPv, pickedEpinPackage),
+    [activePackages, pickedEpinPv, pickedEpinPackage],
+  );
   const pickedPackage = useMemo(
-    () => selectedPackageId ? activePackages.find((pkg) => pkg.id === selectedPackageId) ?? null : null,
-    [activePackages, selectedPackageId],
+    () => source === "service-center"
+      ? autoPickedPackage
+      : selectedPackageId ? activePackages.find((pkg) => pkg.id === selectedPackageId) ?? null : null,
+    [source, autoPickedPackage, activePackages, selectedPackageId],
   );
 
-  // Auto-select the matching PV package once the E-PIN's PV is known.
+  // The member portal keeps its existing selector and auto-selection behavior.
   useEffect(() => {
-    if (!pickedEpin || pickedPackage || pickedEpinPv == null || pickedEpinPv < 0) return;
-    const match =
-      (pickedEpinPackage && Math.round(Number(pickedEpinPackage.total_pv)) === pickedEpinPv ? pickedEpinPackage : null)
-      || activePackages.find((p) => Math.round(Number(p.total_pv)) === pickedEpinPv)
-      || null;
+    if (source === "service-center" || !pickedEpin || pickedPackage || pickedEpinPv == null || pickedEpinPv < 0) return;
+    const match = findMatchingEpinPackage(activePackages, pickedEpinPv, pickedEpinPackage);
     if (match) setSelectedPackageId(match.id);
-  }, [pickedEpin, pickedPackage, pickedEpinPv, pickedEpinPackage, activePackages]);
+  }, [source, pickedEpin, pickedPackage, pickedEpinPv, pickedEpinPackage, activePackages]);
 
   // When the E-PIN carries no PV snapshot, the selected package's PV is authoritative.
   const packagePvMatchesPin = !!pickedPackage && (pickedEpinPv == null || pickedEpinPv <= 0 || Math.round(Number(pickedPackage.total_pv)) === pickedEpinPv);
@@ -201,7 +205,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "pin_pv", label: "E-PIN PV detected", ok: !!pickedEpin && (pickedEpinPv != null || !!pickedPackage), error: pickedEpin && pickedEpinPv == null && !pickedPackage ? "Choose the PV package for this PIN" : undefined },
       { key: "sponsor", label: "Sponsor verified & active", ok: sponsorValid === true, error: sponsorValid === false ? "Sponsor ID not found or inactive" : undefined },
       { key: "position", label: `Position available (${position})`, ok: positionOk, error: !positionOk ? "Selected position already occupied" : undefined },
-      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? "Choose the matching PV package" : undefined },
+      { key: "package", label: "Package combo selected", ok: !!pickedPackage, error: !pickedPackage ? (source === "service-center" && pickedEpin ? "No active package matches this E-PIN PV" : "Choose the matching PV package") : undefined },
       { key: "package_match", label: "Package PV matches E-PIN PV", ok: packagePvMatchesPin, hide: !pickedPackage || pickedEpinPv == null, error: pickedPackage && pickedEpinPv != null ? `Select a ${pickedEpinPv.toLocaleString("en-IN")} PV package` : undefined },
       { key: "name", label: "Full name", ok: fullName.trim().length >= 2 },
       { key: "mobile", label: "Valid 10-digit mobile", ok: MOBILE_RE.test(cleanMobile), error: mobile && !MOBILE_RE.test(cleanMobile) ? "Enter a valid Indian mobile" : (mobileTaken ? "Maximum 3 IDs reached for this mobile" : undefined) },
@@ -210,7 +214,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       { key: "password", label: "Password (optional, min 6)", ok: !password || password.length >= 6, error: password && password.length < 6 ? "Password must be at least 6 chars" : undefined },
       { key: "terms", label: "Terms & Conditions accepted", ok: terms },
     ];
-  }, [pickedEpin, pinCode, pickedEpinPv, sponsorValid, position, positionAvail, pickedPackage, packagePvMatchesPin, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
+  }, [source, pickedEpin, pinCode, pickedEpinPv, sponsorValid, position, positionAvail, pickedPackage, packagePvMatchesPin, fullName, cleanMobile, mobile, mobileTaken, email, password, terms]);
 
   const allOk = checks.every(c => c.ok);
   const firstError = checks.find(c => !c.ok);
@@ -227,7 +231,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       pin_code: pinCode.trim().toUpperCase(),
       sponsor_id_input: sponsorInput.trim().toUpperCase(),
       position,
-      package_id: selectedPackageId,
+      package_id: pickedPackage?.id ?? null,
       full_name: fullName.trim(),
       email: email.trim().toLowerCase(),
       mobile: cleanMobile,
@@ -416,26 +420,28 @@ const EpinCreateUserForm = ({ source }: Props) => {
         </CardContent>
       </Card>
 
-      {/* Package (unified) */}
-      <Card>
-        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
-        <CardContent>
-          <PackagePicker
-            value={selectedPackageId}
-            onChange={(pkg) => setSelectedPackageId(pkg?.id ?? null)}
-            allowedPv={pickedEpinPv}
-            disabled={!pickedEpin || pickedEpinPv == null}
-          />
-          {!pickedEpin && <p className="mt-2 text-xs text-amber-600">Select an E-PIN first. Package options unlock after PIN PV is detected.</p>}
-          {pickedPackage && (
-            <div className="mt-3 text-xs text-muted-foreground">
-              Selected: <span className="font-medium text-foreground">{pickedPackage.name}</span> ·{" "}
-              ₹{Number(pickedPackage.invoice_amount || pickedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
-              {Number(pickedPackage.total_pv).toFixed(0)} PV
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* The member portal retains its package selector; Service Entry is automatic. */}
+      {source === "user" && (
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><Boxes className="w-4 h-4" /> Select Package</CardTitle></CardHeader>
+          <CardContent>
+            <PackagePicker
+              value={selectedPackageId}
+              onChange={(pkg) => setSelectedPackageId(pkg?.id ?? null)}
+              allowedPv={pickedEpinPv}
+              disabled={!pickedEpin || pickedEpinPv == null}
+            />
+            {!pickedEpin && <p className="mt-2 text-xs text-amber-600">Select an E-PIN first. Package options unlock after PIN PV is detected.</p>}
+            {pickedPackage && (
+              <div className="mt-3 text-xs text-muted-foreground">
+                Selected: <span className="font-medium text-foreground">{pickedPackage.name}</span> ·{" "}
+                ₹{Number(pickedPackage.invoice_amount || pickedPackage.total_dp).toLocaleString("en-IN")} ·{" "}
+                {Number(pickedPackage.total_pv).toFixed(0)} PV
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Personal info */}
       <Card>

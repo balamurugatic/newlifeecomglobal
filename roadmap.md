@@ -15,3 +15,8 @@
 - [x] Survey and convert account, welcome and statement emails without changing their content or business rules.
 - [x] Add delivery-event handling and remove only the retired email project files.
 - [x] Finish regression, browser and deployment checks, then commit the reviewed update.
+
+# Service Entry package assignment
+
+- [x] Remove only the Service Entry package selector and resolve its active package directly from E-PIN PV.
+- [x] Verify automatic submission, unchanged member-portal selection, and the existing registration validation.
