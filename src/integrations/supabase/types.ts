@@ -5939,18 +5939,6 @@ export type Database = {
         Returns: Json
       }
       current_week_tag: { Args: Record<PropertyKey, never>; Returns: string }
-      delete_email: {
-        Args: { message_id: number; queue_name: string }
-        Returns: boolean
-      }
-      email_queue_dispatch: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      enqueue_email: {
-        Args: { payload: Json; queue_name: string }
-        Returns: number
-      }
       ensure_affiliate_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_direct_wallet: { Args: { p_user_id: string }; Returns: string }
       ensure_repurchase_wallet: { Args: { p_user_id: string }; Returns: string }
@@ -6139,15 +6127,6 @@ export type Database = {
           user_id: string
         }[]
       }
-      move_to_dlq: {
-        Args: {
-          dlq_name: string
-          message_id: number
-          payload: Json
-          source_queue: string
-        }
-        Returns: number
-      }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
       package_pv_configured: { Args: { p_package: string }; Returns: boolean }
@@ -6184,14 +6163,6 @@ export type Database = {
         Returns: undefined
       }
       rank_week_start: { Args: { _ts?: string }; Returns: string }
-      read_email_batch: {
-        Args: { batch_size: number; queue_name: string; vt: number }
-        Returns: {
-          message: Json
-          msg_id: number
-          read_ct: number
-        }[]
-      }
       rebuild_all_pair_matching: {
         Args: Record<PropertyKey, never>
         Returns: Json
