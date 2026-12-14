@@ -13,6 +13,7 @@ import SignupStep1Personal from "@/components/signup/SignupStep1Personal";
 import SignupStep2Sponsor from "@/components/signup/SignupStep2Sponsor";
 import SignupStep3Package from "@/components/signup/SignupStep3Package";
 import SignupStep4Payment from "@/components/signup/SignupStep4Payment";
+import { withPlacementRetry } from "@/lib/placementRetry";
 
 interface TreePreview {
   sponsor_id: string;
@@ -160,12 +161,12 @@ const AuthPage = () => {
 
         // Place into MLM tree under sponsor (or admin)
         if (effectiveSponsorId) {
-          await supabase.rpc("auto_place_member", {
+          await withPlacementRetry(() => supabase.rpc("auto_place_member", {
             p_sponsor_id: effectiveSponsorId,
             p_user_id: uid,
             p_package: selectedPackage,
             p_preferred_position: position === "auto" ? null : position,
-          });
+          }));
         }
 
         Promise.allSettled([

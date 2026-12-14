@@ -10,6 +10,7 @@ import {
   DEFAULT_SETTINGS,
   recordMemberNotification,
 } from "../_shared/memberNotifications.ts";
+import { withPlacementRetry } from "../_shared/placementRetry.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -162,12 +163,12 @@ Deno.serve(async (req) => {
     }
 
     // Place in MLM tree using Package Master id when available so PV resolves consistently.
-    const { data: memberId, error: placeErr } = await supabase.rpc("auto_place_member", {
+    const { data: memberId, error: placeErr } = await withPlacementRetry(() => supabase.rpc("auto_place_member", {
       p_sponsor_id: sponsorMemberId,
       p_user_id: userId,
       p_package: resolvedPackageId || resolvedPackageName,
       p_preferred_position: position === "auto" ? null : position,
-    });
+    }));
     if (placeErr || !memberId) {
       console.error("auto_place_member failed:", placeErr?.message || "No member ID returned");
       const { data: placedMember } = await supabase

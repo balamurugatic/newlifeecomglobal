@@ -14,6 +14,7 @@ import {
   DEFAULT_SETTINGS,
   recordMemberNotification,
 } from "../_shared/memberNotifications.ts";
+import { withPlacementRetry } from "../_shared/placementRetry.ts";
 
 const json = (b: any, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -197,7 +198,7 @@ Deno.serve(async (req) => {
 
     // Placement, activation, package assignment, E-PIN consumption, history and
     // service-center commission are committed by one locked database transaction.
-    const { data: registration, error: registrationError } = await admin.rpc(
+    const { data: registration, error: registrationError } = await withPlacementRetry(() => admin.rpc(
       "complete_epin_member_registration",
       {
         p_epin_id: epin.id,
@@ -209,7 +210,7 @@ Deno.serve(async (req) => {
         p_full_name: full_name,
         p_email: email,
       },
-    );
+    ));
 
     if (registrationError || !registration?.member_code) {
       const reason = registrationError?.message || "Member placement did not complete";

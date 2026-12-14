@@ -9,6 +9,7 @@ import { Network, UserPlus, Users, Search, Home } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import BinaryTreeView, { TreeMember, TreeProfile } from "@/components/mlm/BinaryTreeView";
+import { withPlacementRetry } from "@/lib/placementRetry";
 
 const AdminMLMTree = () => {
   const [members, setMembers] = useState<TreeMember[]>([]);
@@ -124,12 +125,12 @@ const AdminMLMTree = () => {
       if (authErr) throw authErr;
       if (!authData.user) throw new Error("User creation failed");
 
-      const { data: memberId, error: placeErr } = await supabase.rpc("auto_place_member", {
+      const { data: memberId, error: placeErr } = await withPlacementRetry(() => supabase.rpc("auto_place_member", {
         p_sponsor_id: sponsorPreview.id,
         p_user_id: authData.user.id,
         p_package: newPackage,
         p_preferred_position: placementPosition,
-      });
+      }));
       if (placeErr) throw placeErr;
 
       const { data: newMember } = await supabase
