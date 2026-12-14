@@ -478,9 +478,9 @@ CREATE POLICY "Members and admins view materials" ON public.training_materials F
 
 -- Audit log reads need 2FA
 DROP POLICY IF EXISTS "Admins manage activity logs" ON public.admin_activity_logs;
-CREATE POLICY "Admins read activity logs with 2FA" ON public.admin_activity_logs FOR SELECT
+CREATE POLICY "Admins read activity logs with 2FA" ON public.admin_activity_logs FOR SELECT TO authenticated
   USING (has_role(auth.uid(),'admin'::app_role) AND public.admin_2fa_satisfied());
-CREATE POLICY "Admins write activity logs" ON public.admin_activity_logs FOR INSERT
+CREATE POLICY "Admins write activity logs" ON public.admin_activity_logs FOR INSERT TO authenticated
   WITH CHECK (has_role(auth.uid(),'admin'::app_role));
 
 -- Unguessable grievance ticket numbers
