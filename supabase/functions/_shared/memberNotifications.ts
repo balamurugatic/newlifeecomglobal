@@ -1,13 +1,15 @@
 // Shared helper: record and deliver the per-Member-ID notification.
 //
 // One row per Member ID in public.notification_events (unique event_key prevents
-// duplicates), one automatic email through the transactional email queue, and a
+// duplicates), one automatic email through Lovable-managed email delivery, and a
 // free wa.me link built from the admin-editable WhatsApp template.
 //
 // This module never throws: member registration must succeed even when
 // notification delivery fails.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { sendTemplateEmail } from "./transactional-email-templates/send-email.ts";
+import { writeEmailSendLog } from "./emailSendLog.ts";
 
 type Supa = ReturnType<typeof createClient>;
 
@@ -162,7 +164,7 @@ async function markEmail(
 }
 
 /**
- * Enqueue the Member ID email and record the attempt.
+ * Send the Member ID email and record the final delivery outcome.
  * Shared by the first send (from registration) and admin retries.
  */
 export async function sendMemberIdEmail(
@@ -172,29 +174,40 @@ export async function sendMemberIdEmail(
   recipientEmail: string,
   idempotencyKey: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  const templateName = "member-id-registration";
   const body = renderTemplate(settings.email_body, placeholders);
   try {
-    const { data, error } = await admin.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "member-id-registration",
-        recipientEmail,
-        idempotencyKey,
-        templateData: {
-          subject: settings.email_subject,
-          body,
-          ...placeholders,
-        },
+    const result = await sendTemplateEmail(templateName, recipientEmail, {
+      idempotencyKey,
+      templateData: {
+        subject: settings.email_subject,
+        body,
+        ...placeholders,
       },
     });
 
-    if (error) return { ok: false, error: error.message || "Email send failed" };
-    const payload = data as { success?: boolean; reason?: string; error?: string } | null;
-    if (payload && payload.success === false) {
-      return { ok: false, error: payload.reason || payload.error || "Email send rejected" };
+    if (result.sent) {
+      await writeEmailSendLog(admin, { templateName, recipientEmail, status: "sent" });
+      return { ok: true };
     }
-    return { ok: true };
+
+    if (result.reason === "recipient_suppressed") {
+      await writeEmailSendLog(admin, { templateName, recipientEmail, status: "suppressed" });
+      return { ok: false, error: "email_suppressed" };
+    }
+
+    const message = "Email send was not completed";
+    await writeEmailSendLog(admin, { templateName, recipientEmail, status: "failed", errorMessage: message });
+    return { ok: false, error: message };
   } catch (e: any) {
-    return { ok: false, error: e?.message || String(e) };
+    const message = e?.message || String(e);
+    await writeEmailSendLog(admin, {
+      templateName,
+      recipientEmail,
+      status: "failed",
+      errorMessage: message.slice(0, 1000),
+    });
+    return { ok: false, error: message };
   }
 }
 

@@ -3,6 +3,8 @@ import { getCaller } from "../_shared/caller.ts";
 // Called on-demand by admin and by the scheduled cron auto-sender.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { writeEmailSendLog } from '../_shared/emailSendLog.ts'
 
 const fmtINR = (n: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n)
@@ -87,10 +89,8 @@ Deno.serve(async (req) => {
 
         const idempotencyKey = `stmt-${period}-${uid}-${start.toISOString().slice(0, 10)}`
 
-        const { error: sendErr } = await admin.functions.invoke('send-transactional-email', {
-          body: {
-            templateName: 'income-statement',
-            recipientEmail: email,
+        try {
+          const result = await sendTemplateEmail('income-statement', email, {
             idempotencyKey,
             templateData: {
               memberName: (profile as any)?.full_name || 'Member',
@@ -103,11 +103,44 @@ Deno.serve(async (req) => {
               totalIncome: fmtINR(total),
               dashboardUrl,
             },
-          },
-        })
+          })
 
-        if (sendErr) { failed++; errors.push({ uid, error: sendErr.message }) }
-        else sent++
+          if (result.sent) {
+            await writeEmailSendLog(admin, {
+              templateName: 'income-statement',
+              recipientEmail: email,
+              status: 'sent',
+            })
+            sent++
+          } else if (result.reason === 'recipient_suppressed') {
+            await writeEmailSendLog(admin, {
+              templateName: 'income-statement',
+              recipientEmail: email,
+              status: 'suppressed',
+            })
+            skipped++
+          } else {
+            const message = 'Email send was not completed'
+            await writeEmailSendLog(admin, {
+              templateName: 'income-statement',
+              recipientEmail: email,
+              status: 'failed',
+              errorMessage: message,
+            })
+            failed++
+            errors.push({ uid, error: message })
+          }
+        } catch (e) {
+          const message = (e as Error).message || String(e)
+          await writeEmailSendLog(admin, {
+            templateName: 'income-statement',
+            recipientEmail: email,
+            status: 'failed',
+            errorMessage: message.slice(0, 1000),
+          })
+          failed++
+          errors.push({ uid, error: message })
+        }
       } catch (e) {
         failed++; errors.push({ uid, error: (e as Error).message })
       }

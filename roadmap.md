@@ -9,3 +9,9 @@
 - [ ] Resolve the placement-slot concurrency safeguard after separate user approval.
 - [ ] Run authenticated and 500–10,000 client stages in an isolated/distributed environment with test data; these levels are not verified.
 - [x] Finish the final regression checks and issue the report of changes, evidence, and remaining recommendations.
+
+# Email update
+
+- [x] Survey and convert account, welcome and statement emails without changing their content or business rules.
+- [x] Add delivery-event handling and remove only the retired email project files.
+- [x] Finish regression, browser and deployment checks, then commit the reviewed update.
