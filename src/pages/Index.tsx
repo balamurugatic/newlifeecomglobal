@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import SEO from "@/components/SEO";
@@ -29,15 +29,20 @@ interface SectionConfig {
 }
 
 const Index = () => {
-  const [sections, setSections] = useState<SectionConfig[]>([]);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    supabase.from("site_content").select("section, content, sort_order").eq("page", "home").order("sort_order").then(({ data }) => {
-      if (data) setSections(data as SectionConfig[]);
-      setLoaded(true);
-    });
-  }, []);
+  const { data: sections = [], isLoading } = useQuery<SectionConfig[]>({
+    queryKey: ["public-home-sections"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("site_content")
+        .select("section, content, sort_order")
+        .eq("page", "home")
+        .order("sort_order")
+        .order("id");
+      if (error) throw error;
+      return (data || []) as SectionConfig[];
+    },
+  });
+  const loaded = !isLoading;
 
   const isVisible = (sectionName: string) => {
     if (!loaded) return true; // show all while loading

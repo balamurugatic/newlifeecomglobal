@@ -122,12 +122,16 @@ Deno.serve(async (req) => {
     if (!sp) return fail("Sponsor not found or inactive");
 
     // Centralized duplicate check (mobile/email/pan/aadhaar policy)
-    const { data: dupRes } = await admin.rpc("check_registration_duplicates", {
+    const { data: dupRes, error: duplicateCheckError } = await admin.rpc("check_registration_duplicates", {
       p_email: email,
       p_mobile: mobile,
       p_pan: null,
       p_aadhaar: null,
     });
+    if (duplicateCheckError) {
+      console.error("Registration duplicate check failed", duplicateCheckError.message);
+      return fail("Registration policy check is temporarily unavailable. Please try again.", 503);
+    }
     if (dupRes && (dupRes as any).ok === false) {
       const conflicts = ((dupRes as any).conflicts || []) as Array<{ field: string; message: string }>;
       const first = conflicts[0];
@@ -224,6 +228,9 @@ Deno.serve(async (req) => {
     }
 
     const memberCode = String(registration.member_code);
+    // The registration is committed. Never delete this account if downstream
+    // document, notification or response work fails after this point.
+    createdUserId = null;
 
     const notificationInput = {
       memberCode,

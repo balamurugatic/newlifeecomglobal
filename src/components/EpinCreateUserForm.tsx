@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import PackagePicker, { type PackageOption } from "@/components/registration/PackagePicker";
 import { lookupRegistrationSponsor } from "@/lib/registrationSponsor";
+import { finishSubmission, tryStartSubmission } from "@/lib/submissionGuard";
 
 type Epin = {
   id: string; pin_code: string; package_type: string; package_amount: number;
@@ -126,6 +127,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
 
   // Debounced duplicate check (email + mobile) via security-definer RPC
   useEffect(() => {
+    let cancelled = false;
     const e = email.trim().toLowerCase();
     const m = mobile.replace(/\D/g, "");
     const emailOk = EMAIL_RE.test(e);
@@ -133,19 +135,27 @@ const EpinCreateUserForm = ({ source }: Props) => {
     if (!emailOk && !mobileOk) { setEmailTaken(null); setMobileTaken(null); return; }
     const t = setTimeout(async () => {
       try {
-        const { data } = await supabase.rpc("check_registration_duplicates", {
+        const { data, error } = await supabase.rpc("check_registration_duplicates", {
           p_email: emailOk ? e : null,
           p_mobile: mobileOk ? m : null,
           p_pan: null,
           p_aadhaar: null,
         });
+        if (cancelled) return;
+        if (error) {
+          setEmailTaken(null);
+          setMobileTaken(null);
+          return;
+        }
         const conflicts = ((data as any)?.conflicts || []) as Array<{ field: string }>;
         setEmailTaken(emailOk ? conflicts.some(c => c.field === "email") : null);
         setMobileTaken(mobileOk ? conflicts.some(c => c.field === "mobile") : null);
         setMobileCount(mobileOk ? Number((data as any)?.mobile_count || 0) : 0);
-      } catch { /* ignore */ }
+      } catch {
+        if (!cancelled) { setEmailTaken(null); setMobileTaken(null); }
+      }
     }, 400);
-    return () => clearTimeout(t);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [email, mobile]);
 
 
@@ -211,7 +221,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       toast({ title: "Cannot create member", description: firstError?.error || `Missing: ${firstError?.label}`, variant: "destructive" });
       return;
     }
-    submittingRef.current = true;
+    if (!tryStartSubmission(submittingRef)) return;
     setLoading(true);
     const payload = {
       pin_code: pinCode.trim().toUpperCase(),
@@ -258,7 +268,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
       console.error("[EpinCreateUser] submit failed:", e);
       toast({ title: "Failed to create member", description: e?.message || "Unknown error", variant: "destructive" });
     } finally {
-      submittingRef.current = false;
+      finishSubmission(submittingRef);
       setLoading(false);
     }
   };
@@ -274,7 +284,7 @@ const EpinCreateUserForm = ({ source }: Props) => {
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
             <h2 className="text-2xl font-bold">User created successfully</h2>
             <p className="text-muted-foreground text-sm">
-              Welcome email sent. Welcome Letter & GST Invoice are saved to their dashboard.
+              Member created. Document and notification status can be checked from the dashboard.
             </p>
           </CardContent>
         </Card>

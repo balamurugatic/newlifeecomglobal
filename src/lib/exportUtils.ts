@@ -5,11 +5,8 @@ export const csvCell = (val: any): string => {
   return /[",\n\r]/.test(s) || s.startsWith("'") ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-
-export const exportToExcel = (rows: any[], filename: string, sheetName = "Sheet1") => {
+export const exportToExcel = async (rows: any[], filename: string, sheetName = "Sheet1") => {
+  const XLSX = await import("xlsx");
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sheetName);
@@ -43,12 +40,16 @@ const triggerDownload = (blob: Blob, filename: string) => {
   URL.revokeObjectURL(url);
 };
 
-export const exportToPDF = (
+export const exportToPDF = async (
   title: string,
   columns: string[],
   rows: (string | number)[][],
   filename: string,
 ) => {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
   const doc = new jsPDF();
   doc.setFontSize(14);
   doc.text(title, 14, 16);

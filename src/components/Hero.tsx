@@ -1,6 +1,6 @@
 import { ArrowRight, ShoppingBag, HeartPulse, Briefcase, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroBg from "@/assets/newlife-family-premium.jpg";
+import heroBg from "@/assets/newlife-family-premium.jpg?format=webp&quality=85";
 import { Button } from "@/components/ui/button";
 
 const pillars = [
@@ -13,7 +13,7 @@ const pillars = [
 const Hero = () => (
   <section className="family-home relative overflow-hidden bg-background">
     <div className="family-hero relative">
-      <img src={heroBg} alt="A joyful family sharing a moment together in a sunlit home" width={1920} height={1024} fetchPriority="high" decoding="async" className="family-hero-photo" />
+      <img src={heroBg} alt="A joyful family sharing a moment together in a sunlit home" width={1920} height={1024} {...{ fetchpriority: "high" }} decoding="async" className="family-hero-photo" />
       <div className="family-hero-wash absolute inset-0 pointer-events-none" />
       <div className="family-hero-inner relative max-w-7xl mx-auto px-6 md:px-10 flex items-center">
         <div className="family-hero-copy animate-hero-fade">

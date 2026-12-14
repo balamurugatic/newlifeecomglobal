@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -9,12 +9,12 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/contexts/CartContext";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-import imgFace from "@/assets/prod-face-serum.jpg";
-import imgHair from "@/assets/prod-bhringraj-oil.jpg";
-import imgBody from "@/assets/prod-body-lotion.jpg";
-import imgPersonal from "@/assets/prod-aloe-vera.jpg";
-import imgWellness from "@/assets/prod-amrit-boost.jpg";
-import imgHealth from "@/assets/prod-protein-powder.jpg";
+import imgFace from "@/assets/prod-face-serum.jpg?format=webp&quality=85";
+import imgHair from "@/assets/prod-bhringraj-oil.jpg?format=webp&quality=85";
+import imgBody from "@/assets/prod-body-lotion.jpg?format=webp&quality=85";
+import imgPersonal from "@/assets/prod-aloe-vera.jpg?format=webp&quality=85";
+import imgWellness from "@/assets/prod-amrit-boost.jpg?format=webp&quality=85";
+import imgHealth from "@/assets/prod-protein-powder.jpg?format=webp&quality=85";
 
 const Heading = ({ eyebrow, title, sub, center = true }: { eyebrow: string; title: string; sub?: string; center?: boolean }) => (
   <div className={`scroll-reveal mb-12 ${center ? "text-center" : ""}`}>
@@ -81,12 +81,19 @@ export const ShopByCategory = () => {
 export const FeaturedProducts = () => {
   const ref = useScrollReveal();
   const { addItem } = useCart();
-  const [items, setItems] = useState<any[]>([]);
-
-  useEffect(() => {
-    supabase.from("products").select("*").order("created_at", { ascending: false }).limit(8)
-      .then(({ data }) => setItems(data || []));
-  }, []);
+  const { data: items = [] } = useQuery<any[]>({
+    queryKey: ["public-featured-products"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(8);
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
   const price = (p: any) => Number(p.customer_price) > 0 ? Number(p.customer_price) : Number(p.discount_price || p.price || 0);
   const memberPrice = (p: any) => Number(p.distributor_price) > 0 ? Number(p.distributor_price) : price(p);

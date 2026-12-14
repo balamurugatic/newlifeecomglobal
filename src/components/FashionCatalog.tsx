@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ShoppingBag, ZoomIn } from "lucide-react";
-import fashionCatalog from "@/assets/fashion-catalog.png";
+import fashionCatalog from "@/assets/fashion-catalog.png?format=webp&quality=90";
 
 const FashionCatalog = () => {
   const [open, setOpen] = useState(false);

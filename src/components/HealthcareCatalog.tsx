@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ShoppingBag, ZoomIn } from "lucide-react";
-import healthcareCatalog from "@/assets/healthcare-catalog.png";
+import healthcareCatalog from "@/assets/healthcare-catalog.png?format=webp&quality=90";
 
 const HealthcareCatalog = () => {
   const [open, setOpen] = useState(false);

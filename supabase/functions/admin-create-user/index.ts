@@ -91,12 +91,16 @@ Deno.serve(async (req) => {
     }
 
     // Centralized duplicate check (mobile/email/pan/aadhaar policy)
-    const { data: dupRes } = await supabase.rpc("check_registration_duplicates", {
+    const { data: dupRes, error: duplicateCheckError } = await supabase.rpc("check_registration_duplicates", {
       p_email: email,
       p_mobile: mobile,
       p_pan: null,
       p_aadhaar: null,
     });
+    if (duplicateCheckError) {
+      console.error("Registration duplicate check failed", duplicateCheckError.message);
+      return json({ error: "Registration policy check is temporarily unavailable. Please try again." }, 503);
+    }
     if (dupRes && (dupRes as any).ok === false) {
       const conflicts = ((dupRes as any).conflicts || []) as Array<{ field: string; message: string }>;
       const first = conflicts[0];
@@ -150,7 +154,12 @@ Deno.serve(async (req) => {
     const userId = created.user.id;
 
     // Update mobile on profile (handle_new_user trigger already inserted base row)
-    await supabase.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
+    const { error: profileError } = await supabase.from("profiles").update({ full_name, mobile }).eq("user_id", userId);
+    if (profileError) {
+      console.error("New member profile update failed", profileError.message);
+      await supabase.auth.admin.deleteUser(userId);
+      return json({ error: "Member profile could not be completed. No member was placed." }, 500);
+    }
 
     // Place in MLM tree using Package Master id when available so PV resolves consistently.
     const { data: memberId, error: placeErr } = await supabase.rpc("auto_place_member", {
@@ -159,22 +168,38 @@ Deno.serve(async (req) => {
       p_package: resolvedPackageId || resolvedPackageName,
       p_preferred_position: position === "auto" ? null : position,
     });
-    if (placeErr) {
-      console.warn("auto_place_member failed:", placeErr.message);
+    if (placeErr || !memberId) {
+      console.error("auto_place_member failed:", placeErr?.message || "No member ID returned");
+      const { data: placedMember } = await supabase
+        .from("mlm_members")
+        .select("id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!placedMember?.id) {
+        return json({ error: "Member placement did not complete. The account was not activated; review it before retrying." }, 500);
+      }
     }
 
     // Mark approved
-    await supabase
+    const { error: activationError } = await supabase
       .from("mlm_members")
       .update({ registration_status: "approved", status: "active" })
       .eq("user_id", userId);
+    if (activationError) {
+      console.error("New member activation failed", activationError.message);
+      return json({ error: "Member was placed but could not be activated. Review the member record before retrying." }, 500);
+    }
 
     // Fetch back member_code
-    const { data: m } = await supabase
+    const { data: m, error: memberReadError } = await supabase
       .from("mlm_members")
       .select("member_code, join_package")
       .eq("user_id", userId)
       .maybeSingle();
+    if (memberReadError || !m?.member_code) {
+      console.error("New member verification failed", memberReadError?.message || "No member code");
+      return json({ error: "Member creation could not be verified. Review the member record before retrying." }, 500);
+    }
 
     // Generate Welcome Letter + GST Invoice PDFs (parallel, fire-and-forget OK)
     const docResults = await Promise.allSettled([

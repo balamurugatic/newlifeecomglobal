@@ -1,5 +1,5 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import {
   UserPlus, Search, ArrowLeft, CheckCircle2, Copy, MessageCircle, ExternalLink, Eye, EyeOff, AlertTriangle,
 } from "lucide-react";
 import PackagePicker, { PackageOption } from "@/components/registration/PackagePicker";
+import { finishSubmission, tryStartSubmission } from "@/lib/submissionGuard";
 
 const AdminCreateUser = () => {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ const AdminCreateUser = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [sendEmail, setSendEmail] = useState(true);
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const [result, setResult] = useState<{
     user_id: string; member_code: string; password: string; wa_link: string;
   } | null>(null);
@@ -82,6 +84,7 @@ const AdminCreateUser = () => {
   const passwordsMatch = !customPassword || customPassword === confirmPassword;
 
   const submit = async () => {
+    if (submittingRef.current) return;
     if (!fullName.trim() || !email.trim() || sponsorValid !== true) {
       toast({ title: "Missing details", description: "Name, email and a valid sponsor are required.", variant: "destructive" });
       return;
@@ -90,6 +93,7 @@ const AdminCreateUser = () => {
       toast({ title: "Passwords don't match", description: "Please re-enter the same password in both fields.", variant: "destructive" });
       return;
     }
+    if (!tryStartSubmission(submittingRef)) return;
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("admin-create-user", {
@@ -112,6 +116,7 @@ const AdminCreateUser = () => {
     } catch (e: any) {
       toast({ title: "Failed", description: e.message, variant: "destructive" });
     } finally {
+      finishSubmission(submittingRef);
       setLoading(false);
     }
   };
@@ -130,7 +135,7 @@ const AdminCreateUser = () => {
               <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
               <h2 className="text-2xl font-bold">User created successfully</h2>
               <p className="text-muted-foreground text-sm">
-                Welcome Letter & GST Invoice are generated and saved in their dashboard.
+                Member created. Document and notification status can be checked from the dashboard.
               </p>
             </CardContent>
           </Card>
