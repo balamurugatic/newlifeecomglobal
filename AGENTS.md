@@ -5,3 +5,4 @@
 - Read member-facing company letterheads from the existing safe company_settings_public view; show the verified registered GSTIN without exposing private company settings, while PDFs use the company master.
 - Scope executive admin-home styling under `.theme-admin-home`; reuse existing financial report RPC summaries and exact counts, and paginate payout queues so overview totals never depend on capped row lists.
 - Both E-PIN registration portals resolve sponsor names through the filtered public profile RPC after active-sponsor lookup, not private profile reads, so cross-member names respect existing access restrictions.
+- Money, volume and commission database routines are backend-only (no anon/authenticated EXECUTE); member rows inserted by non-admins are forced pending/inactive by trigger so self sign-up never self-activates.
