@@ -8,3 +8,4 @@
 - Money, volume and commission database routines are backend-only (no anon/authenticated EXECUTE); member rows inserted by non-admins are forced pending/inactive by trigger so self sign-up never self-activates.
 - Max IDs per mobile is enforced by the profiles trigger enforce_mobile_id_limit and reported by check_registration_duplicates (mobile_count); keep both limits equal.
 - Admin 2FA is enforced server-side via admin_2fa_satisfied() (session-bound verified_session_id set by admin-2fa-verify); certificates are rendered by the generate-certificate function, never in the browser.
+- Suspended accounts lose admin/staff powers inside has_role() and getCaller; admin money/PV adjustments never target the admin's own wallet or team.
