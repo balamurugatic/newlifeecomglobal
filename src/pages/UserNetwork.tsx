@@ -13,7 +13,8 @@ import {
   IdCard, FileText, ShoppingBag, ArrowRight, RefreshCcw, Wallet,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import BinaryTreeView, { TreeMember, TreeProfile } from "@/components/mlm/BinaryTreeView";
+import type { TreeMember } from "@/components/mlm/BinaryTreeView";
+import { useDirectReferrals } from "@/hooks/useMemberDashboardMetrics";
 
 type Period = "today" | "week" | "month" | "lifetime";
 
@@ -52,8 +53,7 @@ const UserNetwork = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [myMember, setMyMember] = useState<TreeMember | null>(null);
-  const [members, setMembers] = useState<TreeMember[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, TreeProfile>>({});
+  const directReferrals = useDirectReferrals(user?.id);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [lifetimeIncome, setLifetimeIncome] = useState<number>(0);
   const [loading, setLoading] = useState(true);
@@ -70,10 +70,8 @@ const UserNetwork = () => {
     if (!user) return;
     (async () => {
       setLoading(true);
-      const [{ data: tree }, { data: ownRow }, { data: p }, { data: w }, { data: incLife }, { data: ord }, { data: kyc }, { data: bank }, { data: docs }] = await Promise.all([
-        supabase.rpc("get_mlm_tree_public"),
+      const [{ data: ownRow }, { data: w }, { data: incLife }, { data: ord }, { data: kyc }, { data: bank }, { data: docs }] = await Promise.all([
         supabase.from("mlm_members").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.rpc("get_mlm_profiles_public" as any),
         supabase.from("wallets").select("balance, total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("amount").eq("user_id", user.id),
         supabase.from("orders").select("id, order_number, total, total_pv, payment_status, order_status, is_repurchase, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
@@ -81,17 +79,7 @@ const UserNetwork = () => {
         supabase.from("user_bank_details").select("status").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_documents").select("id", { count: "exact", head: false }).eq("user_id", user.id),
       ]);
-      const baseList = (((tree as any[]) || [])).map((m: any) => ({
-        ...m, total_left_bv: 0, total_right_bv: 0, carry_forward_left_bv: 0, carry_forward_right_bv: 0,
-        daily_income: 0, total_pairs: 0, today_pairs: 0,
-      })) as TreeMember[];
-      const merged = ownRow ? baseList.map(m => (m.user_id === user.id ? ({ ...m, ...(ownRow as any) } as TreeMember) : m)) : baseList;
-      setMembers(merged);
-      const me = merged.find(m => m.user_id === user.id);
-      setMyMember(me || null);
-      const map: Record<string, TreeProfile> = {};
-      ((p as any[]) || []).forEach((pr: any) => { map[pr.user_id] = { full_name: pr.full_name, mobile: pr.mobile }; });
-      setProfiles(map);
+      setMyMember((ownRow as any) || null);
       setWalletBalance(Number(w?.balance || 0));
       setLifetimeIncome((incLife || []).reduce((s, r) => s + Number(r.amount || 0), 0));
       setMyOrders(ord || []);
@@ -243,16 +231,39 @@ const UserNetwork = () => {
           </CardContent>
         </Card>
 
-        {/* Tree */}
+        {/* Direct Referral Genealogy */}
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Network className="w-4 h-4 text-primary" /> Binary Genealogy</CardTitle></CardHeader>
-          <CardContent className="p-3 sm:p-4">
+          <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Network className="w-4 h-4 text-primary" /> Genealogy – Direct Referrals</CardTitle></CardHeader>
+          <CardContent className="p-0 overflow-x-auto">
             {loading ? (
-              <p className="text-center py-12 text-muted-foreground">Loading your network...</p>
+              <p className="text-center py-12 text-muted-foreground">Loading your direct referrals...</p>
             ) : !myMember ? (
               <p className="text-center py-12 text-muted-foreground">You're not part of the network yet.</p>
+            ) : directReferrals.length === 0 ? (
+              <p className="text-center py-12 text-muted-foreground">No direct referrals yet.</p>
             ) : (
-              <BinaryTreeView members={members} profiles={profiles} rootId={myMember.id} walletBalances={{ [user!.id]: walletBalance }} maxDepth={3} />
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    {["Member ID", "Name", "Joining Date", "Package", "Account Status"].map((head) => (
+                      <th key={head} className="whitespace-nowrap px-3 py-2 text-left font-medium">{head}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {directReferrals.map((row) => (
+                    <tr key={row.member_code} className="border-t hover:bg-muted/30">
+                      <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{row.member_code}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{row.full_name || "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{new Date(row.joining_date).toLocaleDateString("en-IN")}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{row.package || "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        <Badge variant={row.account_status === "active" ? "default" : "secondary"}>{row.account_status}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </CardContent>
         </Card>

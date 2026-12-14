@@ -6026,6 +6026,10 @@ export type Database = {
           total: number
         }[]
       }
+      get_member_dashboard_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_mlm_profiles_public: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6047,6 +6051,16 @@ export type Database = {
           sponsor_id: string
           status: string
           user_id: string
+        }[]
+      }
+      get_my_direct_referrals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_status: string
+          full_name: string
+          joining_date: string
+          member_code: string
+          package: string
         }[]
       }
       get_my_star_bonus: { Args: Record<PropertyKey, never>; Returns: Json }

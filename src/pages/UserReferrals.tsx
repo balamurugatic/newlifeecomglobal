@@ -4,12 +4,30 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Users, Link2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useDirectReferrals, useMemberDashboardMetrics } from "@/hooks/useMemberDashboardMetrics";
 
 const UserReferrals = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const metrics = useMemberDashboardMetrics(user?.id);
+  const directReferrals = useDirectReferrals(user?.id);
   const referralLink = `${window.location.origin}/login?tab=signup&ref=${user?.id?.slice(0, 8)}`;
+
+  const { data: referralEarnings = 0 } = useQuery({
+    queryKey: ["referral-earnings", user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mlm_income").select("type,amount").eq("user_id", user!.id);
+      if (error) throw error;
+      return (data || [])
+        .filter((row) => /referral|direct/i.test(row.type || ""))
+        .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+    },
+  });
 
   const copyLink = () => {
     navigator.clipboard.writeText(referralLink);
@@ -45,9 +63,9 @@ const UserReferrals = () => {
         {/* Stats */}
         <div className="grid sm:grid-cols-3 gap-4">
           {[
-            { label: "Total Referrals", value: "0", desc: "People joined via your link" },
-            { label: "Active Team", value: "0", desc: "Currently active members" },
-            { label: "Referral Earnings", value: "₹0", desc: "Total referral income" },
+            { label: "Total Referrals", value: String(metrics.total_direct_referrals), desc: "People joined via your link" },
+            { label: "Active Team", value: String(metrics.total_active_members), desc: "Currently active members" },
+            { label: "Referral Earnings", value: `₹${referralEarnings.toLocaleString("en-IN")}`, desc: "Total referral income" },
           ].map(stat => (
             <Card key={stat.label}>
               <CardContent className="p-5 text-center">
@@ -59,12 +77,39 @@ const UserReferrals = () => {
           ))}
         </div>
 
-        {/* Team List Placeholder */}
+        {/* Direct referral list */}
         <Card>
-          <CardContent className="p-8 text-center">
-            <Users className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
-            <p className="text-muted-foreground text-sm">Your team members will appear here.</p>
-            <p className="text-xs text-muted-foreground mt-1">Share your referral link to start building your team!</p>
+          <CardContent className="p-0 overflow-x-auto">
+            {directReferrals.length === 0 ? (
+              <div className="p-8 text-center">
+                <Users className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="text-muted-foreground text-sm">No direct referrals yet.</p>
+                <p className="text-xs text-muted-foreground mt-1">Share your referral link to start building your team!</p>
+              </div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    {["Member ID", "Name", "Joining Date", "Package", "Account Status"].map((head) => (
+                      <th key={head} className="whitespace-nowrap px-3 py-2 text-left font-medium">{head}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {directReferrals.map((row) => (
+                    <tr key={row.member_code} className="border-t hover:bg-muted/30">
+                      <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{row.member_code}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{row.full_name || "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{new Date(row.joining_date).toLocaleDateString("en-IN")}</td>
+                      <td className="whitespace-nowrap px-3 py-2">{row.package || "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        <Badge variant={row.account_status === "active" ? "default" : "secondary"}>{row.account_status}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </CardContent>
         </Card>
       </div>

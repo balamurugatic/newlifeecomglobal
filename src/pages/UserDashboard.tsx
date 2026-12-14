@@ -9,6 +9,7 @@ import StatusBadge from "@/components/user/StatusBadge";
 import PvSummaryCard from "@/components/user/PvSummaryCard";
 import StarBonusCard from "@/components/user/StarBonusCard";
 import WeeklyPositionCard from "@/components/user/WeeklyPositionCard";
+import { useMemberDashboardMetrics } from "@/hooks/useMemberDashboardMetrics";
 
 import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle, TrendingUp, Crown, FileText, Receipt, ArrowUpRight, BadgeCheck } from "lucide-react";
 
@@ -20,7 +21,7 @@ const UserDashboard = () => {
   const [kycStatus, setKycStatus] = useState<string>("not_submitted");
   const [bankStatus, setBankStatus] = useState<string>("not_submitted");
   const [earnings, setEarnings] = useState({ total: 0, referral: 0, pair: 0, leader: 0, other: 0 });
-  const [directCount, setDirectCount] = useState(0);
+  const metrics = useMemberDashboardMetrics(user?.id);
   const [designation, setDesignation] = useState("");
 
   useEffect(() => {
@@ -40,10 +41,9 @@ const UserDashboard = () => {
         const { data: sp } = await supabase.from("mlm_members").select("member_code").eq("id", m.sponsor_id).maybeSingle();
         setSponsorCode(sp?.member_code || "");
       }
-      const [{ data: w }, { data: inc }, { count: directs }] = await Promise.all([
+      const [{ data: w }, { data: inc }] = await Promise.all([
         supabase.from("wallets").select("total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("type,amount").eq("user_id", user.id),
-        m?.id ? supabase.from("mlm_members").select("id", { count: "exact", head: true }).eq("sponsor_id", m.id) : Promise.resolve({ count: 0 } as any),
       ]);
       const sum = (f: (t: string) => boolean) => (inc || []).filter((r: any) => f(r.type || "")).reduce((s: number, r: any) => s + Number(r.amount || 0), 0);
       const referral = sum(t => /referral|direct/i.test(t));
@@ -51,7 +51,6 @@ const UserDashboard = () => {
       const leader = sum(t => /leader|royal|rank|star/i.test(t));
       const allInc = sum(() => true);
       setEarnings({ total: Number(w?.total_earned ?? allInc), referral, pair, leader, other: Math.max(0, allInc - referral - pair - leader) });
-      setDirectCount(directs || 0);
     })();
     supabase.rpc("get_my_weekly_rank" as any).then(({ data }: any) => setDesignation(data?.override_rank ?? data?.auto_rank ?? ""));
   }, [user]);
@@ -79,7 +78,6 @@ const UserDashboard = () => {
   const name = profile?.full_name || user?.user_metadata?.full_name || "Member";
   const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const na = (v?: string) => v && v.trim() ? v : "Not Assigned";
-  const activeTeam = Number(member?.left_active_count || 0) + Number(member?.right_active_count || 0);
 
   return (
     <UserDashboardLayout>
@@ -142,8 +140,12 @@ const UserDashboard = () => {
         </section>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[{ label: "Direct Referrals", value: directCount, icon: Users },
-            { label: "Active Team", value: activeTeam, icon: TrendingUp },
+          {[{ label: "Total Direct Referrals", value: metrics.total_direct_referrals, icon: Users },
+            { label: "Total Team Members", value: metrics.total_team_members, icon: Users },
+            { label: "Total Direct Sales", value: inr(metrics.total_direct_sales), icon: TrendingUp },
+            { label: "Total Team Sales", value: inr(metrics.total_team_sales), icon: TrendingUp },
+            { label: "Total Active Members", value: metrics.total_active_members, icon: TrendingUp },
+            { label: "Total Inactive Members", value: metrics.total_inactive_members, icon: Users },
             { label: "Matched Pairs", value: Number(member?.total_matched_pairs || 0), icon: Crown },
             { label: "Current Package", value: na(member?.join_package), icon: Package }].map(item => (
             <Card key={item.label} className="member-stat rounded-xl">
