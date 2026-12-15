@@ -59,7 +59,7 @@ const AdminKYC = () => {
     for (const key of ["aadhar_front_url", "aadhar_back_url", "pan_url", "photo_url"]) {
       const path = (row as any)[key];
       if (path) {
-        const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 3600);
+        const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(path, 120);
         if (data?.signedUrl) urls[key] = data.signedUrl;
       }
     }

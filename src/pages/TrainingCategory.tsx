@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTrainingVideoUrl } from "@/hooks/useTrainingVideoUrl";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Play, Clock } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
@@ -22,6 +23,9 @@ const TrainingCategory = () => {
   const navigate = useNavigate();
   const [videos, setVideos] = useState<Tables<"training_videos">[]>([]);
   const [selectedVideo, setSelectedVideo] = useState<Tables<"training_videos"> | null>(null);
+  const uploadedVideoUrl = useTrainingVideoUrl(
+    selectedVideo && !selectedVideo.video_url ? selectedVideo.storage_path : null,
+  );
 
   useEffect(() => {
     if (!loading && !user) navigate("/training/login");
@@ -49,10 +53,7 @@ const TrainingCategory = () => {
       if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
       return v.video_url;
     }
-    if (v.storage_path) {
-      return supabase.storage.from("training-videos").getPublicUrl(v.storage_path).data.publicUrl;
-    }
-    return "";
+    return uploadedVideoUrl;
   };
 
   return (
@@ -93,7 +94,7 @@ const TrainingCategory = () => {
                         title={selectedVideo.title}
                       />
                     ) : selectedVideo.storage_path ? (
-                      <video src={getVideoSrc(selectedVideo)} controls className="w-full h-full" />
+                      <video src={getVideoSrc(selectedVideo) || undefined} controls className="w-full h-full" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-white">No video source</div>
                     )}

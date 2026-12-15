@@ -29,6 +29,11 @@ Deno.serve(async (req) => {
     const expected = createHmac("sha256", keySecret)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
+    // Check the gateway signature before touching any order record, so an
+    // unsigned request learns nothing about an order.
+    if (expected !== razorpay_signature) {
+      return json({ error: "Payment verification failed" }, 400);
+    }
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -42,14 +47,10 @@ Deno.serve(async (req) => {
       .eq("id", order_id)
       .maybeSingle();
     if (!existing || !existing.razorpay_order_id || existing.razorpay_order_id !== razorpay_order_id) {
-      return json({ error: "Order does not match payment" }, 400);
+      return json({ error: "Payment verification failed" }, 400);
     }
     if (existing.payment_status === "paid") {
       return json({ error: "Order already paid" }, 409);
-    }
-
-    if (expected !== razorpay_signature) {
-      return json({ error: "Signature verification failed" }, 400);
     }
 
     const { data, error } = await admin

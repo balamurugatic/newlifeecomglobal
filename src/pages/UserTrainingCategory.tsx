@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTrainingVideoUrl } from "@/hooks/useTrainingVideoUrl";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,9 @@ const UserTrainingCategory = () => {
 
   const [videos, setVideos] = useState<Tables<"training_videos">[]>([]);
   const [selected, setSelected] = useState<Tables<"training_videos"> | null>(null);
+  const uploadedVideoUrl = useTrainingVideoUrl(
+    selected && !selected.video_url ? selected.storage_path : null,
+  );
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -58,10 +62,7 @@ const UserTrainingCategory = () => {
       if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
       return v.video_url;
     }
-    if (v.storage_path) {
-      return supabase.storage.from("training-videos").getPublicUrl(v.storage_path).data.publicUrl;
-    }
-    return "";
+    return uploadedVideoUrl;
   };
 
   const markCompleted = async (videoId: string, watchedPercent = 100) => {
@@ -160,7 +161,7 @@ const UserTrainingCategory = () => {
                       <video
                         key={selected.id}
                         ref={videoRef}
-                        src={getVideoSrc(selected)}
+                        src={getVideoSrc(selected) || undefined}
                         controls
                         className="w-full h-full"
                         onTimeUpdate={handleTimeUpdate}

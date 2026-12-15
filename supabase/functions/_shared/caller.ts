@@ -22,8 +22,10 @@ export async function getCaller(req: Request): Promise<Caller> {
     .from("user_roles").select("role").eq("user_id", userId)
     .in("role", ["admin", "super_admin"]);
   if (!roles?.length) return { internal: false, userId, isAdmin: false };
-  // Suspended accounts lose admin powers immediately
-  const { data: prof } = await admin
-    .from("profiles").select("suspended_at").eq("user_id", userId).maybeSingle();
-  return { internal: false, userId, isAdmin: !prof?.suspended_at };
+  // Suspended or trashed accounts lose admin powers immediately.
+  // A failed lookup never grants admin access.
+  const { data: prof, error: profErr } = await admin
+    .from("profiles").select("suspended_at, deleted_at").eq("user_id", userId).maybeSingle();
+  if (profErr) return { internal: false, userId, isAdmin: false };
+  return { internal: false, userId, isAdmin: !prof?.suspended_at && !prof?.deleted_at };
 }

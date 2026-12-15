@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Gift, Search, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { csvCell } from "@/lib/exportUtils";
 
 type Txn = {
   id: string;
@@ -97,7 +98,7 @@ const UserAffiliateTransactions = () => {
         ];
       }),
     ];
-    const csv = rows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+    const csv = rows.map(r => r.map(csvCell).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

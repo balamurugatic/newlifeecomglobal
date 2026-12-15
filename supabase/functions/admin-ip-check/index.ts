@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getCaller } from "../_shared/caller.ts";
 
 function ipInCidr(ip: string, cidr: string): boolean {
   try {
@@ -20,22 +21,27 @@ function ipInCidr(ip: string, cidr: string): boolean {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    // Only signed-in users may check; the IP comes from the edge network header,
-    // never from a caller-controlled forwarding header.
-    const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    // The IP comes from the edge network header, never from a
+    // caller-controlled forwarding header.
     const ip = (req.headers.get("cf-connecting-ip") || "").trim();
-
-    const admin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-    const { data: u } = token ? await admin.auth.getUser(token) : { data: null } as any;
-    if (!u?.user) {
+    const caller = await getCaller(req);
+    if (!caller.userId) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    // The allowlist is only consulted for active admins. Everyone else gets a
+    // fixed answer that says nothing about the list; the admin gate still
+    // blocks them from every admin screen.
+    if (!caller.isAdmin || caller.internal) {
+      return new Response(JSON.stringify({ allowed: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
     const { data: rules } = await admin
       .from("admin_ip_allowlist")
       .select("cidr")
@@ -54,7 +60,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e), allowed: true }), {
+    return new Response(JSON.stringify({ allowed: true }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

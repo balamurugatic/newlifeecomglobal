@@ -1,5 +1,6 @@
 // Admin: permanently delete a user (auth + profile + related data)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { getCaller } from "../_shared/caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,39 +14,22 @@ Deno.serve(async (req) => {
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const token = authHeader.replace("Bearer ", "");
-    if (!token) {
+    // Only an active admin may delete users: the shared check rejects
+    // suspended and trashed accounts even when a role row remains.
+    const caller = await getCaller(req);
+    if (!caller.userId) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    // Verify caller is admin (or super_admin)
-    const userClient = createClient(SUPABASE_URL, ANON_KEY, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-    });
-    const { data: userRes, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userRes?.user) {
-      return new Response(JSON.stringify({ error: "Invalid session" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const callerId = userRes.user.id;
-
-    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-    const { data: roles } = await admin.from("user_roles")
-      .select("role").eq("user_id", callerId);
-    const isAdmin = (roles || []).some((r: any) =>
-      ["admin", "super_admin"].includes(r.role)
-    );
-    if (!isAdmin) {
+    if (caller.internal || !caller.isAdmin) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const callerId = caller.userId;
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
     const body = await req.json().catch(() => ({}));
     const target_user_id: string | undefined = body.user_id;

@@ -33,3 +33,11 @@
 - [x] Deliver the findings report, including whether the Mini upgrade is actually necessary; make no change without approval.
 - [ ] Awaiting approval: finish registration documents and emails in the background, and run registration and admin sign-in checks together.
 - [ ] Awaiting approval: Mini database size (optional, for the Disk IO alert).
+
+# Selected security issues (15 Dec 2026)
+
+- [x] Code fixes: safe referral export, active-admin checks for user deletion and the network check, short-lived identity document links, payment check order, signed-in training video links.
+- [ ] Deploy the three changed backend functions (blocked by backend maintenance until about 15:00 UTC).
+- [ ] Database rules: self-approval of identity and payout details, commission and wallet routines, trashed admins, inactive-member reads, lead rules, referral reward limits, duplicate check, business reset password check (blocked by the same maintenance; read live rules first).
+- [ ] Make the training video storage private only after the new video links are published.
+- [ ] Mark each selected issue fixed or not applicable once its fix is live.
