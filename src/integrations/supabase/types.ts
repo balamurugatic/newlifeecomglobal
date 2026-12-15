@@ -6172,6 +6172,7 @@ export type Database = {
         Returns: Json
       }
       recalc_main_wallet: { Args: { p_user_id: string }; Returns: Json }
+      recent_password_sign_in: { Args: { p_window?: string }; Returns: boolean }
       request_service_center_withdrawal: {
         Args: { p_amount: number }
         Returns: Json
