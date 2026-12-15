@@ -26,3 +26,10 @@
 - [x] Add separate, duplicate-safe credential email and wa.me delivery after member activation.
 - [x] Add audited admin temporary-password viewing and mandatory first-login password change.
 - [x] Run notification, registration, security, build and browser regression checks without using live member credentials.
+
+# Login and registration performance investigation
+
+- [x] Audit sign-in, registration, database and page-load timings for admins and members without changing any settings, data or logic.
+- [x] Deliver the findings report, including whether the Mini upgrade is actually necessary; make no change without approval.
+- [ ] Awaiting approval: finish registration documents and emails in the background, and run registration and admin sign-in checks together.
+- [ ] Awaiting approval: Mini database size (optional, for the Disk IO alert).
