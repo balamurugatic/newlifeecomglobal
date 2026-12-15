@@ -37,7 +37,7 @@
 # Selected security issues (15 Dec 2026)
 
 - [x] Code fixes: safe referral export, active-admin checks for user deletion and the network check, short-lived identity document links, payment check order, signed-in training video links.
-- [ ] Deploy the three changed backend functions (blocked by backend maintenance until about 15:00 UTC).
-- [ ] Database rules: self-approval of identity and payout details, commission and wallet routines, trashed admins, inactive-member reads, lead rules, referral reward limits, duplicate check, business reset password check (blocked by the same maintenance; read live rules first).
-- [ ] Make the training video storage private only after the new video links are published.
-- [ ] Mark each selected issue fixed or not applicable once its fix is live.
+- [x] Deploy the three changed backend functions.
+- [x] Database rules: self-approval of identity and payout details, commission and wallet routines, trashed admins, inactive-member reads, lead rules, referral reward limits, duplicate check, business reset password check.
+- [x] Make the training video storage private.
+- [x] Mark each selected issue fixed or not applicable.
