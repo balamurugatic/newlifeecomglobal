@@ -5788,6 +5788,26 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_binary_pv_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_charge: number
+          first_pair_done: boolean
+          full_name: string
+          gross_commission: number
+          matched_pairs: number
+          member_code: string
+          member_id: string
+          net_commission: number
+          pending_left_pv: number
+          pending_right_pv: number
+          tds: number
+          team_left_pv: number
+          team_right_pv: number
+          user_id: string
+          wallet_balance: number
+        }[]
+      }
       admin_business_report: {
         Args: { p_end: string; p_start: string }
         Returns: Json
@@ -6133,6 +6153,21 @@ export type Database = {
       parse_pair_ratio: {
         Args: { p_default: string; p_key: string }
         Returns: number[]
+      }
+      plan_pv_pairs: {
+        Args: {
+          p_first_strong?: number
+          p_first_weak?: number
+          p_left: number
+          p_pair_pv: number
+          p_prior_pairs: number
+          p_right: number
+        }
+        Returns: {
+          cf_left: number
+          cf_right: number
+          pairs: number
+        }[]
       }
       process_binary_matching: { Args: { p_member_id: string }; Returns: Json }
       process_pair_matching_v2: {
