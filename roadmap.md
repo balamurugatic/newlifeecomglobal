@@ -33,6 +33,12 @@
 - [x] Keep requested temporary resets separate and protected; clarify the admin confirmation.
 - [x] Verify 20 activation, reset and notification checks; deploy the welcome function and confirm unauthenticated requests are refused without changing live member accounts.
 
+# Bulk member E-PIN transfers
+
+- [x] Allow 1–100 E-PINs per member transfer while retaining available-stock checks and service-center behavior.
+- [x] Verify 16 quantity/lookup tests and 10/20/100 confirmation screens with simulated stock; 101 rejected and no production E-PINs transferred.
+- [ ] Sponsor ID selection/editing: awaiting clarification on registration, existing members, or transfer form.
+
 # Login and registration performance investigation
 
 - [x] Audit sign-in, registration, database and page-load timings for admins and members without changing any settings, data or logic.

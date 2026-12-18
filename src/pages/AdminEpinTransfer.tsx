@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { findTransferMember } from "@/lib/epinTransferMember";
+import { MAX_MEMBER_TRANSFER, transferQuantityError } from "@/lib/epinTransferQuantity";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
@@ -91,18 +92,22 @@ const AdminEpinTransfer = () => {
   };
 
   const handleTransfer = () => {
-    const count = parseInt(transferCount);
     if (mode === "center" && !selectedCenter) return toast({ title: "Select a Service Center", variant: "destructive" });
     if (mode === "member" && !resolvedMember) return toast({ title: "Resolve member first", variant: "destructive" });
-    if (isNaN(count) || count < 1) return toast({ title: "Enter valid count", variant: "destructive" });
-    if (count > availableCount) return toast({ title: `Only ${availableCount} available`, variant: "destructive" });
-    if (mode === "member" && count > 1) return toast({ title: "Transfer 1 PIN per member at a time", variant: "destructive" });
+    const quantityError = transferQuantityError(transferCount, mode, availableCount);
+    if (quantityError) return toast({ title: quantityError, variant: "destructive" });
     setConfirmOpen(true);
   };
 
   const confirmTransfer = async () => {
+    const quantityError = transferQuantityError(transferCount, mode, availableCount);
+    if (quantityError) {
+      toast({ title: quantityError, variant: "destructive" });
+      setConfirmOpen(false);
+      return;
+    }
     setTransferring(true);
-    const count = parseInt(transferCount);
+    const count = Number(transferCount);
 
     const selectedPackage = packages.find((p) => p.value === selectedPkg);
     const { data: pins } = await supabase.from("epins").select("id, pin_code")
@@ -199,7 +204,9 @@ const AdminEpinTransfer = () => {
                   <p className="text-xs text-muted-foreground capitalize">{packages.find((p) => p.value === selectedPkg)?.label || selectedPkg} E-PINs</p>
                 </CardContent>
               </Card>
-              <div><Label>Quantity</Label><Input type="number" value={transferCount} onChange={e => setTransferCount(e.target.value)} min={1} /></div>
+              <div><Label htmlFor="transfer-quantity">Quantity</Label><Input id="transfer-quantity" type="number" value={transferCount} onChange={e => setTransferCount(e.target.value)} min={1} max={mode === "member" ? MAX_MEMBER_TRANSFER : undefined} step={1} />
+                {mode === "member" && <p className="text-xs text-muted-foreground mt-1">Transfer 1–100 E-PINs to this Member ID at a time.</p>}
+              </div>
               <div><Label>Notes (optional)</Label><Input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Transfer notes..." /></div>
               <Button className="w-full" onClick={handleTransfer} disabled={transferring}>
                 <ArrowRight className="w-4 h-4 mr-2" /> Transfer E-PINs
