@@ -82,7 +82,7 @@ const AdminPVHistory = () => {
   };
 
   const recreditOrder = async (orderId: string) => {
-    const { error } = await supabase.rpc("credit_order_pv" as any, { p_order_id: orderId });
+    const { error } = await supabase.rpc("admin_recredit_order_pv" as any, { p_order_id: orderId });
     if (error) toast.error(error.message);
     else { toast.success("Re-credit triggered"); if (selectedId) loadUser(selectedId); }
   };

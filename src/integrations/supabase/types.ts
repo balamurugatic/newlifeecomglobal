@@ -5833,6 +5833,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_recredit_order_pv: { Args: { p_order_id: string }; Returns: Json }
       admin_release_withdrawal_hold: {
         Args: { p_reason?: string; p_request_id: string }
         Returns: Json

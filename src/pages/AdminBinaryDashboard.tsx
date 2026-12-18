@@ -43,7 +43,6 @@ const AdminBinaryDashboard = () => {
   const [rows, setRows] = useState<Row[]>([]);
   const [banks, setBanks] = useState<Record<string, BankInfo>>({});
   const [loading, setLoading] = useState(true);
-  const [rebuilding, setRebuilding] = useState(false);
   const [q, setQ] = useState("");
   const [showBank, setShowBank] = useState(false);
   const { toast } = useToast();
@@ -62,16 +61,6 @@ const AdminBinaryDashboard = () => {
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
-
-  const rebuild = async () => {
-    if (!confirm("Rebuild all pair-matching history? This wipes prior binary_matching credits & logs, then replays every member with the new engine.")) return;
-    setRebuilding(true);
-    const { data, error } = await supabase.rpc("rebuild_all_pair_matching" as any);
-    setRebuilding(false);
-    if (error) return toast({ title: error.message, variant: "destructive" });
-    toast({ title: "Rebuild complete", description: JSON.stringify(data) });
-    load();
-  };
 
   const filtered = rows.filter(r =>
     !q || r.member_code?.toLowerCase().includes(q.toLowerCase()) ||
@@ -120,9 +109,6 @@ const AdminBinaryDashboard = () => {
               exportRows.map(r => Object.values(r) as any),
               "binary_commission_bank",
             )}><FileDown className="w-4 h-4 mr-1" /> PDF</Button>
-            <Button onClick={rebuild} disabled={rebuilding} variant="destructive" size="sm">
-              {rebuilding ? "Rebuilding…" : "Rebuild Pair History"}
-            </Button>
           </div>
         </div>
 
