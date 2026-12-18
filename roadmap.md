@@ -60,6 +60,7 @@
 - [x] First pair at 200 + 100 PV, later pairs 100 + 100, ₹500 gross / ₹450 net, order PV once per order (live).
 - [x] Cancel the old ₹250 referral balances with reversal entries (81 members, ₹25,000).
 - [x] Restore the admin Re-credit PV button through an admin-only action; remove the blocked Rebuild Pair History button.
-- [ ] Remove the Affiliate menus, pages, shop "Share & Earn" labels and the checkout affiliate code.
-- [ ] Show first pair status, pending PV, gross, TDS and admin charges on the member and admin dashboards; fix the "30" pair size on the admin PV page.
+- [x] Remove the Affiliate menus, pages, shop "Share & Earn" labels and the checkout affiliate code; delete the affiliate wallet records (copy saved in Files) and the unused 200 PV slab.
+- [x] Replace every "30 PV" pair-matching label with 100 PV Left + 100 PV Right = 1 pair = ₹500 (member wallet, admin PV page, slab defaults).
+- [ ] Show first pair status, pending PV, gross, TDS and admin charges on the member and admin dashboards.
 - [ ] Run the four test scenarios and update the pair-matching checks to the new first-pair rule.
