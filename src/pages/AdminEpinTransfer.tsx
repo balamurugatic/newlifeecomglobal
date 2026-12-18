@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
+import { findTransferMember } from "@/lib/epinTransferMember";
 import { Send, ArrowRight, History, Building2, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
@@ -78,14 +79,15 @@ const AdminEpinTransfer = () => {
   useEffect(() => { fetchAvailable(); }, [selectedPkg]);
 
   const resolveMember = async () => {
-    const code = memberCode.trim().toUpperCase();
-    if (!code) { setResolvedMember(null); return; }
-    const { data } = await supabase.from("mlm_members")
-      .select("user_id, member_code, profiles:profiles!inner(full_name)")
-      .eq("member_code", code).maybeSingle();
-    if (!data) { setResolvedMember(null); toast({ title: "Member not found", variant: "destructive" }); return; }
-    const profile = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
-    setResolvedMember({ user_id: data.user_id, name: profile?.full_name || "Member", code: data.member_code });
+    if (!memberCode.trim()) { setResolvedMember(null); return; }
+    try {
+      const found = await findTransferMember(supabase, memberCode);
+      if (!found) { setResolvedMember(null); toast({ title: "Member not found", variant: "destructive" }); return; }
+      setResolvedMember(found);
+    } catch (e: any) {
+      setResolvedMember(null);
+      toast({ title: "Could not check Member ID", description: e?.message || "Please try again.", variant: "destructive" });
+    }
   };
 
   const handleTransfer = () => {
