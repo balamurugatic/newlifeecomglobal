@@ -140,7 +140,7 @@ const AdminMLMTree = () => {
         .from("mlm_members").select("member_code").eq("id", memberId).maybeSingle();
 
       const { data: notification } = await supabase.functions.invoke("send-welcome-email", {
-        body: { user_id: authData.user.id, issue_credentials: true },
+        body: { user_id: authData.user.id },
       });
       if (notification?.wa_link || notification?.credentials_wa_link) {
         setNotificationLinks({
@@ -153,10 +153,10 @@ const AdminMLMTree = () => {
       toast({
         title: "🎉 Member Added",
         description: notification?.skipped === "member_not_active"
-          ? `${newName} was placed. Welcome and credentials will be issued after activation.`
+          ? `${newName} was placed. The welcome will be sent after activation without changing their password.`
           : (notification?.wa_link || notification?.credentials_wa_link)
-            ? `${newName} (${newMember?.member_code || ""}) was placed. Send the welcome and then the credentials.`
-            : `${newName} was placed. Use View Password in User Management to issue temporary credentials.`,
+            ? `${newName} (${newMember?.member_code || ""}) was placed. Send their welcome; their password is unchanged.`
+            : `${newName} was placed. Only issue temporary credentials if the member requests a password reset.`,
       });
 
       setShowCreateDialog(false);

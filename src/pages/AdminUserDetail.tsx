@@ -120,14 +120,14 @@ const AdminUserDetail = () => {
       if (becameActive) {
         const { data: welcome, error: welcomeError } = await supabase.functions.invoke(
           "send-welcome-email",
-          { body: { user_id: userId, issue_credentials: becameActive } },
+          { body: { user_id: userId } },
         );
         if (welcome?.wa_link || welcome?.credentials_wa_link) {
           setActivationLinks({ welcome: welcome.wa_link || null, credentials: welcome.credentials_wa_link || null });
         }
         toastTitle = welcomeError || welcome?.success === false
           ? "Member activated, but a notification was not sent"
-          : "Member activated; welcome and credential notifications prepared";
+          : "Member activated; password unchanged and welcome notification prepared";
       }
       toast({ title: toastTitle });
       setEditOpen(false);
@@ -380,14 +380,14 @@ const AdminUserDetail = () => {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <Eye className="w-4 h-4 mr-1" /> View Password
+                  <Eye className="w-4 h-4 mr-1" /> Requested Password Reset
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Generate a temporary password?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    The current password cannot be retrieved. A new temporary password will be shown once, the old password will stop working, and the member must change it at next login. This access is recorded in the admin audit log.
+                    Only continue if the member requested a password reset. The current password cannot be retrieved. A new temporary password will be shown once, the old password will stop working, and the member must change it at next login. This access is recorded in the admin audit log.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -633,7 +633,7 @@ const AdminUserDetail = () => {
       <Dialog open={!!activationLinks} onOpenChange={(open) => !open && setActivationLinks(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Member Activated — Send Notifications</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Send the welcome first, then send the separate temporary credentials.</p>
+          <p className="text-sm text-muted-foreground">The member's password is unchanged. Send their welcome below. Only reset their password if they request it.</p>
           <div className="space-y-2">
             {activationLinks?.welcome && <Button asChild variant="outline" className="w-full"><a href={activationLinks.welcome} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Welcome via WhatsApp</a></Button>}
             {activationLinks?.credentials && <Button asChild className="w-full"><a href={activationLinks.credentials} target="_blank" rel="noopener"><MessageCircle className="w-4 h-4 mr-2" /> Send Credentials via WhatsApp</a></Button>}

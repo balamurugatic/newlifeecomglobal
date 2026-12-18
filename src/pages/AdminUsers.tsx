@@ -609,7 +609,7 @@ const AdminUsers = () => {
                                   <AlertDialogHeader>
                                     <AlertDialogTitle>View a temporary password for {u.member_code}?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                      The existing password cannot be retrieved. This creates and shows a new temporary password once. The old password stops working, the member must change it at next login, and this access is recorded in the admin audit log.
+                                      Only continue if the member requested a password reset. The existing password cannot be retrieved. This creates and shows a new temporary password once. The old password stops working, the member must change it at next login, and this access is recorded in the admin audit log.
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>

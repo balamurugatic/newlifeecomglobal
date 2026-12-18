@@ -27,6 +27,12 @@
 - [x] Add audited admin temporary-password viewing and mandatory first-login password change.
 - [x] Run notification, registration, security, build and browser regression checks without using live member credentials.
 
+# Password-preserving activation
+
+- [x] Preserve chosen passwords during activation and welcome retries, including legacy credential requests.
+- [x] Keep requested temporary resets separate and protected; clarify the admin confirmation.
+- [x] Verify 20 activation, reset and notification checks; deploy the welcome function and confirm unauthenticated requests are refused without changing live member accounts.
+
 # Login and registration performance investigation
 
 - [x] Audit sign-in, registration, database and page-load timings for admins and members without changing any settings, data or logic.

@@ -1,18 +1,13 @@
 // Compatibility entry point for welcome emails from older screens.
 // Resolves member details server-side and sends only for active members.
-// Credential issuance is explicit and admin-only, so a welcome retry can never
-// reset a member's password.
+// Activation and welcome retries never change a member's password.
+// Requested password resets use the separate protected admin-reset-password function.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
 import { getCaller } from "../_shared/caller.ts";
 import { recordMemberNotification } from "../_shared/memberNotifications.ts";
-import {
-  credentialEventKey,
-  recordMemberCredentialsNotification,
-} from "../_shared/credentialNotifications.ts";
-import { setTemporaryPassword } from "../_shared/temporaryPassword.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -26,6 +21,7 @@ const BodySchema = z.object({
   full_name: z.string().max(200).optional(),
   member_code: z.string().max(100).optional(),
   sponsor_id: z.string().max(100).optional(),
+  // Accept legacy callers without ever issuing credentials during activation.
   issue_credentials: z.boolean().optional().default(false),
 });
 
@@ -48,7 +44,7 @@ Deno.serve(async (req) => {
   if (!caller.internal && !caller.userId) return json({ error: "Not authenticated" }, 401);
 
   // A signed-in member can only trigger their own welcome. Only an admin or
-  // internal caller may name another account or issue a temporary password.
+  // internal caller may name another account. Welcome sends cannot reset passwords.
   const targetUserId = caller.internal || caller.isAdmin ? parsed.data.user_id : caller.userId;
   if (!targetUserId) return json({ error: "user_id is required" }, 400);
 
@@ -86,11 +82,7 @@ Deno.serve(async (req) => {
   }
 
   const eventKey = `member-registration:${member.member_code}`;
-  const credentialsKey = credentialEventKey(member.member_code);
-  const [{ data: existing }, { data: existingCredentials }] = await Promise.all([
-    admin.from("notification_events").select("id").eq("event_key", eventKey).maybeSingle(),
-    admin.from("notification_events").select("id").eq("event_key", credentialsKey).maybeSingle(),
-  ]);
+  const { data: existing } = await admin.from("notification_events").select("id").eq("event_key", eventKey).maybeSingle();
 
   const notificationInput = {
     memberCode: member.member_code,
@@ -127,40 +119,13 @@ Deno.serve(async (req) => {
     welcomeError = result.error ?? null;
   }
 
-  let credentialsStatus = existingCredentials ? "skipped" : "not_requested";
-  let credentialsWaLink: string | null = null;
-  let credentialsError: string | null = null;
-
-  if (
-    parsed.data.issue_credentials &&
-    (caller.internal || caller.isAdmin) &&
-    !existingCredentials
-  ) {
-    try {
-      // The original password is hashed and cannot be read back. Issue a new
-      // one-time password, then deliver it without persisting it in app tables.
-      const temporaryPassword = await setTemporaryPassword(admin, targetUserId);
-      const credentials = await recordMemberCredentialsNotification(
-        admin,
-        notificationInput,
-        temporaryPassword,
-      );
-      credentialsStatus = credentials.emailStatus;
-      credentialsWaLink = credentials.waLink;
-      credentialsError = credentials.error ?? null;
-    } catch (error: any) {
-      credentialsStatus = "failed";
-      credentialsError = error?.message || String(error);
-    }
-  }
-
   return json({
-    success: !welcomeError && !credentialsError,
+    success: !welcomeError,
     email_status: welcomeStatus,
     whatsapp_status: welcomeWaLink ? "ready" : "skipped",
     wa_link: welcomeWaLink,
-    credentials_status: credentialsStatus,
-    credentials_wa_link: credentialsWaLink,
-    error: welcomeError || credentialsError || null,
+    credentials_status: "not_requested",
+    credentials_wa_link: null,
+    error: welcomeError || null,
   });
 });
