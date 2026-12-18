@@ -69,7 +69,6 @@ const navGroups: NavGroup[] = [
     { label: "Lifetime Positions", href: "/admin/mlm/positions" },
     { label: "PV Settings", href: "/admin/pv-settings" },
     { label: "Income Plans", href: "/admin/income-plans" },
-    { label: "Affiliate Settings", href: "/admin/affiliate-settings" },
     { label: "Statement Settings", href: "/admin/statement-settings" },
     { label: "Member Notifications", href: "/admin/notifications" },
     { label: "Control Panel", href: "/admin/control-panel" },

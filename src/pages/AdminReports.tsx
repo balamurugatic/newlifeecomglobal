@@ -17,7 +17,7 @@ const AdminReports = () => {
   const [to, setTo] = useState(fmtDate(def.end));
   const [users, setUsers] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>("all");
-  const [data, setData] = useState<{ income: any[]; direct: any[]; orders: any[] }>({ income: [], direct: [], orders: [] });
+  const [data, setData] = useState<{ income: any[]; orders: any[] }>({ income: [], orders: [] });
 
   useEffect(() => {
     supabase.from("profiles").select("user_id,full_name").eq("is_service_center", false).order("full_name").then(({ data }) => setUsers(data || []));
@@ -27,22 +27,20 @@ const AdminReports = () => {
     const fromIso = new Date(from).toISOString();
     const toIso = new Date(to + "T23:59:59").toISOString();
     let inc = supabase.from("mlm_income").select("*,profiles!inner(full_name)" as any).gte("created_at", fromIso).lte("created_at", toIso);
-    let dir = supabase.from("direct_wallet_transactions").select("*").gte("created_at", fromIso).lte("created_at", toIso);
     let ord = supabase.from("invoices").select("*, customers(name)").gte("invoice_date", from).lte("invoice_date", to);
     if (userId !== "all") {
-      inc = inc.eq("user_id", userId); dir = dir.eq("user_id", userId); ord = ord.eq("created_by", userId);
+      inc = inc.eq("user_id", userId); ord = ord.eq("created_by", userId);
     }
-    const [{ data: i }, { data: d }, { data: o }] = await Promise.all([inc, dir, ord]);
-    setData({ income: i || [], direct: d || [], orders: o || [] });
+    const [{ data: i }, { data: o }] = await Promise.all([inc, ord]);
+    setData({ income: i || [], orders: o || [] });
   };
 
   useEffect(() => { load(); }, [from, to, userId]);
 
   const totals = useMemo(() => {
-    const directIncome = data.direct.filter(d => d.direction === "credit").reduce((s, d) => s + Number(d.amount), 0);
     const teamIncome = data.income.reduce((s, i) => s + Number(i.amount), 0);
     const salesAmt = data.orders.reduce((s, o) => s + Number(o.total), 0);
-    return { directIncome, teamIncome, salesAmt, salesCount: data.orders.length };
+    return { teamIncome, salesAmt, salesCount: data.orders.length };
   }, [data]);
 
   const userLabel = userId === "all" ? "All Users" : (users.find(u => u.user_id === userId)?.full_name || "User");

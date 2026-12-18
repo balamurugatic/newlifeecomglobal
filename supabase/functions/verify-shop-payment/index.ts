@@ -81,14 +81,6 @@ Deno.serve(async (req) => {
       console.error("PV credit exception:", e);
     }
 
-    // Credit per-product affiliate commission (if applicable)
-    try {
-      const { data: affRes, error: affErr } = await admin.rpc("credit_order_affiliate", { p_order_id: order_id });
-      if (affErr) console.error("credit_order_affiliate error:", affErr);
-      else console.log("credit_order_affiliate:", affRes);
-    } catch (e) {
-      console.error("Affiliate credit exception:", e);
-    }
 
 
 

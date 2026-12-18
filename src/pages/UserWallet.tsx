@@ -214,7 +214,7 @@ const UserWallet = () => {
         })()}
 
         {member && (() => {
-          const matchIncome = Number(settings.match_income || 300);
+          const matchIncome = Number(settings.match_income || 500);
           const rank = member.rank || "Starter";
           const dailyCap = Number(settings[`daily_cap_${rank}`] ?? settings.daily_cap ?? 5000);
           const weeklyCap = Number(settings[`weekly_cap_${rank}`] ?? settings.weekly_cap ?? dailyCap * 5);
@@ -283,7 +283,7 @@ const UserWallet = () => {
                   <div className="p-3 rounded-lg bg-muted/40">
                     <p className="text-[10px] text-muted-foreground uppercase">₹ per Pair</p>
                     <p className="text-lg font-bold">₹{matchIncome}</p>
-                    <p className="text-[10px] text-muted-foreground">30 PV Package Qualification</p>
+                    <p className="text-[10px] text-muted-foreground">100 PV Left + 100 PV Right = 1 Pair</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/40">
                     <p className="text-[10px] text-muted-foreground uppercase">Total Pairs</p>

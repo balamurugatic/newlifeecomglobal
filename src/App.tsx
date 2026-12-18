@@ -115,14 +115,11 @@ const AdminPayoutManagement = lazy(() => import("./pages/AdminPayoutManagement")
 const AdminPopups = lazy(() => import("./pages/AdminPopups"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 const AdminPackageMaster = lazy(() => import("./pages/AdminPackageMaster"));
-const UserDirectWallet = lazy(() => import("./pages/UserDirectWallet"));
-const UserAffiliateTransactions = lazy(() => import("./pages/UserAffiliateTransactions"));
 const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
 const UserRepurchaseShop = lazy(() => import("./pages/UserRepurchaseShop"));
 const AdminRepurchaseWallet = lazy(() => import("./pages/AdminRepurchaseWallet"));
 const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
-const AdminDirectReferral = lazy(() => import("./pages/AdminDirectReferral"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminWeeklyBusiness = lazy(() => import("./pages/AdminWeeklyBusiness"));
 const AdminWeeklyCommission = lazy(() => import("./pages/AdminWeeklyCommission"));
@@ -160,9 +157,6 @@ const AdminStarBonusReport = lazy(() => import("./pages/AdminStarBonusReport"));
 const AdminWeeklyRankSettings = lazy(() => import("./pages/AdminWeeklyRankSettings"));
 const AdminWeeklyRankReport = lazy(() => import("./pages/AdminWeeklyRankReport"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const UserAffiliateWallet = lazy(() => import("./pages/UserAffiliateWallet"));
-const UserAffiliateHistory = lazy(() => import("./pages/UserAffiliateHistory"));
-const AdminAffiliateSettings = lazy(() => import("./pages/AdminAffiliateSettings"));
 const AdminCrmLeads = lazy(() => import("./pages/AdminCrmLeads"));
 const AdminCrmFollowups = lazy(() => import("./pages/AdminCrmFollowups"));
 const AdminSecurity2FA = lazy(() => import("./pages/AdminSecurity2FA"));
@@ -215,9 +209,6 @@ const App = () => (
             <Route path="/catalogue" element={<ProductCatalogue />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/p/:id" element={<ProductDetail />} />
-            <Route path="/dashboard/affiliate-wallet" element={<UserAffiliateWallet />} />
-            <Route path="/dashboard/affiliate-history" element={<UserAffiliateHistory />} />
-            <Route path="/admin/affiliate-settings" element={<AdminAffiliateSettings />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
@@ -261,8 +252,6 @@ const App = () => (
             <Route path="/dashboard/documents" element={<UserDocuments />} />
             <Route path="/dashboard/bills" element={<UserBills />} />
             <Route path="/dashboard/payouts" element={<UserPayouts />} />
-            <Route path="/dashboard/direct-wallet" element={<UserDirectWallet />} />
-            <Route path="/dashboard/affiliate-transactions" element={<UserAffiliateTransactions />} />
             <Route path="/dashboard/repurchase-wallet" element={<UserRepurchaseWallet />} />
             <Route path="/dashboard/repurchase-shop" element={<UserRepurchaseShop />} />
             <Route path="/dashboard/reports" element={<UserReports />} />
@@ -305,7 +294,6 @@ const App = () => (
             <Route path="/admin/packages" element={<AdminPackageMaster />} />
             <Route path="/admin/packages/legacy" element={<AdminPackages />} />
             <Route path="/admin/package-master" element={<AdminPackageMaster />} />
-            <Route path="/admin/direct-referral" element={<AdminDirectReferral />} />
             <Route path="/admin/repurchase-wallet" element={<AdminRepurchaseWallet />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/reports/business" element={<AdminWeeklyBusiness />} />

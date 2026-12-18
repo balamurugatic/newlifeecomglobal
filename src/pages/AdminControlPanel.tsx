@@ -76,7 +76,7 @@ const DEFAULTS: KV = {
   w_reward_enabled: "false",
   w_fund_transfer_enabled: "true",
   // Income types
-  inc_direct: "true",
+  inc_direct: "false",
   inc_level: "true",
   inc_royalty: "false",
   inc_reward: "false",
@@ -374,7 +374,6 @@ const AdminControlPanel = () => {
               <Card><CardContent className="p-5 md:p-6 space-y-5">
                 <h2 className="font-display font-bold text-foreground border-b border-border pb-2">Income Settings</h2>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <Toggle k="inc_direct" label="Direct Income" />
                   <Toggle k="inc_level" label="Level Income" />
                   <Toggle k="inc_royalty" label="Royalty Income" />
                   <Toggle k="inc_reward" label="Reward Income" />

@@ -36,7 +36,6 @@ interface Payload {
   shipping_charge?: number;
   notes?: string;
   repurchase_amount?: number;
-  affiliate_ref?: string | null;
   payment_method?: "online" | "cod";
 }
 
@@ -144,22 +143,6 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Resolve affiliate ref (member_code) → affiliate_user_id (cannot equal buyer)
-    let affiliateUserId: string | null = null;
-    let affiliateCode: string | null = null;
-    const ref = (body.affiliate_ref || "").trim();
-    if (ref) {
-      const { data: aff } = await admin
-        .from("mlm_members")
-        .select("user_id, member_code, status")
-        .eq("member_code", ref)
-        .maybeSingle();
-      if (aff && aff.status === "active" && aff.user_id && aff.user_id !== userId) {
-        affiliateUserId = aff.user_id;
-        affiliateCode = aff.member_code;
-      }
-    }
-
     // Validate & cap repurchase_amount
     let repurchaseAmount = Math.max(0, Number(body.repurchase_amount || 0));
     if (repurchaseAmount > 0) {
@@ -195,8 +178,6 @@ Deno.serve(async (req) => {
         repurchase_used: 0,
         razorpay_amount: razorpayAmount,
         notes: body.notes ?? null,
-        affiliate_user_id: affiliateUserId,
-        affiliate_member_code: affiliateCode,
         status_history: [{
           at: new Date().toISOString(),
           status: "pending",
@@ -246,10 +227,6 @@ Deno.serve(async (req) => {
         order_status: "confirmed",
       }).eq("id", order.id);
 
-      // credit affiliate commission for wallet-only orders too
-      if (affiliateUserId) {
-        try { await admin.rpc("credit_order_affiliate", { p_order_id: order.id }); } catch (e) { console.error(e); }
-      }
 
       return json({
         order_id: order.id,

@@ -69,7 +69,7 @@ const AdminPVDashboard = () => {
               <Stat label="Total Carry Forward" value={num(data.total_cf_pv)} accent="text-amber-600" />
               <Stat label="Total Pairs" value={num(data.total_pairs)} />
               <Stat label="Total Commission Paid" value={"₹" + num(data.total_commission)} accent="text-primary" />
-              <Stat label="Pair PV Size" value={30} />
+              <Stat label="Pair PV Size (Left + Right)" value={`${num(data.pair_pv_size ?? 100)} + ${num(data.pair_pv_size ?? 100)}`} />
             </div>
 
             <Card>

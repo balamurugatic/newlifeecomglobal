@@ -51,8 +51,6 @@ const Email = ({
           )}
 
           <Section style={card}>
-            <Row><Column style={label}>Direct Referral</Column><Column style={value}>{directIncome}</Column></Row>
-            <Hr style={hr} />
             <Row><Column style={label}>Pair Matching</Column><Column style={value}>{pairIncome}</Column></Row>
             <Hr style={hr} />
             <Row><Column style={label}>Team Development</Column><Column style={value}>{teamIncome}</Column></Row>

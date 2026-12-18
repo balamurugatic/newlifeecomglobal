@@ -129,7 +129,7 @@ export default function AdminBusinessReset() {
                 <ul className="list-disc pl-5 space-y-0.5 text-muted-foreground">
                   <li>Left / Right / Total / Carry-Forward PV & BV</li>
                   <li>Direct Referral, Pair Matching, Leadership, Rank, Royalty income</li>
-                  <li>Wallet, Direct, Repurchase & Affiliate wallet balances</li>
+                  <li>Main and Repurchase wallet balances</li>
                   <li>All matching / commission / business volume history</li>
                 </ul>
               </div>

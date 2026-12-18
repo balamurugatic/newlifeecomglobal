@@ -2,16 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, ArrowLeft, Plus, Share2, Loader2 } from "lucide-react";
+import { ShoppingCart, ArrowLeft, Plus, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
-import { useAffiliateCapture } from "@/hooks/useAffiliateRef";
 import SEO, { SITE_URL } from "@/components/SEO";
 
 const ProductDetail = () => {
-  useAffiliateCapture();
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem, count } = useCart();
@@ -162,19 +160,6 @@ const ProductDetail = () => {
             </Button>
           </div>
 
-          {isDistributor && Number(product.affiliate_percent) > 0 && product.affiliate_enabled !== false && (
-            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 text-sm mt-4 flex items-start gap-3">
-              <Share2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-foreground">
-                  Share & earn {Number(product.affiliate_percent)}% (~₹{Math.round(customerPrice * Number(product.affiliate_percent) / 100)}) per sale
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Use the share button on the Shop page to generate your affiliate link.
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

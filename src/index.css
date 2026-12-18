@@ -369,8 +369,6 @@
 .theme-member .btn-gold { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: none; }
 .member-home { animation: heroFadeIn .45s ease-out; }
 .member-identity { border-top: 2px solid hsl(var(--primary)); }
-.member-affiliate { border-top: 1px solid hsl(var(--border)); padding-top: 22px; }
-.member-affiliate > div { padding: 0; }
 .member-action { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
 .member-action a { color: inherit; }
 .member-wallet { background: var(--member-wallet); color: hsl(var(--primary-foreground)); border: 0; }

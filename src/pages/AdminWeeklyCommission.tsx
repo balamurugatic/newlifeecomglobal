@@ -54,7 +54,6 @@ const AdminWeeklyCommission = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatCard label="Total Commission Created" value={inr(s.total_commission)} icon={IndianRupee} />
         <StatCard label="Pair Matching Commission" value={inr(s.pair_matching)} icon={Layers} />
-        <StatCard label="Direct Referral Commission" value={inr(s.direct_referral)} icon={IndianRupee} />
         <StatCard label="Repurchase / Other" value={inr(s.repurchase)} icon={IndianRupee} />
         <StatCard label="Gross Commission" value={inr(s.gross_commission)} icon={IndianRupee} />
         <StatCard

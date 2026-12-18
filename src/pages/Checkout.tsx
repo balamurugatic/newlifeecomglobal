@@ -10,7 +10,6 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { getAffiliateRef, clearAffiliateRef } from "@/hooks/useAffiliateRef";
 import logo from "@/assets/logo.png";
 
 declare global {
@@ -110,7 +109,6 @@ const Checkout = () => {
           shipping_charge: SHIPPING_CHARGE,
           notes: form.notes,
           repurchase_amount: requestedRepurchase,
-          affiliate_ref: getAffiliateRef(),
           payment_method: isCOD ? "cod" : "online",
         },
       });
@@ -128,7 +126,6 @@ const Checkout = () => {
       // wallet-only path: order is paid
       if ((data as any).wallet_only) {
         clear();
-        clearAffiliateRef();
         toast.success("Order placed using Repurchase Wallet!");
         navigate(`/order-success/${data.order_number}`);
         return;
@@ -137,7 +134,6 @@ const Checkout = () => {
       // COD path: order placed, no gateway
       if ((data as any).cod) {
         clear();
-        clearAffiliateRef();
         toast.success("Order placed! Pay cash on delivery.");
         navigate(`/order-success/${data.order_number}`);
         return;
@@ -169,7 +165,6 @@ const Checkout = () => {
             return;
           }
           clear();
-          clearAffiliateRef();
           toast.success("Order placed successfully!");
           navigate(`/order-success/${data.order_number}`);
         },

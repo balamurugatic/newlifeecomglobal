@@ -22,7 +22,6 @@ const BillingProducts = () => {
   const [form, setForm] = useState({
     name: "", category: "Health Care", mrp: "", discount_price: "",
     distributor_price: "", customer_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
-    affiliate_percent: "", affiliate_enabled: true,
     active: true, description: "",
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -72,8 +71,6 @@ const BillingProducts = () => {
       pv: Number(form.pv) || 0,
       repurchase_pv: Number(form.repurchase_pv) || 0,
       stock_quantity: Number(form.stock_quantity) || 0,
-      affiliate_percent: Number(form.affiliate_percent) || 0,
-      affiliate_enabled: form.affiliate_enabled,
       active: form.active,
       category: form.category,
       description: form.description || null,
@@ -107,7 +104,6 @@ const BillingProducts = () => {
     setForm({
       name: "", category: "Health Care", mrp: "", discount_price: "",
       distributor_price: "", customer_price: "", pv: "", repurchase_pv: "", stock_quantity: "",
-      affiliate_percent: "", affiliate_enabled: true,
       active: true, description: "",
     });
     setEditId(null);
@@ -127,8 +123,6 @@ const BillingProducts = () => {
       pv: String(p.pv || ""),
       repurchase_pv: String(p.repurchase_pv || ""),
       stock_quantity: String(p.stock_quantity ?? ""),
-      affiliate_percent: String(p.affiliate_percent || ""),
-      affiliate_enabled: p.affiliate_enabled !== false,
       active: p.active !== false,
       description: p.description || "",
     });
@@ -275,13 +269,8 @@ const BillingProducts = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Stock Qty</Label><Input type="number" value={form.stock_quantity} onChange={e => setForm(f => ({ ...f, stock_quantity: e.target.value }))} placeholder="0" /></div>
-                  <div><Label>Affiliate Commission (%)</Label><Input type="number" step="0.1" value={form.affiliate_percent} onChange={e => setForm(f => ({ ...f, affiliate_percent: e.target.value }))} placeholder="e.g. 10" /></div>
                 </div>
 
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={form.affiliate_enabled} onChange={e => setForm(f => ({ ...f, affiliate_enabled: e.target.checked }))} />
-                  Affiliate sharing enabled
-                </label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>PV (Point Value)</Label><Input type="number" value={form.pv} onChange={e => setForm(f => ({ ...f, pv: e.target.value }))} placeholder="BV credited per unit" /></div>

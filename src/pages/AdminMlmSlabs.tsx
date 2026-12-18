@@ -43,12 +43,9 @@ const AdminMlmSlabs = () => {
   };
 
   const loadDefaults = async () => {
-    if (!confirm("Insert default slabs? (30 PV=₹300, 50 PV=₹500, 70 PV=₹700, 100 PV=₹1000). Existing slabs are kept.")) return;
+    if (!confirm("Insert the default slab? (100 PV Left + 100 PV Right = 1 pair = ₹500). Existing slabs are kept.")) return;
     const defaults = [
-      { matching_pv: 30, pair_income: 300, active: true, sort_order: 1 },
-      { matching_pv: 50, pair_income: 500, active: true, sort_order: 2 },
-      { matching_pv: 70, pair_income: 700, active: true, sort_order: 3 },
-      { matching_pv: 100, pair_income: 1000, active: true, sort_order: 4 },
+      { matching_pv: 100, pair_income: 500, active: true, sort_order: 1 },
     ];
     const existing = new Set(rows.map((r) => r.matching_pv));
     const toInsert = defaults.filter((d) => !existing.has(d.matching_pv));
@@ -74,13 +71,13 @@ const AdminMlmSlabs = () => {
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground">Each slab maps a member's <strong>Package PV</strong> to the commission paid per matched pair. The engine looks up the slab for the new member's package PV (30, 50, 70, 100) and credits that amount per new pair.</p>
+        <p className="text-sm text-muted-foreground">One pair is <strong>100 PV on the Left</strong> matched with <strong>100 PV on the Right</strong>, and each pair pays <strong>₹500</strong>. Keep only the 100 PV slab active.</p>
 
         {editing && (
           <Card><CardContent className="p-6 space-y-4">
             <h2 className="font-bold">{editing.id ? "Edit" : "New"} Slab</h2>
             <div className="grid sm:grid-cols-3 gap-4">
-              <div><Label>Package PV *</Label><Input type="number" value={editing.matching_pv} onChange={(e) => setEditing({ ...editing, matching_pv: Number(e.target.value) })} /></div>
+              <div><Label>Pair PV (each side) *</Label><Input type="number" value={editing.matching_pv} onChange={(e) => setEditing({ ...editing, matching_pv: Number(e.target.value) })} /></div>
               <div><Label>Pair Income (₹) *</Label><Input type="number" value={editing.pair_income} onChange={(e) => setEditing({ ...editing, pair_income: Number(e.target.value) })} /></div>
               <div className="flex items-end gap-2"><Switch checked={editing.active} onCheckedChange={(v) => setEditing({ ...editing, active: v })} /><Label>Active</Label></div>
             </div>

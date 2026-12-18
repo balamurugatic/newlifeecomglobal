@@ -37,10 +37,6 @@ const navGroups: Group[] = [
     { label: "Payout History", href: "/dashboard/payouts" },
     { label: "Repurchase Wallet", href: "/dashboard/repurchase-wallet" },
     { label: "Wallet Shop", href: "/dashboard/repurchase-shop" },
-    { label: "Affiliate Wallet", href: "/dashboard/direct-wallet" },
-    { label: "Product Affiliate Wallet", href: "/dashboard/affiliate-wallet" },
-    { label: "Affiliate History", href: "/dashboard/affiliate-history" },
-    { label: "Affiliate Transactions", href: "/dashboard/affiliate-transactions" },
   ]},
   { label: "KYC / Bank", icon: ShieldCheck, children: [
     { label: "KYC Verification", href: "/dashboard/kyc" },
