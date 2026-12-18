@@ -149,4 +149,42 @@ describe("E-PIN registration package assignment", () => {
     renderForm("user");
     expect(await screen.findByRole("heading", { name: "Select Package" })).toBeInTheDocument();
   });
+
+  it.each(["user", "service-center"] as const)("uses the edited sponsor for a new %s registration", async (source) => {
+    mocks.lookupSponsor.mockImplementation(async (token: string) => ({
+      id: token === "NL654321" ? "sponsor-2" : "sponsor-1",
+      name: token === "NL654321" ? "Chosen Sponsor" : "Test Sponsor",
+      memberCode: token,
+      positions: { left: true, right: true },
+    }));
+    renderForm(source);
+    fireEvent.click(await screen.findByRole("button", { name: /NLPIN-ZERO/ }));
+    const sponsorInput = screen.getByLabelText("Sponsor ID *");
+    fireEvent.change(sponsorInput, { target: { value: "NL123456" } });
+    await screen.findByText("Test Sponsor");
+    fireEvent.change(sponsorInput, { target: { value: "nl654321" } });
+    expect(screen.queryByText("Test Sponsor")).not.toBeInTheDocument();
+    await screen.findByText("Chosen Sponsor");
+    fireEvent.change(screen.getByText("Full Name *").nextElementSibling!, { target: { value: "New Member" } });
+    fireEvent.change(screen.getByPlaceholderText("9876543210"), { target: { value: "9876543210" } });
+    fireEvent.change(document.querySelector('input[type="email"]')!, { target: { value: "member@example.com" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Create Member ID" }));
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("epin-create-user", {
+      body: expect.objectContaining({ sponsor_id_input: "NL654321", pin_code: "NLPIN-ZERO" }),
+    }));
+  });
+
+  it("clears verified sponsor details when the edited sponsor is invalid", async () => {
+    renderForm("user");
+    const sponsorInput = screen.getByLabelText("Sponsor ID *");
+    fireEvent.change(sponsorInput, { target: { value: "NL123456" } });
+    await screen.findByText("Test Sponsor");
+    mocks.lookupSponsor.mockResolvedValue(null);
+    fireEvent.change(sponsorInput, { target: { value: "NL000000" } });
+    expect(screen.queryByText("Test Sponsor")).not.toBeInTheDocument();
+    await screen.findByText("Sponsor not found or inactive.");
+    fireEvent.click(screen.getByRole("button", { name: "Create Member ID" }));
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
 });

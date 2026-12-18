@@ -37,7 +37,8 @@
 
 - [x] Allow 1–100 E-PINs per member transfer while retaining available-stock checks and service-center behavior.
 - [x] Verify 16 quantity/lookup tests and 10/20/100 confirmation screens with simulated stock; 101 rejected and no production E-PINs transferred.
-- [ ] Sponsor ID selection/editing: awaiting clarification on registration, existing members, or transfer form.
+- [x] Clarify sponsor selection applies only to new E-PIN registrations; keep existing members and transfer form unchanged.
+- [x] Verify edited sponsor selection in both forms with 8 regression tests; member form browser checks resolved two valid IDs and rejected an invalid edit without registering or consuming E-PINs. Clarify that receiving an E-PIN does not lock the sponsor.
 
 # Login and registration performance investigation
 
