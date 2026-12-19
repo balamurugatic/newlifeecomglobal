@@ -183,6 +183,13 @@
       "when": 1797565856478,
       "tag": "0025_admin_recredit_order_pv",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797673087466,
+      "tag": "0026_fix_lookup_sponsor_member_code",
+      "breakpoints": true
     }
   ]
 }
