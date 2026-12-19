@@ -20,6 +20,7 @@ const navGroups: NavGroup[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
   { label: "Users", icon: Users, children: [
     { label: "All Users", href: "/admin/users" },
+    { label: "Permanent Delete", href: "/admin/users/permanent-delete" },
     { label: "Service Centers", href: "/admin/service-centers" },
     { label: "CRM Leads", href: "/admin/crm/leads" },
     { label: "CRM Follow-ups", href: "/admin/crm/followups" },

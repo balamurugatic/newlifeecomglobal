@@ -6,13 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { Trash2, RotateCcw, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Trash2, RotateCcw, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 
 const AdminUserTrash = () => {
   const { user } = useAuth();
@@ -20,7 +15,6 @@ const AdminUserTrash = () => {
   const navigate = useNavigate();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
 
   const fetch = async () => {
     setLoading(true);
@@ -34,10 +28,6 @@ const AdminUserTrash = () => {
 
   useEffect(() => {
     fetch();
-    if (user) {
-      supabase.rpc("has_role", { _user_id: user.id, _role: "super_admin" as any })
-        .then(({ data }) => setIsSuperAdmin(!!data));
-    }
   }, [user]);
 
   const restore = async (userId: string) => {
@@ -52,17 +42,6 @@ const AdminUserTrash = () => {
     fetch();
   };
 
-  const permanentDelete = async (userId: string) => {
-    if (!isSuperAdmin) return toast({ title: "Forbidden", description: "Only super admin can permanently delete.", variant: "destructive" });
-    // Hard delete profile row only (auth user requires service role)
-    const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
-    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
-    await supabase.from("admin_activity_logs").insert({
-      admin_id: user!.id, target_user_id: userId, action: "permanent_delete_user",
-    });
-    toast({ title: "User permanently deleted" });
-    fetch();
-  };
 
   return (
     <AdminLayout>
@@ -79,14 +58,6 @@ const AdminUserTrash = () => {
           </div>
         </div>
 
-        {!isSuperAdmin && (
-          <Card className="bg-amber-500/5 border-amber-500/30">
-            <CardContent className="p-3 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
-              <AlertTriangle className="w-4 h-4" />
-              Only a super admin can permanently delete users.
-            </CardContent>
-          </Card>
-        )}
 
         {loading ? (
           <p className="text-muted-foreground text-center py-12">Loading...</p>
@@ -115,29 +86,9 @@ const AdminUserTrash = () => {
                     <Button size="sm" variant="outline" onClick={() => restore(u.user_id)}>
                       <RotateCcw className="w-3 h-3 mr-1" /> Restore
                     </Button>
-                    {isSuperAdmin && (
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button size="sm" variant="destructive">
-                            <Trash2 className="w-3 h-3 mr-1" /> Delete Forever
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Permanently delete this user?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This action <strong>cannot be undone</strong>. The user's profile record will be removed forever.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => permanentDelete(u.user_id)}>
-                              Delete Forever
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    )}
+                    <Button size="sm" variant="destructive" onClick={() => navigate(`/admin/users/permanent-delete?user=${u.user_id}`)}>
+                      <Trash2 className="w-3 h-3 mr-1" /> Delete Forever
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

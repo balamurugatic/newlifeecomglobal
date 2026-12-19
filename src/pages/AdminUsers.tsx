@@ -192,35 +192,11 @@ const AdminUsers = () => {
     fetchData();
   };
 
-  const permanentDelete = async (userId: string, name: string) => {
-    const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-      body: { user_id: userId, reason: `Deleted by admin from Users table (${name})` },
-    });
-    if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
-    if ((data as any)?.warning) {
-      toast({ title: "Deleted (partial)", description: (data as any).warning });
-    } else {
-      toast({ title: "User permanently deleted", description: name });
-    }
-    fetchData();
-  };
-
-  const bulkPermanentDelete = async () => {
-    const ids = Array.from(selected);
-    let ok = 0, fail = 0;
-    for (const id of ids) {
-      const { error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { user_id: id, reason: "Bulk permanent delete" },
-      });
-      if (error) fail++; else ok++;
-    }
-    toast({
-      title: `Deleted ${ok} user(s)`,
-      description: fail ? `${fail} failed` : "All records removed permanently",
-      variant: fail ? "destructive" : "default",
-    });
-    setSelected(new Set());
-    fetchData();
+  // Permanent deletion needs the typed Member ID and the related-record check,
+  // so it always goes through the Permanent Delete screen.
+  const openPermanentDelete = (u: { user_id: string; member_code: string }) => {
+    const hasCode = u.member_code && u.member_code !== "—";
+    navigate(`/admin/users/permanent-delete?${hasCode ? `member=${encodeURIComponent(u.member_code)}` : `user=${u.user_id}`}`);
   };
 
   const restoreUser = async (userId: string) => {
@@ -358,6 +334,9 @@ const AdminUsers = () => {
             <Button variant="outline" size="sm" onClick={() => navigate("/admin/users/trash")}>
               <Trash2 className="w-4 h-4 mr-1" /> Trash
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate("/admin/users/permanent-delete")}>
+              <Flame className="w-4 h-4 mr-1 text-red-700" /> Permanent Delete
+            </Button>
             <Button variant="outline" size="sm" onClick={exportExcel} disabled={!filtered.length}>
               <FileSpreadsheet className="w-4 h-4 mr-1" /> Excel
             </Button>
@@ -473,27 +452,6 @@ const AdminUsers = () => {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction onClick={bulkSoftDelete}>Move to Trash</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button size="sm" variant="destructive" className="bg-red-700 hover:bg-red-800">
-                      <Flame className="w-4 h-4 mr-1" /> Delete Forever
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Permanently delete {selected.size} users?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This <strong>cannot be undone</strong>. Auth accounts, profiles, wallets, income logs, KYC, orders and all related records will be removed. Genealogy links from these users will be broken.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={bulkPermanentDelete} className="bg-red-700 hover:bg-red-800">
-                        Delete Forever
-                      </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
@@ -642,30 +600,9 @@ const AdminUsers = () => {
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button size="icon" variant="ghost" title="Delete Forever">
-                                    <Flame className="w-4 h-4 text-red-700" />
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>Permanently delete {u.full_name}?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      This action <strong>cannot be undone</strong>. The auth account, profile, wallets, KYC, income logs, orders, and all related records will be removed permanently.
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() => permanentDelete(u.user_id, u.full_name)}
-                                      className="bg-red-700 hover:bg-red-800"
-                                    >
-                                      Delete Forever
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
+                              <Button size="icon" variant="ghost" title="Delete Forever" onClick={() => openPermanentDelete(u)}>
+                                <Flame className="w-4 h-4 text-red-700" />
+                              </Button>
                             </>
                           )}
                         </div>

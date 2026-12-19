@@ -1,112 +1,115 @@
-// Admin: permanently delete a user (auth + profile + related data)
+// Admin: permanently delete an incorrectly created Member ID.
+// - "preview" shows what is linked to the ID and why deletion may be refused.
+// - "delete" needs the typed Member ID, removes the member's own records in one
+//   database transaction (purge_member_records), then removes the sign-in account.
+// Records that belong to other members are never touched.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.23.8";
 import { getCaller } from "../_shared/caller.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const BodySchema = z.object({
+  action: z.enum(["preview", "delete"]),
+  member_code: z.string().trim().min(1).max(40).optional(),
+  user_id: z.string().uuid().optional(),
+  confirm_member_code: z.string().max(40).optional(),
+  reason: z.string().trim().max(500).optional(),
+}).refine((b) => !!b.member_code || !!b.user_id, { message: "Member ID is required", path: ["member_code"] });
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const normalize = (v: string) => (v || "").replace(/\s+/g, "").toUpperCase();
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const parsed = BodySchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: "Invalid request", fields: parsed.error.flatten().fieldErrors }, 400);
+    const { action, member_code, user_id, confirm_member_code, reason } = parsed.data;
 
-    // Only an active admin may delete users: the shared check rejects
-    // suspended and trashed accounts even when a role row remains.
+    // Only a signed-in, active admin: suspended and trashed admins are rejected by getCaller.
     const caller = await getCaller(req);
-    if (!caller.userId) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (caller.internal || !caller.isAdmin) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const callerId = caller.userId;
-    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+    if (!caller.userId) return json({ error: "Unauthorized" }, 401);
+    if (caller.internal || !caller.isAdmin) return json({ error: "Admin access required" }, 403);
 
-    const body = await req.json().catch(() => ({}));
-    const target_user_id: string | undefined = body.user_id;
-    const reason: string = body.reason || "";
-    if (!target_user_id) {
-      return new Response(JSON.stringify({ error: "user_id required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (target_user_id === callerId) {
-      return new Response(JSON.stringify({ error: "Cannot delete your own account" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
+    });
+    const { data: twoFactorOk, error: twoFactorError } = await userClient.rpc("admin_2fa_satisfied");
+    if (twoFactorError || !twoFactorOk) return json({ error: "Two-factor verification required" }, 403);
+
+    const admin = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // Resolve the one account the Member ID belongs to.
+    let targetId = user_id || "";
+    if (member_code) {
+      const { data: rows, error } = await admin.from("mlm_members")
+        .select("user_id").eq("member_code", normalize(member_code)).limit(2);
+      if (error) return json({ error: "Could not check Member ID" }, 500);
+      if (!rows?.length) return action === "preview" ? json({ found: false }) : json({ error: "Member not found" }, 404);
+      if (rows.length > 1) return json({ error: "More than one account uses this Member ID; nothing was deleted" }, 409);
+      targetId = rows[0].user_id;
     }
 
-    // Remove the member's stored documents so old signed links stop working
+    const { data: check, error: checkError } = await admin.rpc("member_delete_check", { p_user_id: targetId });
+    if (checkError) return json({ error: "Could not check related records" }, 500);
+    if (!check?.found) return action === "preview" ? json({ found: false }) : json({ error: "Member not found" }, 404);
+
+    const blockers: string[] = [...(check.blockers || [])];
+    if (targetId === caller.userId) blockers.unshift("You cannot delete your own account");
+    const expected = normalize(check.member_code || "") || "DELETE";
+
+    if (action === "preview") {
+      const { data: authUser } = await admin.auth.admin.getUserById(targetId);
+      return json({ ...check, blockers, email: authUser?.user?.email ?? null, confirm_text: expected });
+    }
+
+    if (blockers.length) return json({ error: `This Member ID cannot be deleted: ${blockers.join("; ")}`, blockers }, 409);
+    if (normalize(confirm_member_code || "") !== expected) {
+      return json({ error: "The typed Member ID does not match" }, 400);
+    }
+
+    // Remember the member's stored files before their rows disappear.
+    const paths: string[] = [];
     try {
-      const { data: files } = await admin.storage.from("user-documents").list(target_user_id, { limit: 1000 });
-      const paths = (files || []).map((f) => `${target_user_id}/${f.name}`);
-      const { data: docRows } = await admin.from("user_documents").select("file_path").eq("user_id", target_user_id);
+      const { data: files } = await admin.storage.from("user-documents").list(targetId, { limit: 1000 });
+      for (const f of files || []) paths.push(`${targetId}/${f.name}`);
+      const { data: docRows } = await admin.from("user_documents").select("file_path").eq("user_id", targetId);
       for (const r of docRows || []) if (r.file_path && !paths.includes(r.file_path)) paths.push(r.file_path);
-      if (paths.length) await admin.storage.from("user-documents").remove(paths);
-    } catch (_) { /* best-effort */ }
+    } catch (_) { /* file listing is best-effort */ }
 
-    // Clean related tables (best-effort; ignore missing rows)
-    const cleanupTables = [
-      "user_kyc", "user_bank_details", "user_documents", "user_settings",
-      "user_login_logs", "video_progress", "quiz_results",
-      "wallets", "direct_wallets", "repurchase_wallets", "affiliate_wallets",
-      "direct_wallet_transactions", "repurchase_wallet_transactions",
-      "affiliate_wallet_transactions",
-      "mlm_income", "mlm_matching_income_logs", "repurchase_matching_income_logs",
-      "binary_pv_history", "mlm_package_purchases", "mlm_position_history",
-      "payout_requests", "payout_logs", "withdrawal_requests",
-      "invoices", "invoice_items", "payslips",
-      "epin_transfers", "epin_transaction_log",
-      "webinar_registrations", "meetings", "follow_ups", "complaints",
-      "email_send_log", "fraud_flags", "registration_audit_logs",
-      "user_orders", "user_order_items",
-      "admin_2fa",
-    ];
-    for (const t of cleanupTables) {
-      await admin.from(t).delete().eq("user_id", target_user_id);
+    // One transaction: every check is repeated, and either all of the member's
+    // rows and the activity log entry are written, or nothing changes.
+    const { data: purged, error: purgeError } = await admin.rpc("purge_member_records", {
+      p_user_id: targetId, p_admin_id: caller.userId, p_confirm: confirm_member_code || "", p_reason: reason || null,
+    });
+    if (purgeError) return json({ error: purgeError.message || "Deletion was refused; nothing was deleted" }, 409);
+
+    if (paths.length) {
+      try { await admin.storage.from("user-documents").remove(paths); } catch (_) { /* best-effort */ }
     }
-    // Genealogy and role tables
-    await admin.from("mlm_members").delete().eq("user_id", target_user_id);
-    await admin.from("user_roles").delete().eq("user_id", target_user_id);
-    await admin.from("profiles").delete().eq("user_id", target_user_id);
 
-    // Delete auth user (hard delete)
-    const { error: delErr } = await admin.auth.admin.deleteUser(target_user_id);
-    if (delErr) {
-      // Auth deletion failed but data is gone; log and return partial success
+    // Remove the sign-in account so the ID can never log in or be restored.
+    let authError = (await admin.auth.admin.deleteUser(targetId)).error;
+    if (authError) authError = (await admin.auth.admin.deleteUser(targetId)).error;
+    if (authError) {
+      try { await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" }); } catch (_) { /* logged below */ }
       await admin.from("admin_activity_logs").insert({
-        admin_id: callerId,
-        target_user_id,
-        action: "permanent_delete_user_partial",
-        details: { reason, auth_error: delErr.message },
+        admin_id: caller.userId, target_user_id: targetId, action: "permanent_delete_member_login_pending",
+        details: { member_code: check.member_code, auth_error: authError.message },
       });
-      return new Response(JSON.stringify({
-        ok: true, partial: true, warning: `Data removed; auth delete failed: ${delErr.message}`,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return json({
+        ok: true, partial: true, member_code: check.member_code, removed: purged?.removed ?? {},
+        warning: "Member records were removed, but the sign-in account could not be removed and has been blocked instead.",
+      });
     }
 
-    await admin.from("admin_activity_logs").insert({
-      admin_id: callerId,
-      target_user_id,
-      action: "permanent_delete_user",
-      details: { reason },
-    });
-
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (e: any) {
-    return new Response(JSON.stringify({ error: e?.message || String(e) }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ ok: true, member_code: check.member_code, removed: purged?.removed ?? {} });
+  } catch (e) {
+    return json({ error: (e as Error)?.message || String(e) }, 500);
   }
 });

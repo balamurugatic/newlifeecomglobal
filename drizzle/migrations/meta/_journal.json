@@ -190,6 +190,13 @@
       "when": 1797673087466,
       "tag": "0026_fix_lookup_sponsor_member_code",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797676464250,
+      "tag": "0027_permanent_member_delete",
+      "breakpoints": true
     }
   ]
 }

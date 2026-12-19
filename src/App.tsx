@@ -38,6 +38,7 @@ const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const AdminCreateUser = lazy(() => import("./pages/AdminCreateUser"));
 const AdminUserDetail = lazy(() => import("./pages/AdminUserDetail"));
 const AdminUserTrash = lazy(() => import("./pages/AdminUserTrash"));
+const AdminPermanentDelete = lazy(() => import("./pages/AdminPermanentDelete"));
 const AdminMLMTree = lazy(() => import("./pages/AdminMLMTree"));
 
 const AdminControlPanel = lazy(() => import("./pages/AdminControlPanel"));
@@ -268,6 +269,7 @@ const App = () => (
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/users/new" element={<AdminCreateUser />} />
             <Route path="/admin/users/trash" element={<AdminUserTrash />} />
+            <Route path="/admin/users/permanent-delete" element={<AdminPermanentDelete />} />
             <Route path="/admin/users/:userId" element={<AdminUserDetail />} />
             <Route path="/admin/kyc" element={<AdminKYC />} />
             <Route path="/admin/bank-approvals" element={<AdminBankApprovals />} />

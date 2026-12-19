@@ -6148,6 +6148,11 @@ export type Database = {
           user_id: string
         }[]
       }
+      member_delete_check: { Args: { p_user_id: string }; Returns: Json }
+      member_delete_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
       package_pv_configured: { Args: { p_package: string }; Returns: boolean }
@@ -6197,6 +6202,15 @@ export type Database = {
       publish_legal_version: {
         Args: { p_version_id: string }
         Returns: undefined
+      }
+      purge_member_records: {
+        Args: {
+          p_admin_id: string
+          p_confirm: string
+          p_reason?: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       rank_week_start: { Args: { _ts?: string }; Returns: string }
       rebuild_all_pair_matching: {
