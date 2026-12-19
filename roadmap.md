@@ -70,3 +70,9 @@
 - [x] Add the admin Permanent Delete screen: Member ID search, related-record blocks, typed Member ID confirmation, activity log, sign-in account removal.
 - [x] Route the Users and Trash "Delete Forever" buttons through it and remove the bulk permanent delete.
 - [x] Verify with 6 mock tests and an admin browser check (not found, blocked, own ID, typed confirmation); no real member was deleted, so a real deletion is not yet exercised.
+
+# Confirmed descendant-group deletion
+
+- [x] Add complete affected-ID preview and repeat group/financial/access checks at deletion.
+- [x] Update confirmation and remove sign-in accounts for the confirmed group.
+- [x] Verify 8 handler tests and an admin browser preview of all 7 actual descendants, plus typed confirmation; no live member was deleted.

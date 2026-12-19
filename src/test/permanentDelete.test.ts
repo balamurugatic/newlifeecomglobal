@@ -8,8 +8,9 @@ const adminId = "11111111-1111-4111-8111-111111111111";
 const targetId = "22222222-2222-4222-8222-222222222222";
 
 // Runs the real edge handler with in-memory services; no live account is touched.
-function harness(o: { isAdmin?: boolean; twoFactor?: boolean; blockers?: string[]; found?: boolean; self?: boolean } = {}) {
-  const purge = vi.fn().mockResolvedValue({ data: { ok: true, removed: { profiles: 1 } }, error: null });
+function harness(o: { isAdmin?: boolean; twoFactor?: boolean; blockers?: string[]; found?: boolean; self?: boolean; group?: boolean } = {}) {
+  const members = [{ user_id: o.self ? adminId : targetId, member_code: "NLTEST1" }, ...(o.group ? [{ user_id: "33333333-3333-4333-8333-333333333333", member_code: "NLCHILD" }] : [])];
+  const purge = vi.fn().mockResolvedValue({ data: { ok: true, members, removed: { profiles: members.length } }, error: null });
   const deleteUser = vi.fn().mockResolvedValue({ error: null });
   const target = o.self ? adminId : targetId;
   const admin = {
@@ -17,10 +18,10 @@ function harness(o: { isAdmin?: boolean; twoFactor?: boolean; blockers?: string[
     storage: { from: () => ({ list: async () => ({ data: [] }), remove: vi.fn() }) },
     rpc: (name: string, args: unknown) => {
       if (name === "admin_2fa_satisfied") return Promise.resolve({ data: o.twoFactor !== false, error: null });
-      if (name === "member_delete_check") return Promise.resolve({ data: o.found === false ? { found: false } : {
-        found: true, user_id: target, member_code: "NLTEST1", full_name: "Wrong Entry", blockers: o.blockers ?? [], related: {},
+      if (name === "member_delete_group_check") return Promise.resolve({ data: o.found === false ? { found: false } : {
+        found: true, user_id: target, member_code: "NLTEST1", full_name: "Wrong Entry", blockers: o.blockers ?? [], related: {}, members, group_token: "a".repeat(32),
       }, error: null });
-      if (name === "purge_member_records") return purge(args);
+      if (name === "purge_member_group") return purge(args);
       throw new Error(`Unexpected rpc ${name}`);
     },
     from: (table: string) => {
@@ -99,9 +100,26 @@ describe("permanent member delete", () => {
 
   it("removes the records and the sign-in account once confirmed, and logs the admin", async () => {
     const h = harness();
-    const res = await h.call({ action: "delete", member_code: "NLTEST1", confirm_member_code: "nltest1", reason: "Wrong sponsor" });
+    const res = await h.call({ action: "delete", member_code: "NLTEST1", confirm_member_code: "nltest1", group_token: "a".repeat(32), reason: "Wrong sponsor" });
     expect(res.status).toBe(200);
-    expect(h.purge).toHaveBeenCalledWith({ p_user_id: targetId, p_admin_id: adminId, p_confirm: "nltest1", p_reason: "Wrong sponsor" });
+    expect(h.purge).toHaveBeenCalledWith({ p_user_id: targetId, p_admin_id: adminId, p_confirm: "nltest1", p_group_token: "a".repeat(32), p_reason: "Wrong sponsor" });
     expect(h.deleteUser).toHaveBeenCalledWith(targetId);
+  });
+  it("refuses a missing or changed affected-group confirmation", async () => {
+    for (const token of [undefined, "b".repeat(32)]) {
+      const h = harness({ group: true });
+      const res = await h.call({ action: "delete", member_code: "NLTEST1", confirm_member_code: "NLTEST1", group_token: token });
+      expect(res.status).toBe(409);
+      expect(h.purge).not.toHaveBeenCalled();
+      expect(h.deleteUser).not.toHaveBeenCalled();
+    }
+  });
+  it("shows every affected member and removes each confirmed sign-in account", async () => {
+    const h = harness({ group: true });
+    const preview = await (await h.call({ action: "preview", member_code: "NLTEST1" })).json();
+    expect(preview.members.map((m: any) => m.member_code)).toEqual(["NLTEST1", "NLCHILD"]);
+    const res = await h.call({ action: "delete", member_code: "NLTEST1", confirm_member_code: "NLTEST1", group_token: preview.group_token });
+    expect(res.status).toBe(200);
+    expect(h.deleteUser.mock.calls.map(c => c[0])).toEqual([targetId, "33333333-3333-4333-8333-333333333333"]);
   });
 });

@@ -2,7 +2,7 @@
 // - "preview" shows what is linked to the ID and why deletion may be refused.
 // - "delete" needs the typed Member ID, removes the member's own records in one
 //   database transaction (purge_member_records), then removes the sign-in account.
-// Records that belong to other members are never touched.
+// Only the reviewed descendant group is removed; outsiders are never touched.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
@@ -13,6 +13,7 @@ const BodySchema = z.object({
   member_code: z.string().trim().min(1).max(40).optional(),
   user_id: z.string().uuid().optional(),
   confirm_member_code: z.string().max(40).optional(),
+  group_token: z.string().length(32).optional(),
   reason: z.string().trim().max(500).optional(),
 }).refine((b) => !!b.member_code || !!b.user_id, { message: "Member ID is required", path: ["member_code"] });
 
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
   try {
     const parsed = BodySchema.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) return json({ error: "Invalid request", fields: parsed.error.flatten().fieldErrors }, 400);
-    const { action, member_code, user_id, confirm_member_code, reason } = parsed.data;
+    const { action, member_code, user_id, confirm_member_code, group_token, reason } = parsed.data;
 
     // Only a signed-in, active admin: suspended and trashed admins are rejected by getCaller.
     const caller = await getCaller(req);
@@ -55,12 +56,12 @@ Deno.serve(async (req) => {
       targetId = rows[0].user_id;
     }
 
-    const { data: check, error: checkError } = await admin.rpc("member_delete_check", { p_user_id: targetId });
+    const { data: check, error: checkError } = await admin.rpc("member_delete_group_check", { p_user_id: targetId });
     if (checkError) return json({ error: "Could not check related records" }, 500);
     if (!check?.found) return action === "preview" ? json({ found: false }) : json({ error: "Member not found" }, 404);
 
     const blockers: string[] = [...(check.blockers || [])];
-    if (targetId === caller.userId) blockers.unshift("You cannot delete your own account");
+    if ((check.members || []).some((m: any) => m.user_id === caller.userId)) blockers.unshift("You cannot delete your own account");
     const expected = normalize(check.member_code || "") || "DELETE";
 
     if (action === "preview") {
@@ -73,19 +74,24 @@ Deno.serve(async (req) => {
       return json({ error: "The typed Member ID does not match" }, 400);
     }
 
-    // Remember the member's stored files before their rows disappear.
+    if (!group_token || group_token !== check.group_token) return json({ error: "The affected group changed. Search again and review all Member IDs" }, 409);
+
+    // Remember each confirmed member's files before their rows disappear.
     const paths: string[] = [];
+    for (const member of check.members) {
+    const fileUserId = member.user_id;
     try {
-      const { data: files } = await admin.storage.from("user-documents").list(targetId, { limit: 1000 });
-      for (const f of files || []) paths.push(`${targetId}/${f.name}`);
-      const { data: docRows } = await admin.from("user_documents").select("file_path").eq("user_id", targetId);
+      const { data: files } = await admin.storage.from("user-documents").list(fileUserId, { limit: 1000 });
+      for (const f of files || []) paths.push(`${fileUserId}/${f.name}`);
+      const { data: docRows } = await admin.from("user_documents").select("file_path").eq("user_id", fileUserId);
       for (const r of docRows || []) if (r.file_path && !paths.includes(r.file_path)) paths.push(r.file_path);
     } catch (_) { /* file listing is best-effort */ }
+    }
 
     // One transaction: every check is repeated, and either all of the member's
     // rows and the activity log entry are written, or nothing changes.
-    const { data: purged, error: purgeError } = await admin.rpc("purge_member_records", {
-      p_user_id: targetId, p_admin_id: caller.userId, p_confirm: confirm_member_code || "", p_reason: reason || null,
+    const { data: purged, error: purgeError } = await admin.rpc("purge_member_group", {
+      p_user_id: targetId, p_admin_id: caller.userId, p_confirm: confirm_member_code || "", p_group_token: group_token, p_reason: reason || null,
     });
     if (purgeError) return json({ error: purgeError.message || "Deletion was refused; nothing was deleted" }, 409);
 
@@ -93,22 +99,22 @@ Deno.serve(async (req) => {
       try { await admin.storage.from("user-documents").remove(paths); } catch (_) { /* best-effort */ }
     }
 
-    // Remove the sign-in account so the ID can never log in or be restored.
-    let authError = (await admin.auth.admin.deleteUser(targetId)).error;
-    if (authError) authError = (await admin.auth.admin.deleteUser(targetId)).error;
-    if (authError) {
-      try { await admin.auth.admin.updateUserById(targetId, { ban_duration: "876000h" }); } catch (_) { /* logged below */ }
-      await admin.from("admin_activity_logs").insert({
-        admin_id: caller.userId, target_user_id: targetId, action: "permanent_delete_member_login_pending",
-        details: { member_code: check.member_code, auth_error: authError.message },
-      });
-      return json({
-        ok: true, partial: true, member_code: check.member_code, removed: purged?.removed ?? {},
-        warning: "Member records were removed, but the sign-in account could not be removed and has been blocked instead.",
-      });
+    const pending: string[] = [];
+    for (const member of purged.members) {
+      let authError = (await admin.auth.admin.deleteUser(member.user_id)).error;
+      if (authError) authError = (await admin.auth.admin.deleteUser(member.user_id)).error;
+      if (authError) {
+        pending.push(member.member_code || member.user_id);
+        await admin.auth.admin.updateUserById(member.user_id, { ban_duration: "876000h" });
+        await admin.from("admin_activity_logs").insert({
+          admin_id: caller.userId, target_user_id: member.user_id, action: "permanent_delete_member_login_pending",
+          details: { member_code: member.member_code, auth_error: authError.message },
+        });
+      }
     }
-
-    return json({ ok: true, member_code: check.member_code, removed: purged?.removed ?? {} });
+    return json({ ok: true, partial: pending.length > 0, member_code: check.member_code,
+      removed: purged.removed, member_count: purged.members.length,
+      warning: pending.length ? `Member records removed; sign-in removal needs attention for: ${pending.join(", ")}` : undefined });
   } catch (e) {
     return json({ error: (e as Error)?.message || String(e) }, 500);
   }

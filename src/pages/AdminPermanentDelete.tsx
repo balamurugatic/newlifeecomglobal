@@ -18,6 +18,9 @@ import { confirmationMatches, confirmationText, normalizeDeleteCode, relatedLabe
 
 type Preview = {
   found: boolean;
+  members?: { user_id: string; member_code: string | null; full_name: string | null; status: string | null }[];
+  member_count?: number;
+  group_token?: string;
   user_id?: string;
   member_code?: string | null;
   full_name?: string | null;
@@ -75,7 +78,7 @@ const AdminPermanentDelete = () => {
   const remove = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { action: "delete", user_id: found!.user_id, confirm_member_code: typed, reason },
+        body: { action: "delete", user_id: found!.user_id, confirm_member_code: typed, group_token: found!.group_token, reason },
       });
       if (error) throw new Error(await functionError(error));
       return data as { ok: boolean; warning?: string; member_code?: string | null };
@@ -113,7 +116,7 @@ const AdminPermanentDelete = () => {
               <Flame className="w-6 h-6 text-destructive" /> Permanent Delete
             </h1>
             <p className="text-sm text-muted-foreground">
-              Remove an incorrectly created Member ID for good. This cannot be undone or restored.
+              Remove an incorrectly created Member ID and its entire descendant group for good. This cannot be undone or restored.
             </p>
           </div>
         </div>
@@ -164,6 +167,13 @@ const AdminPermanentDelete = () => {
                 <div><dt className="text-xs text-muted-foreground">Joined</dt><dd>{found.joined_at ? new Date(found.joined_at).toLocaleDateString() : "—"}</dd></div>
               </dl>
 
+              <div className="rounded-md border border-destructive/40 p-3 space-y-2">
+                <p className="font-semibold text-destructive">Member IDs that will be permanently deleted ({found.member_count || 1})</p>
+                <p className="text-sm text-muted-foreground">Includes all descendants through sponsor or binary placement links. Review every ID before confirming.</p>
+                <ul className="max-h-72 overflow-y-auto text-sm space-y-1" aria-label="Affected Member IDs">
+                  {(found.members || []).map((m) => <li key={m.user_id}><span className="font-mono">{m.member_code || "No Member ID"}</span> — {m.full_name || "Unnamed account"} ({m.status || "unknown"})</li>)}
+                </ul>
+              </div>
               {blockers.length > 0 ? (
                 <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 space-y-2">
                   <p className="text-sm font-semibold text-destructive flex items-center gap-2">
@@ -190,7 +200,7 @@ const AdminPermanentDelete = () => {
                   <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-foreground space-y-1">
                     <p className="font-semibold flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-amber-600" /> Not changed by this deletion</p>
                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                      <li>No other member's records are removed.</li>
+                      <li>Only the listed group is removed. Members outside this list are not deleted.</li>
                       {(found.kept_upline_pv_entries || 0) > 0 && (
                         <li>PV this ID already added to its upline team ({found.kept_upline_pv_entries} entries) stays as it is.</li>
                       )}
@@ -209,10 +219,10 @@ const AdminPermanentDelete = () => {
         <Dialog open={open} onOpenChange={(o) => { if (!remove.isPending) setOpen(o); }}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Permanently delete {mustType}?</DialogTitle>
+              <DialogTitle>Permanently delete {mustType} and its group?</DialogTitle>
               <DialogDescription>
                 {found?.full_name ? <><strong>{found.full_name}</strong> — </> : null}
-                this member record and its sign-in account will be removed from the database. It cannot be restored.
+                all {found?.member_count || 1} listed members and their sign-in accounts will be permanently removed. It cannot be restored.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">

@@ -6149,6 +6149,7 @@ export type Database = {
         }[]
       }
       member_delete_check: { Args: { p_user_id: string }; Returns: Json }
+      member_delete_group_check: { Args: { p_user_id: string }; Returns: Json }
       member_delete_tables: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -6202,6 +6203,16 @@ export type Database = {
       publish_legal_version: {
         Args: { p_version_id: string }
         Returns: undefined
+      }
+      purge_member_group: {
+        Args: {
+          p_admin_id: string
+          p_confirm: string
+          p_group_token: string
+          p_reason?: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       purge_member_records: {
         Args: {
