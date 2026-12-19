@@ -64,3 +64,9 @@
 - [x] Replace every "30 PV" pair-matching label with 100 PV Left + 100 PV Right = 1 pair = ₹500 (member wallet, admin PV page, slab defaults).
 - [ ] Show first pair status, pending PV, gross, TDS and admin charges on the member and admin dashboards.
 - [ ] Run the four test scenarios and update the pair-matching checks to the new first-pair rule.
+
+# Permanent Delete
+
+- [x] Add the admin Permanent Delete screen: Member ID search, related-record blocks, typed Member ID confirmation, activity log, sign-in account removal.
+- [x] Route the Users and Trash "Delete Forever" buttons through it and remove the bulk permanent delete.
+- [x] Verify with 6 mock tests and an admin browser check (not found, blocked, own ID, typed confirmation); no real member was deleted, so a real deletion is not yet exercised.
