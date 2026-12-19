@@ -76,3 +76,8 @@
 - [x] Add complete affected-ID preview and repeat group/financial/access checks at deletion.
 - [x] Update confirmation and remove sign-in accounts for the confirmed group.
 - [x] Verify 8 handler tests and an admin browser preview of all 7 actual descendants, plus typed confirmation; no live member was deleted.
+
+# Package management
+
+- [x] Add admin-only atomic permanent package deletion, preserving E-PIN records and reporting replacement requirements.
+- [x] Verify 7 regression tests, add-package access, live 111-E-PIN preview, exact-name confirmation and server rejection of wrong names/anonymous callers; no live package deleted.

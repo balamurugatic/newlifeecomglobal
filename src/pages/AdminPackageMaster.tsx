@@ -13,6 +13,7 @@ import { Plus, Edit2, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { computeLine, computePackageTotals } from "@/lib/packagePricing";
+import { packageConfirmationMatches, previewPackageDeletion, permanentlyDeletePackage, PackageDeletionPreview } from "@/lib/packageDeletion";
 
 const CATEGORIES = [
   { value: "health_care", label: "Health Care Combo" },
@@ -83,6 +84,10 @@ const AdminPackageMaster = () => {
   const [editing, setEditing] = useState<Pkg | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
   const [items, setItems] = useState<Item[]>([]);
+  const [deletePreview, setDeletePreview] = useState<PackageDeletionPreview | null>(null);
+  const [deleteName, setDeleteName] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [checkingDelete, setCheckingDelete] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -220,11 +225,27 @@ const AdminPackageMaster = () => {
   };
 
   const remove = async (p: Pkg) => {
-    if (!confirm(`Delete "${p.name}"?`)) return;
-    const { error } = await supabase.from("packages" as any).delete().eq("id", p.id);
-    if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
-    toast({ title: "Package deleted" });
-    load();
+    setCheckingDelete(true);
+    try {
+      const preview = await previewPackageDeletion(p.id);
+      setDeleteName("");
+      setDeletePreview(preview);
+    } catch (error) {
+      toast({ title: "Could not check package", description: (error as Error).message, variant: "destructive" });
+    } finally { setCheckingDelete(false); }
+  };
+
+  const confirmDelete = async () => {
+    if (!deletePreview || deleting || !packageConfirmationMatches(deleteName, deletePreview.name)) return;
+    setDeleting(true);
+    try {
+      await permanentlyDeletePackage(deletePreview.id, deleteName, deletePreview.name);
+      toast({ title: "Package permanently deleted", description: "Existing E-PIN records and history were preserved." });
+      setDeletePreview(null);
+      await load();
+    } catch (error) {
+      toast({ title: "Delete failed", description: (error as Error).message, variant: "destructive" });
+    } finally { setDeleting(false); }
   };
 
   const columns: Column<Pkg>[] = [
@@ -244,7 +265,7 @@ const AdminPackageMaster = () => {
       render: (p) => (
         <div className="flex items-center justify-end gap-1">
           <Button size="icon" variant="ghost" onClick={() => openEdit(p)} aria-label="Edit"><Edit2 className="w-4 h-4" /></Button>
-          <Button size="icon" variant="ghost" onClick={() => remove(p)} aria-label="Delete"><Trash2 className="w-4 h-4 text-red-600" /></Button>
+          <Button size="icon" variant="ghost" onClick={() => remove(p)} disabled={checkingDelete || deleting} aria-label={`Delete ${p.name}`}><Trash2 className="w-4 h-4 text-red-600" /></Button>
         </div>
       ),
     },
@@ -274,6 +295,23 @@ const AdminPackageMaster = () => {
           rowKey={(p) => p.id}
         />
       )}
+
+      <Dialog open={!!deletePreview} onOpenChange={(value) => { if (!value && !deleting) setDeletePreview(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Delete Package Permanently</DialogTitle></DialogHeader>
+          {deletePreview && <>
+            <p>Delete <strong>{deletePreview.name}</strong> and its {deletePreview.items} product line(s)? This cannot be undone.</p>
+            <p>{deletePreview.linked_epins} existing E-PIN(s) will lose only their package link. Their PV, amount, ownership, status and transfer history will stay unchanged. Members and commissions will not be deleted.</p>
+            <p className="text-sm text-destructive">For future registrations using these E-PINs, an active package matching the E-PIN PV is required. {deletePreview.replacement_packages === 0 ? "No other active package has this package's PV. Add a replacement before deleting if these E-PINs still need to be used." : `${deletePreview.replacement_packages} other active package(s) have this package's PV.`}</p>
+            <label htmlFor="delete-package-name" className="text-sm font-medium">Type the package name to confirm</label>
+            <Input id="delete-package-name" value={deleteName} onChange={(e) => setDeleteName(e.target.value)} disabled={deleting} autoComplete="off" />
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" disabled={deleting} onClick={() => setDeletePreview(null)}>Cancel</Button>
+              <Button variant="destructive" disabled={deleting || !packageConfirmationMatches(deleteName, deletePreview.name)} onClick={confirmDelete}>{deleting ? "Deleting…" : "Delete Permanently"}</Button>
+            </div>
+          </>}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">

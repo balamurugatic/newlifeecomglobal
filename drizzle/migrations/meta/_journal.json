@@ -204,6 +204,13 @@
       "when": 1797686363548,
       "tag": "0028_confirmed_member_group_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797691088601,
+      "tag": "0029_admin_permanent_package_delete",
+      "breakpoints": true
     }
   ]
 }

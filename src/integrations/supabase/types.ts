@@ -5816,6 +5816,10 @@ export type Database = {
         Args: { p_end: string; p_start: string }
         Returns: Json
       }
+      admin_delete_package: {
+        Args: { p_confirm_name?: string; p_package_id: string }
+        Returns: Json
+      }
       admin_finance_reconciliation: {
         Args: Record<PropertyKey, never>
         Returns: Json
