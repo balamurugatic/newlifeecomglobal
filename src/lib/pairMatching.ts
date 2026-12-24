@@ -34,3 +34,19 @@ export function planPairs(
     remainingRight: rightPv - pairCount * pairPv,
   };
 }
+
+/**
+ * Mirrors how process_pv_matching numbers new pair_match_records rows.
+ * Numbers continue after the highest pair already stored for the member, never
+ * from the pair counter alone: a business reset zeroes the counter but keeps the
+ * stored records, and reusing a stored number breaks the unique rule
+ * (member_id, pair_number) and fails the whole registration.
+ */
+export function nextPairNumbers(priorPairs: number, highestStoredNumber: number, newPairs: number): number[] {
+  if (![priorPairs, highestStoredNumber, newPairs].every(Number.isInteger)
+    || priorPairs < 0 || highestStoredNumber < 0 || newPairs < 0) {
+    throw new RangeError("Pair counts must be non-negative whole numbers");
+  }
+  const base = Math.max(priorPairs, highestStoredNumber);
+  return Array.from({ length: newPairs }, (_, index) => base + index + 1);
+}
