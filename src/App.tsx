@@ -116,8 +116,6 @@ const AdminPayoutManagement = lazy(() => import("./pages/AdminPayoutManagement")
 const AdminPopups = lazy(() => import("./pages/AdminPopups"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 const AdminPackageMaster = lazy(() => import("./pages/AdminPackageMaster"));
-const UserRepurchaseWallet = lazy(() => import("./pages/UserRepurchaseWallet"));
-const UserRepurchaseShop = lazy(() => import("./pages/UserRepurchaseShop"));
 const AdminRepurchaseWallet = lazy(() => import("./pages/AdminRepurchaseWallet"));
 const UserReports = lazy(() => import("./pages/UserReports"));
 const UserPVHistory = lazy(() => import("./pages/UserPVHistory"));
@@ -253,8 +251,6 @@ const App = () => (
             <Route path="/dashboard/documents" element={<UserDocuments />} />
             <Route path="/dashboard/bills" element={<UserBills />} />
             <Route path="/dashboard/payouts" element={<UserPayouts />} />
-            <Route path="/dashboard/repurchase-wallet" element={<UserRepurchaseWallet />} />
-            <Route path="/dashboard/repurchase-shop" element={<UserRepurchaseShop />} />
             <Route path="/dashboard/reports" element={<UserReports />} />
             <Route path="/dashboard/weekly-team-report" element={<UserWeeklyTeamReport />} />
             <Route path="/dashboard/pv-history" element={<UserPVHistory />} />

@@ -35,8 +35,6 @@ const navGroups: Group[] = [
   { label: "Wallet", icon: Wallet, children: [
     { label: "Main Wallet", href: "/dashboard/wallet" },
     { label: "Payout History", href: "/dashboard/payouts" },
-    { label: "Repurchase Wallet", href: "/dashboard/repurchase-wallet" },
-    { label: "Wallet Shop", href: "/dashboard/repurchase-shop" },
   ]},
   { label: "KYC / Bank", icon: ShieldCheck, children: [
     { label: "KYC Verification", href: "/dashboard/kyc" },

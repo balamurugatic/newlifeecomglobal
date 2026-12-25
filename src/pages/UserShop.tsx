@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import UserDashboardLayout from "@/components/user/UserDashboardLayout";
-import { ShoppingBag, Search, Wallet, Zap, Plus } from "lucide-react";
+import { ShoppingBag, Search, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
@@ -13,12 +12,10 @@ import { toast } from "sonner";
 const UserShop = () => {
   const { user } = useAuth();
   const { addItem } = useCart();
-  const navigate = useNavigate();
   const [products, setProducts] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [categories, setCategories] = useState<string[]>([]);
-  const [walletBalance, setWalletBalance] = useState(0);
 
   useEffect(() => {
     supabase.from("products").select("*").eq("active", true).order("name").then(({ data }) => {
@@ -29,15 +26,6 @@ const UserShop = () => {
       }
     });
   }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    supabase.rpc("ensure_repurchase_wallet", { p_user_id: user.id }).then(() => {
-      supabase.from("repurchase_wallets").select("balance").eq("user_id", user.id).maybeSingle().then(({ data }) => {
-        if (data) setWalletBalance(Number(data.balance));
-      });
-    });
-  }, [user]);
 
   const filtered = products.filter(p => {
     const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
@@ -56,16 +44,6 @@ const UserShop = () => {
     toast.success(`${p.name} added to cart`);
   };
 
-  const buyWithWallet = (p: any) => {
-    const price = getPrice(p);
-    if (walletBalance < price) {
-      toast.error("Insufficient repurchase wallet balance");
-      return;
-    }
-    addItem({ id: p.id, name: p.name, price, image: p.image_url }, 1);
-    navigate("/checkout?autoRepurchase=1");
-  };
-
   return (
     <UserDashboardLayout>
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-6">
@@ -81,32 +59,6 @@ const UserShop = () => {
             />
           </div>
         </div>
-
-        {/* Repurchase Wallet Summary */}
-        <Card className="bg-gradient-to-br from-amber-500/10 via-yellow-500/5 to-primary/5 border-amber-500/20">
-          <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                <Wallet className="w-6 h-6 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Repurchase Wallet</p>
-                <p className="text-2xl font-bold text-foreground">₹{walletBalance.toLocaleString()}</p>
-                <p className="text-[11px] text-muted-foreground">Use balance instantly at checkout. Cannot be withdrawn.</p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Link to="/dashboard/repurchase-shop">
-                <Button size="sm" className="btn-gold rounded-full">
-                  <Zap className="w-4 h-4 mr-1" /> Wallet Shop
-                </Button>
-              </Link>
-              <Link to="/dashboard/repurchase-wallet">
-                <Button size="sm" variant="outline" className="rounded-full">History</Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2">
@@ -130,7 +82,6 @@ const UserShop = () => {
           {filtered.map((product) => {
             const price = getPrice(product);
             const discount = getDiscount(product.mrp, price);
-            const walletAffordable = walletBalance >= price;
             return (
               <Card key={product.id} className="overflow-hidden hover:shadow-md transition-all flex flex-col">
                 <div className="relative aspect-square bg-muted/30">
@@ -161,18 +112,9 @@ const UserShop = () => {
                       <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toLocaleString()}</span>
                     )}
                   </div>
-                  <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
-                    <Button size="sm" variant="outline" className="rounded-full text-xs" onClick={() => quickAdd(product)}>
+                  <div className="mt-auto pt-2">
+                    <Button size="sm" variant="outline" className="w-full rounded-full text-xs" onClick={() => quickAdd(product)}>
                       <Plus className="w-3 h-3 mr-1" /> Cart
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="rounded-full text-xs btn-gold"
-                      onClick={() => buyWithWallet(product)}
-                      disabled={!walletAffordable}
-                      title={walletAffordable ? "Buy using repurchase wallet" : "Insufficient wallet balance"}
-                    >
-                      <Wallet className="w-3 h-3 mr-1" /> Wallet
                     </Button>
                   </div>
                 </CardContent>
