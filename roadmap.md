@@ -81,3 +81,8 @@
 
 - [x] Add admin-only atomic permanent package deletion, preserving E-PIN records and reporting replacement requirements.
 - [x] Verify 7 regression tests, add-package access, live 111-E-PIN preview, exact-name confirmation and server rejection of wrong names/anonymous callers; no live package deleted.
+
+# Commission History presentation
+
+- [x] Simplify columns and reuse exact-member bank details with masked/reveal controls and horizontal scrolling.
+- [x] Verify bank ownership, masking, unchanged commission values, build and running page without data writes; 12 regression tests passed and admin desktop/mobile checks passed.
