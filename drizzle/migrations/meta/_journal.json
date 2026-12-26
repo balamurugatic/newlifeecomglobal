@@ -218,6 +218,13 @@
       "when": 1798108354632,
       "tag": "0030_fix_pair_record_numbering",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798283314529,
+      "tag": "0031_weekly_income_voucher_read",
+      "breakpoints": true
     }
   ]
 }

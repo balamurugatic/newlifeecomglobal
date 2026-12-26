@@ -5878,6 +5878,14 @@ export type Database = {
           total_bonus: number
         }[]
       }
+      admin_weekly_voucher_list: {
+        Args: { p_week_start: string }
+        Returns: {
+          full_name: string
+          member_code: string
+          net_amount: number
+        }[]
+      }
       admin_withdrawal_report: {
         Args: { p_end: string; p_start: string }
         Returns: Json
@@ -6123,6 +6131,10 @@ export type Database = {
       get_user_pv_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       get_weekly_team_joinings: {
         Args: { p_end: string; p_member_id: string; p_start: string }
+        Returns: Json
+      }
+      get_weekly_voucher: {
+        Args: { p_member_code?: string; p_week_start: string }
         Returns: Json
       }
       has_role: {

@@ -406,3 +406,60 @@
 .admin-week { background: hsl(var(--admin-week)); color: hsl(var(--admin-week-text)); border-top: 2px solid hsl(var(--accent)); }
 .admin-week-muted { color: hsl(var(--admin-week-muted)); }
 .admin-brand-mark { background: hsl(var(--card)); padding: 4px; }
+
+/* Weekly Income Voucher document: white paper, royal blue and green, independent of portal themes. */
+.voucher-doc {
+  --voucher-blue: 225 73% 40%; --voucher-green: 146 72% 29%; --voucher-ink: 222 40% 14%;
+  --voucher-line: 222 30% 84%; --voucher-tint: 224 70% 97%; --voucher-paper: 0 0% 100%;
+  background: hsl(var(--voucher-paper)); color: hsl(var(--voucher-ink)); border: 1px solid hsl(var(--voucher-line));
+  border-radius: .5rem; overflow: hidden; max-width: 820px; margin-inline: auto; font-size: .875rem;
+  box-shadow: 0 14px 34px -22px hsl(var(--voucher-ink) / .5);
+}
+.voucher-head {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; color: hsl(var(--voucher-paper));
+  background: linear-gradient(110deg, hsl(var(--voucher-blue)), hsl(var(--voucher-blue)) 55%, hsl(var(--voucher-green)));
+  border-bottom: 4px solid hsl(var(--voucher-green));
+}
+.voucher-logo { height: 3.75rem; width: 3.75rem; object-fit: contain; flex-shrink: 0; }
+.voucher-company { font-weight: 800; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.voucher-sub { font-size: .75rem; opacity: .92; overflow-wrap: anywhere; }
+.voucher-body { padding: 1.25rem; display: grid; gap: 1.1rem; }
+.voucher-title { text-align: center; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: hsl(var(--voucher-blue)); font-size: 1.05rem; }
+.voucher-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid hsl(var(--voucher-line)); border-radius: .375rem; overflow: hidden; }
+.voucher-details > div { padding: .5rem .75rem; border-bottom: 1px solid hsl(var(--voucher-line)); min-width: 0; }
+.voucher-details > div:nth-child(odd) { border-right: 1px solid hsl(var(--voucher-line)); }
+.voucher-details > div:nth-last-child(-n+2) { border-bottom: 0; }
+.voucher-details dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: hsl(var(--voucher-ink) / .65); }
+.voucher-details dd { font-weight: 700; overflow-wrap: anywhere; }
+.voucher-section { font-weight: 800; margin-bottom: .4rem; }
+.voucher-section-blue { color: hsl(var(--voucher-blue)); }
+.voucher-section-green { color: hsl(var(--voucher-green)); }
+.voucher-table { width: 100%; border-collapse: collapse; }
+.voucher-table th, .voucher-table td { border: 1px solid hsl(var(--voucher-line)); padding: .5rem .65rem; text-align: right; font-variant-numeric: tabular-nums; }
+.voucher-table th:first-child { text-align: left; }
+.voucher-table tbody th { font-weight: 600; }
+.voucher-table thead th { color: hsl(var(--voucher-paper)); font-weight: 700; }
+.voucher-table-blue thead th { background: hsl(var(--voucher-blue)); }
+.voucher-table-green thead th { background: hsl(var(--voucher-green)); }
+.voucher-total th, .voucher-total td { background: hsl(var(--voucher-tint)); font-weight: 800; }
+.voucher-net {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .9rem 1.1rem;
+  border-radius: .375rem; background: hsl(var(--voucher-green)); color: hsl(var(--voucher-paper)); font-weight: 800; letter-spacing: .04em;
+}
+.voucher-net strong { font-size: 1.6rem; letter-spacing: 0; }
+.voucher-words { overflow-wrap: anywhere; }
+.voucher-foot { text-align: center; font-size: .72rem; color: hsl(var(--voucher-ink) / .6); }
+@media (max-width: 480px) {
+  .voucher-doc { font-size: .8rem; }
+  .voucher-body { padding: .85rem; }
+  .voucher-table th, .voucher-table td { padding: .4rem .35rem; }
+  .voucher-net strong { font-size: 1.35rem; }
+}
+@media print {
+  body.printing-voucher * { visibility: hidden !important; }
+  body.printing-voucher .voucher-doc, body.printing-voucher .voucher-doc * { visibility: visible !important; }
+  body.printing-voucher .voucher-doc {
+    position: fixed; left: 0; top: 0; width: 100%; max-width: none; border: 0; box-shadow: none;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}

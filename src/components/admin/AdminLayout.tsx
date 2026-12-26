@@ -44,6 +44,7 @@ const navGroups: NavGroup[] = [
   ]},
   { label: "Commissions", icon: Percent, children: [
     { label: "Commission History", href: "/admin/reports/commission" },
+    { label: "Weekly Vouchers", href: "/admin/reports/vouchers" },
     { label: "Payouts", href: "/admin/payout-management" },
     { label: "Withdrawals", href: "/admin/withdrawals" },
     { label: "Wallets", href: "/admin/repurchase-wallet" },

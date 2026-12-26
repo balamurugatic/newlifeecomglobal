@@ -16,6 +16,7 @@ const navGroups: Group[] = [
   { label: "My Business", icon: Crown, children: [
     { label: "Income", href: "/dashboard/income" },
     { label: "Weekly Reports", href: "/dashboard/reports" },
+    { label: "Weekly Voucher", href: "/dashboard/voucher" },
     { label: "Weekly Team Report", href: "/dashboard/weekly-team-report" },
     { label: "PV History", href: "/dashboard/pv-history" },
     { label: "Create Member (E-PIN)", href: "/dashboard/create-member" },
