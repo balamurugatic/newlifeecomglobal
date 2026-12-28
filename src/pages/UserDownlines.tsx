@@ -14,6 +14,8 @@ import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+type PackageRow = { id: string; name: string; amount: number };
+
 type Row = {
   total: number; member_code: string | null; full_name: string | null; mobile: string | null;
   placement: string | null; referrer_code: string | null; referrer_name: string | null;
@@ -67,6 +69,15 @@ export default function UserDownlines() {
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
+  const [packages, setPackages] = useState<PackageRow[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.from("mlm_packages").select("id, name, amount").then(({ data }) => {
+      if (alive) setPackages((data as PackageRow[]) || []);
+    });
+    return () => { alive = false; };
+  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [applied, setApplied] = useState(0);
@@ -100,7 +111,10 @@ export default function UserDownlines() {
       idx: i + 1, code: r.member_code || "—", first: n.first, last: n.last,
       placement: r.placement === "right" ? "2 (Right)" : "1 (Left)",
       rcode: r.referrer_code || "—", rfirst: rn.first, rlast: rn.last,
-      package: r.package || "—", pv: r.pv ?? 0, joined: fmtDate(r.joined_at),
+      package: (() => {
+        const pkg = packages.find((p) => String(p.amount) === String(r.package) || p.name === r.package);
+        return pkg ? `${pkg.name} — ₹${Number(pkg.amount).toLocaleString("en-IN")}` : (r.package || "Not Purchased");
+      })(), pv: r.pv ?? 0, joined: fmtDate(r.joined_at),
       status: r.status ? r.status[0].toUpperCase() + r.status.slice(1) : "—",
     } as Record<ColKey, string | number>;
   };
