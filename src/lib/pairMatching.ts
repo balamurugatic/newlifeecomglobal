@@ -24,7 +24,7 @@ export function planPairs(leftPv: number, rightPv: number, priorPairs = 0, pairP
   const pairCount = firstPairQualified ? Math.min(leftUnits, rightUnits) : 0;
   const pairs: PlannedPair[] = Array.from({ length: pairCount }, (_, index) => ({
     pairNumber: priorPairs + index + 1,
-    ratio: priorPairs + index === 0 ? `${firstStrong}:${firstWeak}` : "1:1",
+    ratio: priorPairs + index === 0 ? (`${firstStrong}:${firstWeak}` as PlannedPair["ratio"]) : "1:1",
     left: pairPv,
     right: pairPv,
   }));
