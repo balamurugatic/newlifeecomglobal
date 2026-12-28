@@ -311,6 +311,9 @@ const AdminUserDetail = () => {
   const isSuspended = !!p.suspended_at;
   const isDeleted = !!p.deleted_at;
   const activePackages = (data.packagesList || []).filter((x: any) => x.active);
+  const purchasedPackage = (data.packagesList || []).find((pkg: any) =>
+    String(pkg.amount) === String(m?.join_package) || pkg.name === m?.join_package
+  );
 
   return (
     <AdminLayout>
@@ -435,7 +438,7 @@ const AdminUserDetail = () => {
             <Row label="Mobile" value={p.mobile} />
             <Row label="Status" value={isSuspended ? "Suspended" : m?.status} />
             <Row label="Registration Status" value={m?.registration_status} />
-            <Row label="Package" value={m?.join_package} />
+            <Row label="Package" value={purchasedPackage ? `${purchasedPackage.name} — ₹${Number(purchasedPackage.amount).toLocaleString("en-IN")}` : (m?.join_package || "Not Purchased")} />
             <Row label="Rank" value={m?.rank} />
           </Section>
 
@@ -456,7 +459,7 @@ const AdminUserDetail = () => {
 
           <Section title="Business Details" icon={TrendingUp}>
             <Row label="Current Rank" value={m?.rank || "Starter"} />
-            <Row label="Personal PV" value={m?.join_package ? `Package: ${m.join_package}` : "—"} />
+            <Row label="Purchased Package" value={purchasedPackage ? `${purchasedPackage.name} — ₹${Number(purchasedPackage.amount).toLocaleString("en-IN")}` : (m?.join_package || "Not Purchased")} />
             <Row label="Left Members" value={Number((m as any)?.left_active_count || 0)} />
             <Row label="Right Members" value={Number((m as any)?.right_active_count || 0)} />
             <Row label="Left Team Count" value={data.leftCount} />
