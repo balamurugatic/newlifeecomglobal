@@ -92,3 +92,11 @@
 - [x] Add member/admin vouchers with separate Placement/Repurchase PV, posted deductions, green/blue branding, print and PDF.
 - [x] Apply the owner's choice: income Brought Forward always zero; weekly income only.
 - [ ] Verify read-only access, real income/PV totals, PDF download, print and mobile presentation.
+
+# Weekly PV credit process review
+
+- [x] Inspect the existing tree-credit call chain, current matching routine, settings, audit history and indexes without writing production data.
+- [x] Prepare the exact additive migration and mirrored tests for the 10,000 PV weekly ceiling, stronger-side carry-forward, weaker-side Plus Out and equal-side LEFT carry.
+- [x] Weekly rollover: preserve carry-forward into the new India week; reset only the weekly matching allowance.
+- [x] Run 22 TypeScript tests and 9 isolated SQL scenarios; save the exact SQL and test cases in the review document.
+- [ ] Awaiting the owner's income-cap choice and review approval before applying any production migration.
