@@ -99,4 +99,5 @@
 - [x] Prepare the exact additive migration and mirrored tests for the 10,000 PV weekly ceiling, stronger-side carry-forward, weaker-side Plus Out and equal-side LEFT carry.
 - [x] Weekly rollover: preserve carry-forward into the new India week; reset only the weekly matching allowance.
 - [x] Run 22 TypeScript tests and 9 isolated SQL scenarios; save the exact SQL and test cases in the review document.
-- [ ] Awaiting the owner's income-cap choice and review approval before applying any production migration.
+- [x] Income cap: match PV up to the weekly ceiling and cap payment only; income-capped pairs have zero commission.
+- [ ] Awaiting the owner's review approval before applying any production migration.
