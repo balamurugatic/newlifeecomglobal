@@ -37,11 +37,13 @@ BEGIN
   pair_pv := get_pair_pv_size();
   IF pair_pv IS NULL OR pair_pv <= 0 THEN pair_pv := 30; END IF;
 
-  -- Weekly ceiling is 10,000 matched PV per member (100 PV per matched pair unit).
-  SELECT COALESCE(SUM(pairs_matched * matching_pv), 0)
+  -- Weekly ceiling is 10,000 matched PV per member ID (100 PV per matched pair unit).
+  SELECT COALESCE(SUM(matched_pv), 0)
     INTO weekly_matched_pv
-    FROM mlm_matching_income_logs
-   WHERE user_id = m.user_id AND week_tag = wk;
+    FROM binary_pv_history
+   WHERE member_id = m.id
+     AND event_type = 'pv_match'
+     AND to_char(created_at AT TIME ZONE 'Asia/Kolkata', 'IYYY"-W"IW') = wk;
   weekly_room := GREATEST(10000 - COALESCE(weekly_matched_pv, 0), 0);
   matched := LEAST(left_pv, right_pv, weekly_room);
   pairs   := FLOOR(matched / pair_pv)::int;
