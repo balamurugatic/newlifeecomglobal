@@ -1,47 +1,42 @@
 /**
- * Mirrors the equal-PV pairing plan inside public.process_pv_matching.
- * Every pair consumes pairPv from each leg; all unmatched PV carries forward.
+ * Pure mirror of public.plan_pv_pairs. No database or wallet writes.
+ * First pair: 2:1 qualification (200 PV vs 100 PV at 100 PV per pair).
+ * Later pairs: 1:1, consuming 100 PV from each leg; unmatched PV carries.
  */
 export type PlannedPair = {
   pairNumber: number;
-  ratio: "1:1";
+  ratio: "2:1" | "1:1";
   left: number;
   right: number;
 };
 
-export function planPairs(
-  leftPv: number,
-  rightPv: number,
-  priorPairs = 0,
-  pairPv = 50,
-) {
-  if (![leftPv, rightPv, priorPairs, pairPv].every(Number.isFinite)
-    || leftPv < 0 || rightPv < 0 || priorPairs < 0 || pairPv <= 0) {
-    throw new RangeError("PV values and prior pairs must be non-negative; pair PV must be positive");
+export function planPairs(leftPv: number, rightPv: number, priorPairs = 0, pairPv = 100, firstStrong = 2, firstWeak = 1) {
+  if (![leftPv, rightPv, priorPairs, pairPv, firstStrong, firstWeak].every(Number.isFinite)
+    || leftPv < 0 || rightPv < 0 || priorPairs < 0 || pairPv <= 0
+    || !Number.isInteger(priorPairs) || firstStrong < firstWeak || firstWeak <= 0
+    || !Number.isInteger(firstStrong) || !Number.isInteger(firstWeak)) {
+    throw new RangeError("PV and pair counts must be non-negative; pair PV and first-pair ratio must be positive");
   }
-
-  const pairCount = Math.floor(Math.min(leftPv, rightPv) / pairPv);
+  const leftUnits = Math.floor(leftPv / pairPv);
+  const rightUnits = Math.floor(rightPv / pairPv);
+  const firstPairQualified = priorPairs > 0
+    || (Math.max(leftUnits, rightUnits) >= firstStrong && Math.min(leftUnits, rightUnits) >= firstWeak);
+  const pairCount = firstPairQualified ? Math.min(leftUnits, rightUnits) : 0;
   const pairs: PlannedPair[] = Array.from({ length: pairCount }, (_, index) => ({
     pairNumber: priorPairs + index + 1,
-    ratio: "1:1",
+    ratio: priorPairs + index === 0 ? `${firstStrong}:${firstWeak}` : "1:1",
     left: pairPv,
     right: pairPv,
   }));
-
   return {
     pairs,
+    firstPairQualified,
     remainingLeft: leftPv - pairCount * pairPv,
     remainingRight: rightPv - pairCount * pairPv,
   };
 }
 
-/**
- * Mirrors how process_pv_matching numbers new pair_match_records rows.
- * Numbers continue after the highest pair already stored for the member, never
- * from the pair counter alone: a business reset zeroes the counter but keeps the
- * stored records, and reusing a stored number breaks the unique rule
- * (member_id, pair_number) and fails the whole registration.
- */
+/** Audit numbering continues after highest stored record, even after counter resets. */
 export function nextPairNumbers(priorPairs: number, highestStoredNumber: number, newPairs: number): number[] {
   if (![priorPairs, highestStoredNumber, newPairs].every(Number.isInteger)
     || priorPairs < 0 || highestStoredNumber < 0 || newPairs < 0) {
