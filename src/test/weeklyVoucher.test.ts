@@ -15,10 +15,10 @@ describe("weekly income voucher", () => {
     expect(s.netPayable).toBe(450);
   });
 
-  it("adds brought forward and other income, and takes off the advance already paid", () => {
+  it("ignores earlier balances: Brought Forward is always zero and only weekly income counts", () => {
     const s = summarizeVoucher(income({ brought_forward: 900, pair_matching: 1000, other_bonuses: 200, admin_charges: 96, tds: 24, advance: 500 }));
     expect(s.gross).toBe(1200);
-    expect(s.netPayable).toBe(1480);
+    expect(s.netPayable).toBe(580);
   });
 
   it("applies no repurchase deduction unless one was posted", () => {

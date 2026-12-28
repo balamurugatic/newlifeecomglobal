@@ -86,3 +86,9 @@
 
 - [x] Simplify columns and reuse exact-member bank details with masked/reveal controls and horizontal scrolling.
 - [x] Verify bank ownership, masking, unchanged commission values, build and running page without data writes; 12 regression tests passed and admin desktop/mobile checks passed.
+
+# Weekly Income Voucher
+
+- [x] Add member/admin vouchers with separate Placement/Repurchase PV, posted deductions, green/blue branding, print and PDF.
+- [x] Apply the owner's choice: income Brought Forward always zero; weekly income only.
+- [ ] Verify read-only access, real income/PV totals, PDF download, print and mobile presentation.

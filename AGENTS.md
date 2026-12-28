@@ -20,3 +20,5 @@
 - Service Entry resolves its active package from E-PIN PV via `src/lib/epinPackage.ts`; only the member portal renders `PackagePicker`, avoiding selection races without changing registration validation.
 - Member-only reads (announcements, quizzes, statement settings, training files/videos, get_downlines) require an active mlm_members row; has_role() denies suspended and trashed accounts; verification status on user_kyc/user_bank_details is admin-only on insert and update; referral reward settings are range-checked and audited by trigger — keeps deactivated accounts and self-service writes from reaching money or private data.
 - training-videos is a private bucket read through useTrainingVideoUrl signed links; admin_reset_business_volume needs a password sign-in within 5 minutes (recent_password_sign_in), enforced by trigger — never reintroduce public video URLs or client-only reset checks.
+
+- Weekly vouchers use read-only get_weekly_voucher/admin_weekly_voucher_list RPCs and the shared src/components/voucher module; never write or recompute commissions while generating statements.

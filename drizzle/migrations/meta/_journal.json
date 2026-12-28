@@ -225,6 +225,13 @@
       "when": 1798283314529,
       "tag": "0031_weekly_income_voucher_read",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798426549634,
+      "tag": "0032_weekly_voucher_zero_brought_forward",
+      "breakpoints": true
     }
   ]
 }

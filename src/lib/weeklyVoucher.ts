@@ -46,7 +46,7 @@ export const fmtMoney = (n: number) =>
 export function summarizeVoucher(i: VoucherIncome) {
   const gross = round2(i.pair_matching + i.direct_referral + i.other_bonuses);
   const deductions = round2(i.admin_charges + i.tds + i.other_deductions);
-  const netPayable = Math.max(0, round2(i.brought_forward + gross - deductions - i.advance));
+  const netPayable = Math.max(0, round2(gross - deductions - i.advance));
   return { gross, deductions, netPayable };
 }
 
@@ -54,7 +54,7 @@ const pct = (n: number) => (n > 0 ? ` (${n}%)` : "");
 export function voucherLines(v: VoucherData): VoucherLine[] {
   const i = v.income; const s = summarizeVoucher(i);
   return [
-    { label: "Brought Forward", amount: i.brought_forward, kind: "add" },
+    { label: "Brought Forward", amount: 0, kind: "add" },
     { label: "Pair Matching Income", amount: i.pair_matching, kind: "add" },
     { label: "Direct Referral Income", amount: i.direct_referral, kind: "add" },
     { label: "Other Eligible Bonuses", amount: i.other_bonuses, kind: "add" },
@@ -78,7 +78,7 @@ export function normalizeVoucher(d: any): VoucherData {
       start: String(d.week?.start), end: String(d.week?.end) },
     rates: { admin: Number(d.rates?.admin) || 0, tds: Number(d.rates?.tds) || 0 },
     placement: statement(d.placement), repurchase: statement(d.repurchase),
-    income: { brought_forward: n("brought_forward"), pair_matching: n("pair_matching"), pairs: n("pairs"),
+    income: { brought_forward: 0, pair_matching: n("pair_matching"), pairs: n("pairs"),
       direct_referral: n("direct_referral"), other_bonuses: n("other_bonuses"), admin_charges: n("admin_charges"),
       tds: n("tds"), other_deductions: n("other_deductions"), advance: n("advance") },
   };
@@ -95,7 +95,14 @@ export async function fetchWeeklyVoucher(weekStart: string, memberCode?: string)
 
 export type VoucherListRow = { member_code: string; full_name: string; net_amount: number };
 export async function fetchVoucherList(weekStart: string): Promise<VoucherListRow[]> {
-  const { data, error } = await (supabase.rpc as any)("admin_weekly_voucher_list", { p_week_start: weekStart });
-  if (error) throw new Error("The member list could not be loaded.");
-  return (data || []) as VoucherListRow[];
+  const rows: VoucherListRow[] = [];
+  let offset = 0;
+  while (true) {
+    const { data, error } = await supabase.rpc("admin_weekly_voucher_list", { p_week_start: weekStart }).range(offset, offset + 199);
+    if (error) throw new Error("The member list could not be loaded.");
+    if (!data?.length) break;
+    rows.push(...data);
+    offset += data.length;
+  }
+  return rows;
 }
