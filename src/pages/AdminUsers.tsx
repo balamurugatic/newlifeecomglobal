@@ -135,8 +135,15 @@ const AdminUsers = () => {
       sponsor_name: sponsorProfile?.full_name || "—",
       email: emails[p.user_id] || "—",
       join_package: member?.join_package || "",
+      purchased_package: (() => {
+        const pkg = packagesList.find((item) =>
+          String(item.amount) === String(member?.join_package) ||
+          item.name === member?.join_package
+        );
+        return pkg ? `${pkg.name} — ₹${Number(pkg.amount).toLocaleString("en-IN")}` : "Not Purchased";
+      })(),
     };
-  }), [profiles, memberByUser, memberById, profileByUser, kycByUser, emails]);
+  }), [profiles, memberByUser, memberById, profileByUser, kycByUser, emails, packagesList]);
 
   const filtered = useMemo(() => enriched.filter(u => {
     if (search) {
@@ -269,6 +276,7 @@ const AdminUsers = () => {
     "Mobile": u.mobile,
     "Sponsor ID": u.sponsor_id,
     "Sponsor Name": u.sponsor_name,
+    "Purchased Package": u.purchased_package,
     "Status": u.status,
     "KYC": u.kyc,
     "Registered": new Date(u.created_at).toLocaleDateString(),
@@ -477,6 +485,7 @@ const AdminUsers = () => {
                     </th>
                     <th className="p-3">User</th>
                     <th className="p-3">Profile ID</th>
+                    <th className="p-3">Purchased Package</th>
                     <th className="p-3">Sponsor</th>
                     <th className="p-3">Mobile</th>
                     <th className="p-3">Registered</th>
@@ -515,6 +524,7 @@ const AdminUsers = () => {
                         </div>
                       </td>
                       <td className="p-3 font-mono text-xs">{u.member_code}</td>
+                      <td className="p-3 text-xs font-medium whitespace-nowrap">{u.purchased_package}</td>
                       <td className="p-3">
                         <div>
                           <p className="font-mono text-xs text-foreground">{u.sponsor_id}</p>
