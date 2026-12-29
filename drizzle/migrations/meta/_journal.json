@@ -246,6 +246,13 @@
       "when": 1798547303532,
       "tag": "0034_plus_out_weekly_pv_ceiling",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798548231233,
+      "tag": "0035_security_withdrawal_release_and_repurchase_2fa",
+      "breakpoints": true
     }
   ]
 }

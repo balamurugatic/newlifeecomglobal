@@ -23,6 +23,8 @@ const buckets = [
   { id: "training-materials", label: "Training", icon: FileText },
 ];
 
+const PRIVATE_BUCKETS = ["training-materials"];
+
 const AdminMedia = () => {
   const [files, setFiles] = useState<Record<string, MediaFile[]>>({});
   const [loading, setLoading] = useState(true);
@@ -37,12 +39,21 @@ const AdminMedia = () => {
     for (const bucket of buckets) {
       const { data } = await supabase.storage.from(bucket.id).list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
       if (data) {
-        allFiles[bucket.id] = data
-          .filter(f => f.name !== ".emptyFolderPlaceholder")
-          .map(f => {
+        const visible = data.filter(f => f.name !== ".emptyFolderPlaceholder");
+        if (PRIVATE_BUCKETS.includes(bucket.id)) {
+          // Private files have no public address: issue short-lived signed links instead.
+          const { data: signed } = visible.length
+            ? await supabase.storage.from(bucket.id).createSignedUrls(visible.map(f => f.name), 3600)
+            : { data: [] };
+          allFiles[bucket.id] = visible.map((f, i) => ({
+            name: f.name, url: signed?.[i]?.signedUrl ?? "", bucket: bucket.id, created_at: f.created_at,
+          }));
+        } else {
+          allFiles[bucket.id] = visible.map(f => {
             const { data: urlData } = supabase.storage.from(bucket.id).getPublicUrl(f.name);
             return { name: f.name, url: urlData.publicUrl, bucket: bucket.id, created_at: f.created_at };
           });
+        }
       }
     }
     setFiles(allFiles);

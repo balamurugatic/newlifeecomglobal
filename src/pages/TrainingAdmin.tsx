@@ -87,9 +87,9 @@ const TrainingAdmin = () => {
     const { error: upErr } = await supabase.storage.from("training-materials").upload(path, mFile);
     if (upErr) { toast({ title: "Upload failed", description: upErr.message, variant: "destructive" }); setSubmitting(false); return; }
     const fileType = mFile.name.split(".").pop()?.toLowerCase() || "pdf";
-    const publicUrl = supabase.storage.from("training-materials").getPublicUrl(path).data.publicUrl;
+    // Private file: readers get a short-lived signed link from storage_path, never a public address.
     const { error } = await supabase.from("training_materials").insert({
-      title: mTitle, description: mDesc, category: mCat, file_url: publicUrl, file_type: fileType, storage_path: path, created_by: user!.id,
+      title: mTitle, description: mDesc, category: mCat, file_url: "", file_type: fileType, storage_path: path, created_by: user!.id,
     });
     if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
     else { toast({ title: "Material added!" }); setMTitle(""); setMDesc(""); setMFile(null); loadData(); }
