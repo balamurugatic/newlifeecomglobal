@@ -1,4 +1,4 @@
--- REVIEW ONLY: this file has not been applied to the production database.
+-- APPLIED 29 Dec 2026 with the Sunday-Saturday week lines as drizzle/migrations/0034_plus_out_weekly_pv_ceiling.sql.
 -- Target: the existing credit_pv_to_tree -> process_pv_matching flow.
 -- No historical rows, wallet balances, vouchers or commissions are rewritten.
 

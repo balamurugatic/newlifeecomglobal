@@ -339,6 +339,8 @@ export type Database = {
           note: string | null
           package: string | null
           pairs: number
+          plus_out_left_pv: number
+          plus_out_right_pv: number
           pv_added: number
           right_after: number
           right_before: number
@@ -361,6 +363,8 @@ export type Database = {
           note?: string | null
           package?: string | null
           pairs?: number
+          plus_out_left_pv?: number
+          plus_out_right_pv?: number
           pv_added: number
           right_after?: number
           right_before?: number
@@ -382,6 +386,8 @@ export type Database = {
           note?: string | null
           package?: string | null
           pairs?: number
+          plus_out_left_pv?: number
+          plus_out_right_pv?: number
           pv_added?: number
           right_after?: number
           right_before?: number
