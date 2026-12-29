@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { registeredGstin, verifiedLetterhead } from "@/components/user/CompanyLetterhead";
-import { currentWeekStart, fetchWeeklyVoucher, fmtVoucherDate, isIsoDate, shiftWeek, weekStartOf } from "@/lib/weeklyVoucher";
+import { currentWeekStart, fetchWeeklyVoucher, fmtVoucherDate, isCurrentFormat, isIsoDate, shiftWeek, weekRangeOf, weekStartOf } from "@/lib/weeklyVoucher";
 import type { VoucherCompany } from "@/lib/weeklyVoucherPdf";
 import WeeklyVoucherDocument from "./WeeklyVoucherDocument";
 
@@ -23,7 +23,7 @@ export default function WeeklyVoucherPanel({ memberCode }: { memberCode?: string
   const thisWeek = currentWeekStart();
   const raw = params.get("week");
   const week = isIsoDate(raw) && weekStartOf(raw) <= thisWeek ? weekStartOf(raw) : thisWeek;
-  const weekEnd = (() => { const d = new Date(`${week}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 6); return d.toISOString().slice(0, 10); })();
+  const weekEnd = weekRangeOf(week).end;
   const setWeek = (w: string) => setParams(prev => { const p = new URLSearchParams(prev); p.set("week", w); return p; }, { replace: true });
 
   const voucher = useQuery({
@@ -47,8 +47,12 @@ export default function WeeklyVoucherPanel({ memberCode }: { memberCode?: string
   };
 
   const print = () => {
+    // A4 page rule only while the voucher prints, so other printed documents keep their own page setup.
+    const page = document.createElement("style");
+    page.textContent = "@page { size: A4 portrait; margin: 10mm; }";
+    document.head.appendChild(page);
     document.body.classList.add("printing-voucher");
-    const done = () => { document.body.classList.remove("printing-voucher"); window.removeEventListener("afterprint", done); };
+    const done = () => { document.body.classList.remove("printing-voucher"); page.remove(); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
     window.print();
   };
@@ -88,6 +92,12 @@ export default function WeeklyVoucherPanel({ memberCode }: { memberCode?: string
           {(voucher.error as Error).message}
           <Button variant="link" size="sm" className="ml-2 h-auto p-0" onClick={() => voucher.refetch()}>Retry</Button>
         </div>
+      )}
+      {voucher.data && !isCurrentFormat(voucher.data, week) && (
+        <p role="note" className="rounded-md border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
+          The Sunday-to-Saturday period, Matched PV and Member Address appear once the pending voucher update is approved.
+          The figures below are for the week period printed on the voucher.
+        </p>
       )}
       {voucher.data && <WeeklyVoucherDocument voucher={voucher.data} company={company} />}
     </div>

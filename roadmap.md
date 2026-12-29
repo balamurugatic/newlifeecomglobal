@@ -101,3 +101,10 @@
 - [x] Run 22 TypeScript tests and 9 isolated SQL scenarios; save the exact SQL and test cases in the review document.
 - [x] Income cap: match PV up to the weekly ceiling and cap payment only; income-capped pairs have zero commission.
 - [ ] Awaiting the owner's review approval before applying any production migration.
+
+# Sunday–Saturday Weekly Income Voucher
+
+- [x] Voucher screen, PDF and print: new header, member address, Actual / Matched / Carry Forward PV table, one A4 page, mobile layout, Sunday–Saturday weeks from 3 Jan 2027 with the 28 Dec – 2 Jan closing week.
+- [x] Review-only database files and isolated rehearsal with made-up data (5 scenarios passed); 9 voucher tests passed.
+- [ ] Awaiting the owner's approval to apply scripts/sql/weekly_voucher_sun_sat_review.sql (period, Matched PV and address appear on real vouchers only after this).
+- [ ] Awaiting the owner's approval of the week-label change for PV credit and matching (scripts/sql/weekly_pv_sun_sat_review.sql); the final process_pv_matching text must be shown and rehearsed first.

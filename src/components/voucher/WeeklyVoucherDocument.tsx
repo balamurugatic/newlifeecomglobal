@@ -1,36 +1,19 @@
 import logo from "@/assets/logo.png";
 import { amountInWords } from "@/lib/amountInWords";
-import { PvStatement, VoucherData, fmtMoney, fmtPv, fmtVoucherDate, summarizeVoucher, voucherLines } from "@/lib/weeklyVoucher";
+import { VoucherData, fmtMoney, fmtPv, fmtVoucherDate, summarizeVoucher, voucherLines } from "@/lib/weeklyVoucher";
 import type { VoucherCompany } from "@/lib/weeklyVoucherPdf";
-
-function PvTable({ title, statement, tone }: { title: string; statement: PvStatement; tone: "blue" | "green" }) {
-  return (
-    <section aria-label={title}>
-      <h3 className={`voucher-section voucher-section-${tone}`}>{title}</h3>
-      <table className={`voucher-table voucher-table-${tone}`}>
-        <thead><tr><th scope="col">Placement</th><th scope="col">B/F PV</th><th scope="col">Current PV</th><th scope="col">C/F PV</th></tr></thead>
-        <tbody>
-          {(["left", "right"] as const).map(side => (
-            <tr key={side}>
-              <th scope="row">{side.toUpperCase()}</th>
-              <td>{fmtPv(statement[side].bf)}</td><td>{fmtPv(statement[side].current)}</td><td>{fmtPv(statement[side].cf)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
 
 export default function WeeklyVoucherDocument({ voucher, company }: { voucher: VoucherData; company: VoucherCompany }) {
   const { netPayable } = summarizeVoucher(voucher.income);
   const details: [string, string][] = [
-    ["Voucher No.", voucher.voucher_no],
+    ["Voucher Number", voucher.voucher_no],
     ["Voucher Date", fmtVoucherDate(voucher.voucher_date)],
-    ["Member ID", voucher.member.code],
     ["Member Name", voucher.member.name],
-    ["Week No.", `${voucher.week.number} / ${voucher.week.year}`],
-    ["Week Period", `${fmtVoucherDate(voucher.week.start)} to ${fmtVoucherDate(voucher.week.end)}`],
+    ["Member ID", voucher.member.code],
+    ["Week Number", String(voucher.week.number)],
+    ["Year", String(voucher.week.year)],
+    ["Week Period", `${fmtVoucherDate(voucher.week.start)} – ${fmtVoucherDate(voucher.week.end)}`],
+    ["Member Address", voucher.member.address || "—"],
   ];
   return (
     <article className="voucher-doc" data-testid="weekly-voucher">
@@ -46,18 +29,32 @@ export default function WeeklyVoucherDocument({ voucher, company }: { voucher: V
         </div>
       </header>
       <div className="voucher-body">
-        <h2 className="voucher-title">Weekly Income Voucher / Statement</h2>
+        <h2 className="voucher-title">Weekly Income Voucher</h2>
 
         <dl className="voucher-details">
           {details.map(([k, val]) => (<div key={k}><dt>{k}</dt><dd>{val}</dd></div>))}
         </dl>
 
-        <PvTable title="Placement PV Statement" statement={voucher.placement} tone="blue" />
-        <PvTable title="Repurchase PV Statement" statement={voucher.repurchase} tone="green" />
+        <section aria-label="PV Statement">
+          <h3 className="voucher-section voucher-section-blue">PV Statement</h3>
+          <table className="voucher-table voucher-table-blue">
+            <thead><tr><th scope="col">Placement</th><th scope="col">Actual PV</th><th scope="col">Matched PV</th><th scope="col">Carry Forward PV</th></tr></thead>
+            <tbody>
+              {(["left", "right"] as const).map(side => (
+                <tr key={side}>
+                  <th scope="row">{side === "left" ? "Left" : "Right"}</th>
+                  <td>{fmtPv(voucher.placement[side].actual)}</td>
+                  <td>{fmtPv(voucher.placement[side].matched)}</td>
+                  <td>{fmtPv(voucher.placement[side].cf)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-        <section aria-label="Income & Deduction Summary">
-          <h3 className="voucher-section voucher-section-blue">Income &amp; Deduction Summary</h3>
-          <table className="voucher-table voucher-table-blue voucher-income">
+        <section aria-label="Weekly Income Summary">
+          <h3 className="voucher-section voucher-section-green">Weekly Income Summary</h3>
+          <table className="voucher-table voucher-table-green voucher-income">
             <thead><tr><th scope="col">Particulars</th><th scope="col">Amount (₹)</th></tr></thead>
             <tbody>
               {voucherLines(voucher).map(l => (

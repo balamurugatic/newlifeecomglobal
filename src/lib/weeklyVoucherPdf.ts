@@ -2,7 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import logoUrl from "@/assets/logo.png";
 import { amountInWords } from "./amountInWords";
-import { VoucherData, PvStatement, fmtMoney, fmtPv, fmtVoucherDate, summarizeVoucher, voucherLines } from "./weeklyVoucher";
+import { VoucherData, fmtMoney, fmtPv, fmtVoucherDate, summarizeVoucher, voucherLines } from "./weeklyVoucher";
 
 type RGB = [number, number, number];
 const BLUE: RGB = [27, 63, 176], GREEN: RGB = [21, 128, 61], INK: RGB = [22, 30, 50], TINT: RGB = [240, 244, 253];
@@ -27,58 +27,59 @@ export async function downloadVoucherPdf(v: VoucherData, company: VoucherCompany
   const W = doc.internal.pageSize.getWidth(), M = 40;
   const logo = await loadLogo();
 
-  doc.setFillColor(...BLUE); doc.rect(0, 0, W, 96, "F");
-  doc.setFillColor(...GREEN); doc.rect(0, 96, W, 5, "F");
+  doc.setFillColor(...BLUE); doc.rect(0, 0, W, 84, "F");
+  doc.setFillColor(...GREEN); doc.rect(0, 84, W, 4, "F");
   let x = M;
   if (logo) {
-    const h = 60, w = Math.min(90, (logo.w / logo.h) * h);
-    doc.addImage(logo.data, "PNG", M, 18, w, h); x = M + w + 14;
+    const h = 54, w = Math.min(84, (logo.w / logo.h) * h);
+    doc.addImage(logo.data, "PNG", M, 15, w, h); x = M + w + 14;
   }
   doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(14);
-  doc.text(company.name, x, 40);
+  doc.text(company.name, x, 34);
   doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
   const sub = [company.address, [company.gstin && `GSTIN: ${company.gstin}`, company.phone && `Phone: +${company.phone}`].filter(Boolean).join("   ")]
     .filter(Boolean) as string[];
-  doc.text(doc.splitTextToSize(sub.join("\n"), W - x - M), x, 56);
+  doc.text(doc.splitTextToSize(sub.join("\n"), W - x - M), x, 49);
 
   doc.setTextColor(...BLUE); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-  doc.text("WEEKLY INCOME VOUCHER / STATEMENT", W / 2, 126, { align: "center" });
+  doc.text("WEEKLY INCOME VOUCHER", W / 2, 110, { align: "center" });
 
-  const base = { margin: { left: M, right: M }, styles: { fontSize: 9.5, textColor: INK, cellPadding: 6, lineColor: [205, 213, 230] as RGB, lineWidth: 0.5 } };
+  const base = { margin: { left: M, right: M }, styles: { fontSize: 9, textColor: INK, cellPadding: 4.5, lineColor: [205, 213, 230] as RGB, lineWidth: 0.5 } };
   autoTable(doc, {
-    ...base, startY: 138, theme: "grid",
+    ...base, startY: 120, theme: "grid",
     body: [
-      ["Voucher No.", v.voucher_no, "Voucher Date", fmtVoucherDate(v.voucher_date)],
-      ["Member ID", v.member.code, "Member Name", v.member.name],
-      ["Week No.", `${v.week.number} / ${v.week.year}`, "Week Period", `${fmtVoucherDate(v.week.start)} to ${fmtVoucherDate(v.week.end)}`],
+      ["Voucher Number", v.voucher_no, "Voucher Date", fmtVoucherDate(v.voucher_date)],
+      ["Member Name", v.member.name, "Member ID", v.member.code],
+      ["Week Number", String(v.week.number), "Year", String(v.week.year)],
+      ["Week Period", `${fmtVoucherDate(v.week.start)} - ${fmtVoucherDate(v.week.end)}`, "Member Address", v.member.address || "-"],
     ],
-    columnStyles: { 0: { fontStyle: "bold", fillColor: TINT, cellWidth: 80 }, 2: { fontStyle: "bold", fillColor: TINT, cellWidth: 80 } },
+    columnStyles: { 0: { fontStyle: "bold", fillColor: TINT, cellWidth: 84 }, 2: { fontStyle: "bold", fillColor: TINT, cellWidth: 84 } },
   });
   const lastY = () => (doc as any).lastAutoTable.finalY as number;
 
-  const pvTable = (title: string, s: PvStatement, color: RGB) => {
-    const y = lastY() + 20;
-    doc.setTextColor(...color); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text(title, M, y);
-    autoTable(doc, {
-      ...base, startY: y + 6, theme: "grid",
-      head: [["Placement", "B/F PV", "Current PV", "C/F PV"]],
-      body: [["LEFT", fmtPv(s.left.bf), fmtPv(s.left.current), fmtPv(s.left.cf)], ["RIGHT", fmtPv(s.right.bf), fmtPv(s.right.current), fmtPv(s.right.cf)]],
-      headStyles: { fillColor: color, textColor: 255, halign: "right" },
-      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
-      didParseCell: (d) => { if (d.section === "head" && d.column.index === 0) d.cell.styles.halign = "left"; },
-    });
-  };
-  pvTable("Placement PV Statement", v.placement, BLUE);
-  pvTable("Repurchase PV Statement", v.repurchase, GREEN);
+  const pv = (n: number | null) => (n == null ? "-" : fmtPv(n));
+  const pvY = lastY() + 18;
+  doc.setTextColor(...BLUE); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("PV Statement", M, pvY);
+  autoTable(doc, {
+    ...base, startY: pvY + 6, theme: "grid",
+    head: [["Placement", "Actual PV", "Matched PV", "Carry Forward PV"]],
+    body: (["left", "right"] as const).map(side => {
+      const l = v.placement[side];
+      return [side === "left" ? "Left" : "Right", pv(l.actual), pv(l.matched), pv(l.cf)];
+    }),
+    headStyles: { fillColor: BLUE, textColor: 255, halign: "right" },
+    columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" } },
+    didParseCell: (d) => { if (d.section === "head" && d.column.index === 0) d.cell.styles.halign = "left"; },
+  });
 
-  const y = lastY() + 20;
-  doc.setTextColor(...BLUE); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("Income & Deduction Summary", M, y);
+  const y = lastY() + 18;
+  doc.setTextColor(...GREEN); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("Weekly Income Summary", M, y);
   const lines = voucherLines(v);
   autoTable(doc, {
     ...base, startY: y + 6, theme: "grid",
     head: [["Particulars", "Amount (Rs.)"]],
     body: lines.map(l => [l.label, `${l.kind === "less" ? "- " : ""}${fmtMoney(l.amount)}`]),
-    headStyles: { fillColor: BLUE, textColor: 255 },
+    headStyles: { fillColor: GREEN, textColor: 255 },
     columnStyles: { 1: { halign: "right", cellWidth: 150 } },
     didParseCell: (d) => {
       if (d.section === "head" && d.column.index === 1) d.cell.styles.halign = "right";
