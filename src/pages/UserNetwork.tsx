@@ -15,6 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TreeMember } from "@/components/mlm/BinaryTreeView";
 import { useDirectReferrals } from "@/hooks/useMemberDashboardMetrics";
+import { businessWeekBounds } from "@/lib/weeklyVoucher";
 
 type Period = "today" | "week" | "month" | "lifetime";
 
@@ -28,10 +29,7 @@ const periodRange = (p: Period): { start: Date; end: Date; label: string } => {
     return { start, end, label: "Today" };
   }
   if (p === "week") {
-    const day = (now.getDay() + 6) % 7; // Mon=0
-    start.setDate(now.getDate() - day);
-    start.setHours(0, 0, 0, 0);
-    return { start, end, label: "This Week" };
+    return { start: businessWeekBounds(now).start, end, label: "This Week" };
   }
   if (p === "month") {
     start = new Date(now.getFullYear(), now.getMonth(), 1);

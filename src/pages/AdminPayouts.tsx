@@ -10,10 +10,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Wallet, CheckCircle, XCircle, Clock, IndianRupee, Search } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { businessWeekBounds } from "@/lib/weeklyVoucher";
 
 type Filter = "today" | "week" | "range" | "all";
 const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
-const startOfWeek = (d: Date) => { const x = startOfDay(d); const day = x.getDay(); x.setDate(x.getDate() - ((day + 6) % 7)); return x; };
+const startOfWeek = (d: Date) => businessWeekBounds(d).start;
 
 type WithdrawalRequest = {
   id: string;

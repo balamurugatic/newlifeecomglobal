@@ -44,6 +44,14 @@ export function shiftWeek(weekStart: string, weeks: number): string {
   for (let i = 0; i < Math.abs(weeks); i++) r = weekRangeOf(addDays(weeks > 0 ? r.end : r.start, weeks > 0 ? 1 : -1));
   return r.start;
 }
+/** Business week containing a local date, as local Date objects (end is exclusive); offset moves whole weeks. */
+export function businessWeekBounds(now = new Date(), offset = 0): { start: Date; end: Date } {
+  const p = (n: number) => String(n).padStart(2, "0");
+  let r = weekRangeOf(`${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`);
+  if (offset) r = weekRangeOf(shiftWeek(r.start, offset));
+  const local = (s: string, add = 0) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d + add); };
+  return { start: local(r.start), end: local(r.end, 1) };
+}
 /** Current business week, India time. */
 export const currentWeekStart = (now = new Date()) => weekStartOf(iso(new Date(now.getTime() + 5.5 * 3600 * 1000)));
 

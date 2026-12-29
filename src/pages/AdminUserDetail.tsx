@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { businessWeekBounds } from "@/lib/weeklyVoucher";
 
 const Section = ({ title, icon: Icon, children }: any) => (
   <Card>
@@ -545,7 +546,7 @@ const AdminUserDetail = () => {
           const dailyCap = Number(s[`daily_cap_${rank}`] ?? s.daily_cap ?? 5000);
           const weeklyCap = Number(s[`weekly_cap_${rank}`] ?? s.weekly_cap ?? dailyCap * 5);
           const today = new Date().toISOString().slice(0, 10);
-          const startOfWeek = (() => { const d = new Date(); const diff = (d.getDay() + 6) % 7; d.setDate(d.getDate() - diff); d.setHours(0,0,0,0); return d; })();
+          const startOfWeek = businessWeekBounds().start;
           const byType: Record<string, number> = {};
           let todayTotal = 0, weekTotal = 0, lifetime = 0;
           incomes.forEach(i => {

@@ -2,6 +2,8 @@
 // All boundaries are computed in the browser's local timezone and sent as ISO
 // instants, so every report page uses identical windows (single source of truth).
 
+import { businessWeekBounds } from "./weeklyVoucher";
+
 export type PeriodKey =
   | "today"
   | "yesterday"
@@ -33,12 +35,8 @@ const addDays = (d: Date, n: number) => {
   return x;
 };
 
-/** Monday-based week start. */
-export const startOfWeek = (d: Date) => {
-  const x = startOfDay(d);
-  const day = x.getDay(); // 0 = Sunday
-  return addDays(x, -((day + 6) % 7));
-};
+/** Start of the business week (Sunday-Saturday from 3 Jan 2027; see weekRangeOf). */
+export const startOfWeek = (d: Date) => businessWeekBounds(d).start;
 
 export type Range = { start: Date; end: Date; label: string };
 
@@ -56,8 +54,8 @@ export const resolvePeriod = (
     case "yesterday":
       return { start: addDays(today, -1), end: today, label: "Yesterday" };
     case "last_week": {
-      const s = addDays(startOfWeek(now), -7);
-      return { start: s, end: addDays(s, 7), label: "Last Week" };
+      const w = businessWeekBounds(now, -1);
+      return { start: w.start, end: w.end, label: "Last Week" };
     }
     case "this_month": {
       const s = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -82,8 +80,8 @@ export const resolvePeriod = (
     }
     case "this_week":
     default: {
-      const s = startOfWeek(now);
-      return { start: s, end: addDays(s, 7), label: "This Week" };
+      const w = businessWeekBounds(now);
+      return { start: w.start, end: w.end, label: "This Week" };
     }
   }
 };

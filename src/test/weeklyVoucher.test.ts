@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { amountInWords } from "@/lib/amountInWords";
-import { currentWeekStart, isCurrentFormat, normalizeVoucher, shiftWeek, summarizeVoucher, weekRangeOf, weekStartOf, VoucherIncome } from "@/lib/weeklyVoucher";
+import { businessWeekBounds, currentWeekStart, isCurrentFormat, normalizeVoucher, shiftWeek, summarizeVoucher, weekRangeOf, weekStartOf, VoucherIncome } from "@/lib/weeklyVoucher";
 
 const income = (o: Partial<VoucherIncome>): VoucherIncome => ({
   brought_forward: 0, pair_matching: 0, pairs: 0, direct_referral: 0, other_bonuses: 0,
@@ -79,5 +79,18 @@ describe("weekly income voucher", () => {
     expect(amountInWords(450)).toBe("Rupees Four Hundred Fifty Only");
     expect(amountInWords(123456.5)).toBe("Rupees One Lakh Twenty Three Thousand Four Hundred Fifty Six and Fifty Paise Only");
     expect(amountInWords(0)).toBe("Rupees Zero Only");
+  });
+
+  it("gives every weekly report the same Sunday-to-Saturday window", () => {
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const mon = new Date(2027, 0, 4, 10, 0); // Monday 4 Jan 2027
+    const w = businessWeekBounds(mon);
+    expect([ymd(w.start), ymd(w.end)]).toEqual(["2027-01-03", "2027-01-10"]); // end is the next Sunday, exclusive
+    const last = businessWeekBounds(mon, -1);
+    expect([ymd(last.start), ymd(last.end)]).toEqual(["2026-12-28", "2027-01-03"]); // six-day closing week
+    const before = businessWeekBounds(mon, -2);
+    expect([ymd(before.start), ymd(before.end)]).toEqual(["2026-12-21", "2026-12-28"]); // earlier weeks stay Monday-Sunday
+    expect(ymd(businessWeekBounds(new Date(2027, 0, 9, 23, 59)).start)).toBe("2027-01-03"); // Saturday night
+    expect(ymd(businessWeekBounds(new Date(2027, 0, 10, 0, 0)).start)).toBe("2027-01-10"); // Sunday midnight
   });
 });

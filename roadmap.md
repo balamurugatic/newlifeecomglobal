@@ -100,11 +100,12 @@
 - [x] Weekly rollover: preserve carry-forward into the new India week; reset only the weekly matching allowance.
 - [x] Run 22 TypeScript tests and 9 isolated SQL scenarios; save the exact SQL and test cases in the review document.
 - [x] Income cap: match PV up to the weekly ceiling and cap payment only; income-capped pairs have zero commission.
-- [ ] Awaiting the owner's review approval before applying any production migration.
+- [ ] Held: see the Plus Out decision under Sunday–Saturday Weekly Income Voucher.
 
 # Sunday–Saturday Weekly Income Voucher
 
 - [x] Voucher screen, PDF and print: new header, member address, Actual / Matched / Carry Forward PV table, one A4 page, mobile layout, Sunday–Saturday weeks from 3 Jan 2027 with the 28 Dec – 2 Jan closing week.
 - [x] Review-only database files and isolated rehearsal with made-up data (5 scenarios passed); 9 voucher tests passed.
-- [ ] Awaiting the owner's approval to apply scripts/sql/weekly_voucher_sun_sat_review.sql (period, Matched PV and address appear on real vouchers only after this).
-- [ ] Awaiting the owner's approval of the week-label change for PV credit and matching (scripts/sql/weekly_pv_sun_sat_review.sql); the final process_pv_matching text must be shown and rehearsed first.
+- [x] Applied the Sunday–Saturday week to vouchers, PV credit, pair matching, the weekly cap, weekly positions, dashboards, weekly report filters and the statement email (migration 0033; only the week line of each routine changed).
+- [x] Rehearsed with the installed routines and a simulated calendar: identical to the old behaviour up to Sat 2 Jan 2027 23:59, new week opens Sun 3 Jan 00:00 IST, no second allowance on Monday; live records unchanged after applying.
+- [ ] Owner's decision: Plus Out rule and explicit 10,000 PV ceiling draft (scripts/sql/weekly_pv_credit_review.sql) — not applied; it permanently removes weaker-side PV.

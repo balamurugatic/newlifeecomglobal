@@ -9,13 +9,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Download, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { currentWeekStart, weekStartOf } from "@/lib/weeklyVoucher";
 
-const mondayOf = (dt = new Date()) => { const d = new Date(dt); const g = (d.getDay() + 6) % 7; d.setDate(d.getDate() - g); return d.toISOString().slice(0, 10); };
+const weekOf = (day?: string) => (day ? weekStartOf(day) : currentWeekStart());
 const csvCell = (v: any) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
 
 const AdminWeeklyRankReport = () => {
   const { toast } = useToast();
-  const [week, setWeek] = useState(mondayOf());
+  const [week, setWeek] = useState(weekOf());
   const [rows, setRows] = useState<any[]>([]);
   const [levels, setLevels] = useState<any[]>([]);
   const [q, setQ] = useState(""); const [pos, setPos] = useState("");
@@ -69,7 +70,7 @@ const AdminWeeklyRankReport = () => {
       <PageHeader title="Weekly Position Report" subtitle="Positions are calculated automatically every hour from matched pairs (Mon–Sun weeks) and finalised each Monday." />
       <Card><CardContent className="p-4 space-y-3">
         <div className="flex flex-wrap gap-2 items-center">
-          <Input type="date" className="w-44" value={week} onChange={(e) => e.target.value && setWeek(mondayOf(new Date(e.target.value)))} />
+          <Input type="date" className="w-44" value={week} onChange={(e) => e.target.value && setWeek(weekOf(e.target.value))} />
           <select className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={pos} onChange={(e) => setPos(e.target.value)}>
             <option value="">All positions</option>{levels.map((l) => <option key={l.level}>{l.name}</option>)}
           </select>

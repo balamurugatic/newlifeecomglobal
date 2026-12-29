@@ -15,17 +15,26 @@ const fmtDate = (d: Date) => {
   return `${dd}/${mm}/${d.getFullYear()}`
 }
 
-function getRange(period: 'weekly' | 'monthly') {
+// deno-lint-ignore no-explicit-any
+async function getRange(period: 'weekly' | 'monthly', admin: any): Promise<{ start: Date; end: Date; label?: string }> {
   const now = new Date()
   if (period === 'monthly') {
     const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
     const end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59)
     return { start, end }
   }
-  const day = now.getDay() || 7
-  const monday = new Date(now); monday.setDate(now.getDate() - day - 6)
-  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6); sunday.setHours(23, 59, 59)
-  return { start: monday, end: sunday }
+  // Last completed business week in India dates; the week rule lives in the business_week_* database helpers.
+  const today = new Date(now.getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10)
+  const cur = await admin.rpc('business_week_start', { p_day: today })
+  if (cur.error || !cur.data) throw new Error('Could not resolve the business week')
+  const prev = new Date(`${cur.data}T00:00:00Z`); prev.setUTCDate(prev.getUTCDate() - 1)
+  const prevDay = prev.toISOString().slice(0, 10)
+  const [s, e] = await Promise.all([
+    admin.rpc('business_week_start', { p_day: prevDay }), admin.rpc('business_week_end', { p_day: prevDay }),
+  ])
+  if (s.error || e.error || !s.data || !e.data) throw new Error('Could not resolve the business week')
+  const dmy = (d: string) => d.split('-').reverse().join('/')
+  return { start: new Date(`${s.data}T00:00:00+05:30`), end: new Date(`${e.data}T23:59:59+05:30`), label: `${dmy(s.data)} to ${dmy(e.data)}` }
 }
 
 const isPair = (t: string) => /match|pair/i.test(t || '')
@@ -61,8 +70,8 @@ Deno.serve(async (req) => {
       })
     }
 
-    const { start, end } = getRange(period)
-    const periodLabel = `${fmtDate(start)} to ${fmtDate(end)}`
+    const { start, end, label } = await getRange(period, admin)
+    const periodLabel = label ?? `${fmtDate(start)} to ${fmtDate(end)}`
     const reportType = period === 'monthly' ? 'Monthly' : 'Weekly'
     const dashboardUrl = 'https://newlifeecom.shop/dashboard/reports'
 

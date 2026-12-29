@@ -9,20 +9,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { exportToExcel, exportToPDF } from "@/lib/exportUtils";
 import { Crown, FileDown, FileSpreadsheet, Users, TrendingUp, Calendar } from "lucide-react";
+import { businessWeekBounds } from "@/lib/weeklyVoucher";
 
 const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
-const getWeekRange = (offset = 0) => {
-  const now = new Date();
-  const day = now.getDay(); // 0 Sun .. 6 Sat
-  const diffToMon = (day + 6) % 7;
-  const start = new Date(now);
-  start.setDate(now.getDate() - diffToMon + offset * 7);
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 7);
-  return { start, end };
-};
+const getWeekRange = (offset = 0) => businessWeekBounds(new Date(), offset);
 
 type Row = {
   member_code: string | null;

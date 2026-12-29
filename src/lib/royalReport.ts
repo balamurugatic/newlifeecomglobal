@@ -3,6 +3,7 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
+import { businessWeekBounds } from "./weeklyVoucher";
 
 export type ReportRow = (string | number)[];
 export type ReportSection = { title: string; head: string[]; rows: ReportRow[] };
@@ -231,15 +232,8 @@ export function generateExcel(input: RoyalReportInput) {
 }
 
 export function getWeekRange(offsetWeeks = 0) {
-  const now = new Date();
-  const day = now.getDay(); // 0 Sun
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - ((day + 6) % 7) + offsetWeeks * 7);
-  monday.setHours(0, 0, 0, 0);
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
-  sunday.setHours(23, 59, 59, 999);
-  return { start: monday, end: sunday };
+  const w = businessWeekBounds(new Date(), offsetWeeks);
+  return { start: w.start, end: new Date(w.end.getTime() - 1) };
 }
 
 export function getMonthRange(offsetMonths = 0) {

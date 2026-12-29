@@ -5912,6 +5912,9 @@ export type Database = {
         Args: { p_pair_count: number; p_user_id: string }
         Returns: Json
       }
+      business_week_end: { Args: { p_day: string }; Returns: string }
+      business_week_start: { Args: { p_day: string }; Returns: string }
+      business_week_tag: { Args: { p_day: string }; Returns: string }
       check_position_available: {
         Args: { p_position: string; p_sponsor_member_id: string }
         Returns: boolean

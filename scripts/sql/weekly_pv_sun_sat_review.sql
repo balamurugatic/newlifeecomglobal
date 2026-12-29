@@ -1,4 +1,4 @@
--- REVIEW ONLY: this file has NOT been applied to the production database.
+-- APPLIED 29 Dec 2026 (week line only, live routine) via drizzle/migrations/0033_sunday_saturday_business_week.sql. The ceiling draft with Plus Out is NOT applied.
 -- Sunday-to-Saturday business week for the PV credit and matching flow.
 -- Requires the date helpers in scripts/sql/weekly_voucher_sun_sat_review.sql.
 --

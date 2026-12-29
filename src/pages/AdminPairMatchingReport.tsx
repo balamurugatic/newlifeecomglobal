@@ -8,17 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GitMerge, FileDown, FileSpreadsheet, Search } from "lucide-react";
 import { exportToExcel, exportToPDF } from "@/lib/exportUtils";
+import { businessWeekBounds } from "@/lib/weeklyVoucher";
 
 type Filter = "today" | "week" | "range" | "all";
 
 const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-const startOfWeek = (d: Date) => {
-  const x = startOfDay(d);
-  const day = x.getDay(); // 0 Sun
-  const diff = (day + 6) % 7; // Mon start
-  x.setDate(x.getDate() - diff);
-  return x;
-};
+const startOfWeek = (d: Date) => businessWeekBounds(d).start;
 
 const AdminPairMatchingReport = () => {
   const [logs, setLogs] = useState<any[]>([]);

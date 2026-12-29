@@ -1,4 +1,4 @@
--- REVIEW ONLY: this file has NOT been applied to the production database.
+-- APPLIED 29 Dec 2026 as part of drizzle/migrations/0033_sunday_saturday_business_week.sql.
 -- Weekly Income Voucher on the Sunday-to-Saturday business week (India dates, Asia/Kolkata).
 --
 -- What it changes (read-only routines only; no table, row, balance or commission is touched):
