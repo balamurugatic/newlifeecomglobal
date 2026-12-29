@@ -25,7 +25,7 @@ const Officers = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [form, setForm] = useState<any | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const load = async () => { const { data } = await T("compliance_officers").select("*").order("created_at", { ascending: false }); setRows(data || []); };
+  const load = async () => { const { data } = await (supabase.rpc as any)("admin_list_compliance_officers"); setRows(data || []); };
   useEffect(() => { load(); }, []);
 
   const save = async () => {

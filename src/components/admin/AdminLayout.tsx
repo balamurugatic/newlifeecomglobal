@@ -203,11 +203,9 @@ const AdminLayout = ({ children, homeTheme = false }: { children: React.ReactNod
     (async () => {
       if (!user || !isAdmin) return;
       if (location.pathname === "/admin/2fa-challenge") return;
-      const { data } = await supabase.from("admin_2fa").select("enabled").eq("user_id", user.id).maybeSingle();
-      if (!data?.enabled) return;
-      const passed = Number(sessionStorage.getItem("admin_2fa_passed_at") || 0);
-      const fresh = Date.now() - passed < 12 * 60 * 60 * 1000;
-      if (!fresh) navigate("/admin/2fa-challenge");
+      // The server decides whether this session passed two-step verification.
+      const { data: ok } = await supabase.rpc("admin_2fa_satisfied");
+      if (ok === false) navigate("/admin/2fa-challenge");
     })();
   }, [user, isAdmin, location.pathname, navigate]);
 

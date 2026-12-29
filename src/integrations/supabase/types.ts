@@ -5830,6 +5830,30 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_list_compliance_officers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string | null
+          appointment_date: string | null
+          appointment_letter_path: string | null
+          created_at: string
+          designation: string | null
+          effective_date: string | null
+          email: string | null
+          id: string
+          mobile: string | null
+          name: string
+          officer_type: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "compliance_officers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_payments_report: {
         Args: { p_end: string; p_start: string }
         Returns: Json

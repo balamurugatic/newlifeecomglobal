@@ -35,6 +35,12 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+  // Suspended or trashed accounts cannot change their credentials.
+  const { data: prof, error: profErr } = await admin
+    .from("profiles").select("suspended_at, deleted_at").eq("user_id", caller.userId).maybeSingle();
+  if (profErr) return json({ error: "Could not verify account status" }, 500);
+  if (prof?.suspended_at || prof?.deleted_at) return json({ error: "This account is suspended" }, 403);
+
   const { data: target, error: readError } = await admin.auth.admin.getUserById(caller.userId);
   if (readError || !target.user) return json({ error: "Account not found" }, 404);
 

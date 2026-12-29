@@ -253,6 +253,13 @@
       "when": 1798548231233,
       "tag": "0035_security_withdrawal_release_and_repurchase_2fa",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798548631779,
+      "tag": "0036_security_dates_suspension_audit",
+      "breakpoints": true
     }
   ]
 }

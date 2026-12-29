@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { csvCell } from "@/lib/exportUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +35,7 @@ const SalesReports = () => {
 
   const downloadCSV = () => {
     const headers = "Invoice #,Customer,Date,Subtotal,CGST,SGST,IGST,Total\n";
-    const rows = invoices.map(inv => `${inv.invoice_number},${(inv.customers as any)?.name || ""},${inv.invoice_date},${inv.subtotal},${inv.cgst},${inv.sgst},${inv.igst},${inv.total}`).join("\n");
+    const rows = invoices.map(inv => [inv.invoice_number, (inv.customers as any)?.name || "", inv.invoice_date, inv.subtotal, inv.cgst, inv.sgst, inv.igst, inv.total].map(csvCell).join(",")).join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

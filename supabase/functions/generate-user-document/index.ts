@@ -38,6 +38,18 @@ Deno.serve(async (req) => {
 
     if (!profile) return json({ error: "profile not found" }, 404);
 
+    // Members acting for themselves: suspended or trashed accounts get no new
+    // documents, and only published packages can be invoiced.
+    const selfService = !caller.internal && !caller.isAdmin;
+    if (selfService && (profile.suspended_at || profile.deleted_at)) {
+      return json({ error: "This account is suspended" }, 403);
+    }
+    if (selfService && package_id) {
+      const { data: activePk, error: pkErr } = await supabase
+        .from("packages").select("id").eq("id", package_id).eq("active", true).maybeSingle();
+      if (pkErr || !activePk) return json({ error: "Package not available" }, 403);
+    }
+
     const company = settings || {
       company_name: "NEWLIFE GLOBAL E-COMMERCE PVT LTD",
       gstin: "33ALCN1841Q1Z1",
