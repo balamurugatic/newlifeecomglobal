@@ -6203,6 +6203,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      member_package_info: {
+        Args: { p_join_package: string; p_user_id: string }
+        Returns: {
+          amount: number
+          name: string
+          purchased_at: string
+          pv: number
+        }[]
+      }
       norm_alnum: { Args: { t: string }; Returns: string }
       norm_mobile: { Args: { t: string }; Returns: string }
       package_pv_configured: { Args: { p_package: string }; Returns: boolean }

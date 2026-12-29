@@ -19,6 +19,7 @@ type Epin = {
   pin_code: string;
   package_type: string;
   package_amount: number;
+  package_pv: number | null;
   status: string;
   locked: boolean;
   used_by_user: string | null;
@@ -31,6 +32,7 @@ const ServiceCenterEpins = () => {
   const [centerId, setCenterId] = useState<string | null>(null);
   const [centerName, setCenterName] = useState("");
   const [epins, setEpins] = useState<Epin[]>([]);
+  const [usedBy, setUsedBy] = useState<Record<string, { code: string; name: string }>>({});
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -53,7 +55,19 @@ const ServiceCenterEpins = () => {
     else if (filterStatus === "used") q = q.eq("status", "used");
     else if (filterStatus === "locked") q = q.eq("locked", true);
     const { data } = await q;
-    setEpins(data || []);
+    setEpins((data || []) as any);
+    // Who joined with each used PIN: Member ID and name through the safe public lookups.
+    const ids = Array.from(new Set((data || []).map((e: any) => e.used_by_user).filter(Boolean)));
+    if (ids.length) {
+      const [{ data: codes }, { data: names }] = await Promise.all([
+        (supabase.rpc("get_mlm_tree_public") as any).select("user_id, member_code").in("user_id", ids),
+        (supabase.rpc("get_mlm_profiles_public") as any).select("user_id, full_name").in("user_id", ids),
+      ]);
+      const map: Record<string, { code: string; name: string }> = {};
+      (codes || []).forEach((c: any) => { map[c.user_id] = { code: c.member_code || "", name: "" }; });
+      (names || []).forEach((n: any) => { map[n.user_id] = { code: map[n.user_id]?.code || "", name: n.full_name || "" }; });
+      setUsedBy(map);
+    }
     setLoading(false);
   };
 
@@ -143,20 +157,27 @@ const ServiceCenterEpins = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>PIN Code</TableHead><TableHead>Package</TableHead><TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead><TableHead>Date</TableHead><TableHead className="text-right">Action</TableHead>
+                  <TableHead>PIN Code</TableHead><TableHead>Package</TableHead><TableHead>PV</TableHead><TableHead>Amount</TableHead>
+                  <TableHead>Used By</TableHead><TableHead>Status</TableHead><TableHead>Date</TableHead><TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-8">Loading...</TableCell></TableRow>
                 ) : filtered.length === 0 ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No E-PINs found</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No E-PINs found</TableCell></TableRow>
                 ) : filtered.slice(0, 100).map(e => (
                   <TableRow key={e.id}>
                     <TableCell className="font-mono text-xs">{e.pin_code}</TableCell>
                     <TableCell className="capitalize">{e.package_type}</TableCell>
+                    <TableCell>{e.package_pv ? `${e.package_pv} PV` : "—"}</TableCell>
                     <TableCell>₹{e.package_amount.toLocaleString()}</TableCell>
+                    <TableCell className="text-xs">
+                      {e.used_by_user && usedBy[e.used_by_user] ? (
+                        <><span className="font-mono">{usedBy[e.used_by_user].code || "—"}</span>
+                          {usedBy[e.used_by_user].name && <span className="block text-muted-foreground">{usedBy[e.used_by_user].name}</span>}</>
+                      ) : "—"}
+                    </TableCell>
                     <TableCell>
                       <Badge variant={e.locked ? "destructive" : e.status === "used" ? "secondary" : "default"}>
                         {e.locked ? "Locked" : e.status === "transferred" ? "Available" : e.status}

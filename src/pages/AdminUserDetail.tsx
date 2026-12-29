@@ -177,6 +177,23 @@ const AdminUserDetail = () => {
       }
     }
 
+    // Package the member joined with: PV and amount from the E-PIN used, name from Package Master.
+    const jp = String(member?.join_package || "");
+    const [{ data: usedPin }, { data: pkgRow }] = await Promise.all([
+      supabase.from("epins").select("pin_code, package_type, package_amount, package_pv, used_at")
+        .eq("used_by_user", userId).eq("status", "used").order("used_at", { ascending: false }).limit(1).maybeSingle(),
+      /^[0-9a-f-]{36}$/i.test(jp)
+        ? supabase.from("packages").select("name, total_pv, invoice_amount, total_dp").eq("id", jp).maybeSingle()
+        : Promise.resolve({ data: null as any }),
+    ]);
+    const pkgInfo = {
+      name: pkgRow?.name || usedPin?.package_type || (/^[0-9a-f-]{36}$/i.test(jp) ? "" : jp),
+      pv: Number(usedPin?.package_pv || pkgRow?.total_pv || 0),
+      amount: Number(usedPin?.package_amount || pkgRow?.invoice_amount || pkgRow?.total_dp || 0),
+      purchasedAt: usedPin?.used_at || null,
+      pin: usedPin?.pin_code || "",
+    };
+
     // Downline counts (left/right)
     let leftCount = 0, rightCount = 0;
     if (member?.id) {
@@ -198,6 +215,7 @@ const AdminUserDetail = () => {
       packagesList: (packagesList || []) as any[],
       ordersCount: ordersCount || 0, ordersTotal,
       pkgPurchaseCount: pkgPurchaseCount || 0,
+      pkgInfo,
       leftCount, rightCount,
     });
     setLoading(false);
@@ -436,7 +454,11 @@ const AdminUserDetail = () => {
             <Row label="Mobile" value={p.mobile} />
             <Row label="Status" value={isSuspended ? "Suspended" : m?.status} />
             <Row label="Registration Status" value={m?.registration_status} />
-            <Row label="Package" value={m?.join_package} />
+            <Row label="Package" value={data.pkgInfo?.name} />
+            <Row label="Package PV" value={data.pkgInfo?.pv ? `${data.pkgInfo.pv} PV` : "—"} />
+            <Row label="Package Amount" value={data.pkgInfo?.amount ? `₹${data.pkgInfo.amount.toLocaleString("en-IN")}` : "—"} />
+            <Row label="Purchased On" value={data.pkgInfo?.purchasedAt ? new Date(data.pkgInfo.purchasedAt).toLocaleDateString("en-IN") : "—"} />
+            <Row label="E-PIN Used" value={data.pkgInfo?.pin} />
             <Row label="Rank" value={m?.rank} />
           </Section>
 
@@ -457,7 +479,7 @@ const AdminUserDetail = () => {
 
           <Section title="Business Details" icon={TrendingUp}>
             <Row label="Current Rank" value={m?.rank || "Starter"} />
-            <Row label="Personal PV" value={m?.join_package ? `Package: ${m.join_package}` : "—"} />
+            <Row label="Personal PV" value={data.pkgInfo?.name ? `${data.pkgInfo.pv} PV (${data.pkgInfo.name})` : "—"} />
             <Row label="Left Members" value={Number((m as any)?.left_active_count || 0)} />
             <Row label="Right Members" value={Number((m as any)?.right_active_count || 0)} />
             <Row label="Left Team Count" value={data.leftCount} />

@@ -260,6 +260,13 @@
       "when": 1798548631779,
       "tag": "0036_security_dates_suspension_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798549141776,
+      "tag": "0037_member_package_details_in_team_reports",
+      "breakpoints": true
     }
   ]
 }
