@@ -48,3 +48,32 @@ describe("member dashboard sales rules", () => {
     expect(countMembersByStatus(["active", "inactive", "pending", null, "active"])).toEqual({ active: 2, inactive: 3 });
   });
 });
+
+import { heldDesignation, packageLabel } from "@/lib/memberDashboard";
+
+describe("designation is kept once achieved", () => {
+  const row = (week_start: string, auto_rank: string | null, auto_level: number | null) =>
+    ({ week_start, auto_rank, auto_level, override_rank: null, override_level: null });
+
+  it("keeps Senior Business Associate in a later week with zero pairs", () => {
+    const rows = [row("2027-01-10", null, null), row("2027-01-03", "Senior Business Associate", 2)];
+    expect(heldDesignation(rows, "2027-01-10")).toEqual({ rank: "Senior Business Associate", level: 2, manual: false });
+  });
+  it("moves up when a higher position is achieved and never down", () => {
+    const rows = [row("2027-01-17", "Business Associate", 1), row("2027-01-10", "Team Leader", 3), row("2027-01-03", "Senior Business Associate", 2)];
+    expect(heldDesignation(rows, "2027-01-17").rank).toBe("Team Leader");
+  });
+  it("has no designation before the first one is achieved", () => {
+    expect(heldDesignation([row("2027-01-03", null, null)], "2027-01-03").rank).toBeNull();
+  });
+});
+
+describe("package shown to members", () => {
+  it("shows the package name, never an internal id", () => {
+    const id = "3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+    expect(packageLabel(id, "POWER PACKAGE 200", null)).toBe("POWER PACKAGE 200");
+    expect(packageLabel(id, null, "NEWLIFE PACKAGE 2")).toBe("NEWLIFE PACKAGE 2");
+    expect(packageLabel(id, null, null)).toBe("");
+    expect(packageLabel("BASIC", null, null)).toBe("BASIC");
+  });
+});

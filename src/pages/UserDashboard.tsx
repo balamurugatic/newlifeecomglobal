@@ -10,6 +10,8 @@ import PvSummaryCard from "@/components/user/PvSummaryCard";
 import StarBonusCard from "@/components/user/StarBonusCard";
 import WeeklyPositionCard from "@/components/user/WeeklyPositionCard";
 import { useMemberDashboardMetrics } from "@/hooks/useMemberDashboardMetrics";
+import { useWeeklyRank } from "@/hooks/useWeeklyRank";
+import { packageLabel } from "@/lib/memberDashboard";
 
 import { ShoppingBag, Users, Wallet, HeadphonesIcon, User, Package, ShieldCheck, Landmark, IdCard, AlertCircle, TrendingUp, Crown, FileText, Receipt, ArrowUpRight, BadgeCheck } from "lucide-react";
 
@@ -22,7 +24,9 @@ const UserDashboard = () => {
   const [bankStatus, setBankStatus] = useState<string>("not_submitted");
   const [earnings, setEarnings] = useState({ total: 0, referral: 0, pair: 0, leader: 0, other: 0 });
   const metrics = useMemberDashboardMetrics(user?.id);
-  const [designation, setDesignation] = useState("");
+  const designation = useWeeklyRank(user?.id)?.held.rank || "";
+  const [packageName, setPackageName] = useState("");
+  const [legs, setLegs] = useState({ left: 0, right: 0 });
 
   useEffect(() => {
     if (!user) return;
@@ -37,10 +41,17 @@ const UserDashboard = () => {
       setMember(m);
       if (k) setKycStatus(k.status);
       if (b) setBankStatus(b.status);
-      if (m?.sponsor_id) {
-        const { data: sp } = await supabase.from("mlm_members").select("member_code").eq("id", m.sponsor_id).maybeSingle();
-        setSponsorCode(sp?.member_code || "");
-      }
+      // Existing read-only lookups: sponsor's Member ID, binary leg counts by placement, and the package name.
+      const isId = /^[0-9a-f-]{36}$/i.test(m?.join_package || "");
+      const [{ data: sp }, { data: tree }, { data: pk }, { data: pin }] = await Promise.all([
+        m?.sponsor_id ? supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: m.sponsor_id }) : Promise.resolve({ data: null }),
+        m?.id ? supabase.rpc("get_sponsor_tree_preview", { p_sponsor_member_id: m.id }) : Promise.resolve({ data: null }),
+        isId ? supabase.from("packages").select("name").eq("id", m.join_package).maybeSingle() : Promise.resolve({ data: null }),
+        supabase.from("epins").select("package_type").eq("used_by_user", user.id).eq("status", "used").order("used_at", { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      setSponsorCode((sp as any)?.sponsor_member_code || "");
+      setLegs({ left: Number((tree as any)?.left_count || 0), right: Number((tree as any)?.right_count || 0) });
+      setPackageName(packageLabel(m?.join_package, (pk as any)?.name, (pin as any)?.package_type));
       const [{ data: w }, { data: inc }] = await Promise.all([
         supabase.from("wallets").select("total_earned").eq("user_id", user.id).maybeSingle(),
         supabase.from("mlm_income").select("type,amount").eq("user_id", user.id),
@@ -52,7 +63,6 @@ const UserDashboard = () => {
       const allInc = sum(() => true);
       setEarnings({ total: Number(w?.total_earned ?? allInc), referral, pair, leader, other: Math.max(0, allInc - referral - pair - leader) });
     })();
-    supabase.rpc("get_my_weekly_rank" as any).then(({ data }: any) => setDesignation(data?.override_rank ?? data?.auto_rank ?? ""));
   }, [user]);
 
   const memberStatus = member?.registration_status === "pending" ? "pending"
@@ -97,7 +107,7 @@ const UserDashboard = () => {
             </div>
             <dl className="bg-card grid grid-cols-2 sm:grid-cols-4 gap-4 p-6">
               {[{ label: "Sponsor ID", value: na(sponsorCode) },
-                { label: "Current Package", value: na(member?.join_package) },
+                { label: "Current Package", value: na(packageName) },
                 { label: "Designation", value: na(designation) },
                 { label: "Account Status", value: verified ? "VERIFIED" : "PENDING" }].map(i => (
                 <div key={i.label} className="min-w-0">
@@ -142,12 +152,12 @@ const UserDashboard = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[{ label: "Total Direct Referrals", value: metrics.total_direct_referrals, icon: Users },
             { label: "Total Team Members", value: metrics.total_team_members, icon: Users },
-            { label: "Total Direct Sales", value: inr(metrics.total_direct_sales), icon: TrendingUp },
-            { label: "Total Team Sales", value: inr(metrics.total_team_sales), icon: TrendingUp },
+            { label: "Total Left Members", value: legs.left, icon: Users },
+            { label: "Total Right Members", value: legs.right, icon: Users },
             { label: "Total Active Members", value: metrics.total_active_members, icon: TrendingUp },
             { label: "Total Inactive Members", value: metrics.total_inactive_members, icon: Users },
             { label: "Matched Pairs", value: Number(member?.total_matched_pairs || 0), icon: Crown },
-            { label: "Current Package", value: na(member?.join_package), icon: Package }].map(item => (
+            { label: "Current Package", value: na(packageName), icon: Package }].map(item => (
             <Card key={item.label} className="member-stat rounded-xl">
               <CardContent className="p-5">
                 <div className="flex items-center gap-2 mb-3">

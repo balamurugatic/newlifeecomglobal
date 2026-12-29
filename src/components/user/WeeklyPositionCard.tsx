@@ -1,29 +1,21 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useWeeklyRank } from "@/hooks/useWeeklyRank";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Award, CheckCircle2, Circle, CircleDot, PartyPopper } from "lucide-react";
 
-type Lvl = { level: number; name: string; min: number; max: number | null };
-type Data = {
-  week_start: string; week_end: string; weekly_pairs: number;
-  auto_rank: string | null; auto_level: number | null;
-  override_rank: string | null; override_level: number | null;
-  upgraded: boolean; levels: Lvl[];
-  history: { week_start: string; week_end: string; pairs: number; rank: string | null; manual: boolean }[];
-};
-
 const d = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 export default function WeeklyPositionCard() {
-  const [x, setX] = useState<Data | null>(null);
-  useEffect(() => { supabase.rpc("get_my_weekly_rank" as any).then(({ data }) => setX(data as any)); }, []);
+  const { user } = useAuth();
+  const x = useWeeklyRank(user?.id);
   if (!x) return null;
 
-  const manual = !!x.override_rank;
-  const rank = x.override_rank ?? x.auto_rank;
-  const curLevel = x.override_level ?? x.auto_level ?? 0;
+  // The designation is kept from the week it was achieved; this week's pairs are counted on their own.
+  const manual = x.held.manual;
+  const rank = x.held.rank;
+  const curLevel = x.held.level;
   const next = x.levels.find((l) => l.level > curLevel);
   const target = next?.min ?? x.weekly_pairs;
   const pct = next ? Math.min(100, (x.weekly_pairs / target) * 100) : 100;
@@ -48,8 +40,8 @@ export default function WeeklyPositionCard() {
 
         <div className="grid sm:grid-cols-3 gap-3">
           <div className="py-2">
-            <p className="text-xs text-muted-foreground">Current Position</p>
-            <p className="font-bold">{rank ?? "Not ranked yet"}</p>
+            <p className="text-xs text-muted-foreground">Current Designation</p>
+            <p className="font-bold">{rank ?? "No designation achieved yet"}</p>
             {manual && <Badge variant="secondary" className="mt-1">Manual Override Active</Badge>}
           </div>
           <div className="py-2">
