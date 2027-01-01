@@ -267,6 +267,13 @@
       "when": 1798549141776,
       "tag": "0037_member_package_details_in_team_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798822287096,
+      "tag": "0038_kyc_same_person_three_ids",
+      "breakpoints": true
     }
   ]
 }

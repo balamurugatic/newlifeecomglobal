@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import StatusBadge from "@/components/user/StatusBadge";
-import { Upload, ShieldCheck, FileText, AlertCircle } from "lucide-react";
+import { Upload, ShieldCheck, FileText, AlertCircle, Camera, Image as ImageIcon } from "lucide-react";
 
 type KycRow = {
   id?: string;
@@ -96,20 +96,36 @@ const UserKYC = () => {
     }
   };
 
+  const locked = kyc.status === "pending" || kyc.status === "approved";
+
   const FileUpload = ({ k, label }: { k: string; label: string }) => {
     const existing = (kyc as any)[`${k}_url`];
     const f = files[k];
     return (
       <div className="space-y-2">
         <Label className="text-sm">{label}{!existing && " *"}</Label>
-        <div className="flex items-center gap-2">
-          <Input
-            type="file"
-            accept="image/*,.pdf"
-            onChange={(e) => setFiles({ ...files, [k]: e.target.files?.[0] || null })}
-            disabled={kyc.status === "pending" || kyc.status === "approved"}
-            className="text-xs"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          {([
+            { id: "gallery", text: "Gallery", accept: "image/*", capture: undefined, Icon: ImageIcon },
+            { id: "camera", text: "Camera", accept: "image/*", capture: "environment" as const, Icon: Camera },
+            { id: "pdf", text: "PDF", accept: "application/pdf,.pdf", capture: undefined, Icon: FileText },
+          ]).map(({ id, text, accept, capture, Icon }) => (
+            <label
+              key={id}
+              className={`inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium ${locked ? "opacity-50 pointer-events-none" : "cursor-pointer hover:bg-muted"}`}
+            >
+              <Icon className="w-4 h-4" /> {text}
+              <input
+                type="file"
+                accept={accept}
+                capture={capture}
+                disabled={locked}
+                className="sr-only"
+                aria-label={`${label} - ${text}`}
+                onChange={(e) => { const nf = e.target.files?.[0]; if (nf) setFiles({ ...files, [k]: nf }); e.target.value = ""; }}
+              />
+            </label>
+          ))}
           {existing && <FileText className="w-4 h-4 text-green-600 flex-shrink-0" />}
         </div>
         {f && <p className="text-[10px] text-primary">New: {f.name}</p>}
@@ -117,8 +133,6 @@ const UserKYC = () => {
       </div>
     );
   };
-
-  const locked = kyc.status === "pending" || kyc.status === "approved";
 
   return (
     <UserDashboardLayout>
