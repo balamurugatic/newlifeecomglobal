@@ -11,6 +11,9 @@ import { FileDown, FileSpreadsheet, Crown, CalendarDays } from "lucide-react";
 
 const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
+type TeamLeg = { new_joinings: number; repurchase_orders: number; repurchase_pv: number; repurchase_turnover: number };
+type TeamBusiness = { left: TeamLeg; right: TeamLeg };
+
 const UserReports = () => {
   const { user } = useAuth();
   const def = getWeekRange(0);
@@ -21,6 +24,7 @@ const UserReports = () => {
   const [income, setIncome] = useState<any[]>([]);
   const [pairLogs, setPairLogs] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [teamBusiness, setTeamBusiness] = useState<TeamBusiness | null>(null);
   const [loading, setLoading] = useState(false);
 
   const load = async () => {
@@ -30,7 +34,7 @@ const UserReports = () => {
     const toIso = new Date(to + "T23:59:59").toISOString();
     const [{ data: p }, { data: m }, { data: s }, { data: inc }, { data: plogs }, { data: ord }] = await Promise.all([
       supabase.from("profiles").select("full_name,mobile,address,photo_url").eq("user_id", user.id).maybeSingle(),
-      supabase.from("mlm_members").select("member_code").eq("user_id", user.id).maybeSingle(),
+      supabase.from("mlm_members").select("id,member_code").eq("user_id", user.id).maybeSingle(),
       supabase.from("statement_settings").select("*").limit(1).maybeSingle(),
       supabase.from("mlm_income").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
       supabase.from("mlm_matching_income_logs").select("*").eq("user_id", user.id).gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }),
@@ -41,6 +45,14 @@ const UserReports = () => {
     setIncome(inc || []);
     setPairLogs(plogs || []);
     setOrders(ord || []);
+    let teamData: TeamBusiness | null = null;
+    if (m?.id) {
+      const { data } = await supabase.rpc("get_team_business_summary" as any, {
+        p_member_id: m.id, p_start: fromIso, p_end: toIso,
+      });
+      teamData = data as unknown as TeamBusiness;
+    }
+    setTeamBusiness(teamData);
     setLoading(false);
   };
 
@@ -152,8 +164,22 @@ const UserReports = () => {
         { label: "Orders", value: String(totals.salesCount) },
         { label: "Avg Order", value: fmtINR(totals.salesCount ? totals.salesAmt / totals.salesCount : 0) },
         { label: "Business Volume (Subtotal)", value: fmtINR(totals.salesSub) },
+        { label: "Binary Left New IDs", value: String(teamBusiness?.left.new_joinings || 0) },
+        { label: "Binary Right New IDs", value: String(teamBusiness?.right.new_joinings || 0) },
+        { label: "Repurchase Left PV", value: String(teamBusiness?.left.repurchase_pv || 0) },
+        { label: "Repurchase Right PV", value: String(teamBusiness?.right.repurchase_pv || 0) },
       ],
       sections: [
+        {
+          title: "Team Business — Left / Right",
+          head: ["Metric", "Left Team", "Right Team"],
+          rows: [
+            ["New Binary IDs", teamBusiness?.left.new_joinings || 0, teamBusiness?.right.new_joinings || 0],
+            ["Repurchase Orders", teamBusiness?.left.repurchase_orders || 0, teamBusiness?.right.repurchase_orders || 0],
+            ["Repurchase PV", teamBusiness?.left.repurchase_pv || 0, teamBusiness?.right.repurchase_pv || 0],
+            ["Repurchase Amount", fmtINR(teamBusiness?.left.repurchase_turnover), fmtINR(teamBusiness?.right.repurchase_turnover)],
+          ],
+        },
         {
           title: "Order Details",
           head: ["Order #", "Date", "Type", "Subtotal", "Total", "Status"],
@@ -262,6 +288,16 @@ const UserReports = () => {
                 <p>Total Sales: <strong>{fmtINR(totals.salesAmt)}</strong></p>
                 <p>Orders: <strong>{totals.salesCount}</strong></p>
                 <p>Avg Order: <strong>{fmtINR(totals.salesCount ? totals.salesAmt / totals.salesCount : 0)}</strong></p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/20 p-3">
+                <p className="text-xs font-semibold mb-2">Team Business · {mode === "monthly" ? "Selected Month" : "Selected Week"}</p>
+                <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1.5 text-xs">
+                  <span className="text-muted-foreground">Metric</span><span className="font-semibold text-right">Left</span><span className="font-semibold text-right">Right</span>
+                  <span>New Binary IDs</span><strong className="text-right">{teamBusiness?.left.new_joinings || 0}</strong><strong className="text-right">{teamBusiness?.right.new_joinings || 0}</strong>
+                  <span>Repurchase Orders</span><strong className="text-right">{teamBusiness?.left.repurchase_orders || 0}</strong><strong className="text-right">{teamBusiness?.right.repurchase_orders || 0}</strong>
+                  <span>Repurchase PV</span><strong className="text-right">{teamBusiness?.left.repurchase_pv || 0}</strong><strong className="text-right">{teamBusiness?.right.repurchase_pv || 0}</strong>
+                  <span>Repurchase Amount</span><strong className="text-right">{fmtINR(teamBusiness?.left.repurchase_turnover)}</strong><strong className="text-right">{fmtINR(teamBusiness?.right.repurchase_turnover)}</strong>
+                </div>
               </div>
               <div className="flex gap-2">
                 <Button onClick={() => generateRoyalPDF(buildSalesReport())} disabled={loading} className="btn-gold">
